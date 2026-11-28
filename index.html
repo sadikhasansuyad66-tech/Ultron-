@@ -73,6 +73,42 @@ body{background:radial-gradient(ellipse at 0% 42%,#143d5c 0%,transparent 35%),ra
 footer{display:none}
 @media(max-width:430px){.wrap{padding:5px}.app-top{gap:10px;margin-bottom:10px}.robot-logo{width:62px;height:62px;flex-basis:62px;font-size:35px}.brand-subtitle{font-size:7px;letter-spacing:1.4px}.welcome-card{padding:14px 11px;gap:9px}.welcome-robot{font-size:52px}.voice-launch{flex-basis:49px;width:49px;height:49px}.send-button{flex-basis:44px;width:44px;height:44px}.section-tabs .tab{min-height:45px;font-size:13px}.section-tabs .tab span{font-size:12px}}
 
+
+/* Personal task manager */
+.task-panel{background:#0d1728!important;border-color:#2a4565!important;color:#eaf4ff!important}
+.task-heading,.task-list-head{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.task-subtitle{font-size:11px;color:#9bb0c8}
+.task-refresh{width:38px!important;margin:0!important;padding:7px!important}
+.task-stats{display:grid;grid-template-columns:repeat(3,1fr);gap:7px;margin:10px 0}
+.task-stats>div{padding:9px 5px;text-align:center;border:1px solid #29435f;border-radius:12px;background:#101f34}
+.task-stats b{display:block;font-size:21px;color:#35d8ff}
+.task-stats small{font-size:10px;color:#a9bfd7}
+.task-form{padding:10px;border:1px solid #29435f;border-radius:14px;background:#101c30}
+.task-form input,.task-form textarea,.task-form select,.task-list-head select{width:100%;margin:4px 0 8px;padding:9px;font-size:13px;background:#081323;color:#eef8ff;border:1px solid #2a4565;border-radius:9px}
+.task-form label{display:block;min-width:0;flex:1;font-size:11px;color:#a9bfd7}
+.task-fields{display:flex;gap:8px}
+.task-actions{display:flex;gap:8px}
+.task-actions button{margin:2px 0;padding:9px;font-size:12px}
+.task-status{font-size:11px;color:#8fe5ff;min-height:18px;margin-top:4px}
+.task-list-head{margin:14px 0 7px;font-size:13px}
+.task-list-head select{width:auto;max-width:135px;margin:0}
+.task-list{display:grid;gap:8px}
+.task-card{padding:11px;border:1px solid #29435f;border-radius:12px;background:#122239}
+.task-card.completed{opacity:.7}
+.task-card-top{display:flex;align-items:flex-start;gap:8px}
+.task-check{width:20px;height:20px;flex:0 0 20px;margin:1px 0;accent-color:#27dfff}
+.task-card-title{font-size:13px;font-weight:750;overflow-wrap:anywhere;flex:1}
+.task-card.completed .task-card-title{text-decoration:line-through;color:#91a4bc}
+.task-meta{font-size:10px;color:#9bb0c8;margin:5px 0 0 28px;line-height:1.5}
+.task-details{font-size:11px;color:#c4d4e6;margin:5px 0 0 28px;white-space:pre-wrap;overflow-wrap:anywhere}
+.task-card-actions{display:flex;gap:6px;margin:8px 0 0 28px}
+.task-card-actions button{width:auto;margin:0;padding:5px 9px;font-size:10px;border-radius:7px}
+.task-priority{display:inline-block;padding:2px 6px;border-radius:5px;background:#233954;color:#bfeeff;margin-left:5px}
+.reminder-tools{display:grid;gap:4px;margin-top:12px}
+.reminder-tools button{width:auto;justify-self:start;margin:0;padding:7px 10px;font-size:11px}
+.reminder-tools small{font-size:10px;color:#91a8c0}
+@media(max-width:390px){.task-fields{gap:5px}.task-form label{font-size:10px}.task-stats b{font-size:18px}}
+
 </style>
 </head>
 <body><main class="wrap">
@@ -89,7 +125,22 @@ footer{display:none}
 
 <div class="settings-area"><section id="settingsSection" class="panel hidden settings-panel"><div class="history-title">⚙️ Settings & Account</div><div id="who" class="muted account-email"></div><div class="chat-actions"><button id="newChat" class="secondary action-button" type="button">＋ New Chat</button><button id="logout" class="secondary action-button" type="button">↪ Logout</button></div><p class="muted">ULTRON AI · Personal AI Assistant</p></section></div>
 <section class="welcome-card" id="welcomeCard"><div class="welcome-robot">🤖</div><div><div class="welcome-title">Hello! 👋</div><div class="welcome-line">I’m <b>ULTRON AI.</b></div><div class="welcome-question">How can I help you today?</div></div></section>
-<nav class="section-tabs" aria-label="ULTRON sections"><button id="historyTab" class="tab" type="button">▤ <span>History</span></button><button id="memoryTab" class="tab" type="button">✿ <span>Memory</span></button><button id="settingsTab" class="tab" type="button">⚙ <span>Settings</span></button></nav>
+<nav class="section-tabs" aria-label="ULTRON sections"><button id="tasksTab" class="tab" type="button">✓ <span>Tasks</span></button><button id="historyTab" class="tab" type="button">▤ <span>History</span></button><button id="memoryTab" class="tab" type="button">✿ <span>Memory</span></button><button id="settingsTab" class="tab" type="button">⚙ <span>Settings</span></button></nav>
+<section id="tasksSection" class="panel hidden task-panel">
+ <div class="task-heading"><div><div class="history-title">✓ Personal Task Manager</div><div class="task-subtitle">আজকের কাজ, পরিকল্পনা ও রিমাইন্ডার</div></div><button id="taskRefresh" class="secondary task-refresh" type="button" aria-label="Refresh tasks">↻</button></div>
+ <div class="task-stats"><div><b id="taskTotal">0</b><small>মোট কাজ</small></div><div><b id="taskPending">0</b><small>বাকি</small></div><div><b id="taskDone">0</b><small>সম্পন্ন</small></div></div>
+ <div class="task-form">
+  <input id="taskTitle" maxlength="120" placeholder="কাজের নাম লিখুন *">
+  <textarea id="taskDetails" rows="2" maxlength="800" placeholder="বিস্তারিত (ঐচ্ছিক)"></textarea>
+  <div class="task-fields"><label>শেষ সময়<input id="taskDue" type="datetime-local"></label><label>রিমাইন্ডার<input id="taskReminder" type="datetime-local"></label></div>
+  <div class="task-fields"><label>Priority<select id="taskPriority"><option value="normal">Normal</option><option value="low">Low</option><option value="high">High</option><option value="urgent">Urgent</option></select></label><label>Category<select id="taskCategory"><option>Personal</option><option>Work</option><option>Business</option><option>Study</option><option>Other</option></select></label></div>
+  <div class="task-actions"><button id="saveTask" type="button">＋ কাজ যোগ করুন</button><button id="cancelTaskEdit" class="secondary hidden" type="button">বাতিল</button></div>
+  <div id="taskStatus" class="task-status" aria-live="polite"></div>
+ </div>
+ <div class="task-list-head"><b>আপনার কাজগুলো</b><select id="taskFilter" aria-label="Filter tasks"><option value="all">সব কাজ</option><option value="pending">বাকি কাজ</option><option value="completed">সম্পন্ন কাজ</option></select></div>
+ <div id="taskList" class="task-list"><div class="history-empty">কাজ লোড হচ্ছে...</div></div>
+ <div class="reminder-tools"><button id="enableNotifications" class="secondary" type="button">🔔 Reminder Notification চালু</button><small id="notificationStatus">অ্যাপ খোলা থাকলে নির্ধারিত সময়ে রিমাইন্ডার দেখাবে।</small></div>
+</section>
 <section id="memorySection" class="panel hidden" style="margin:12px 0;padding:12px">
  <div class="history-title">🧠 ULTRON Memory — AI-কে মনে রাখতে বলুন</div>
  <input id="memoryTitle" maxlength="80" placeholder="স্মৃতির শিরোনাম (যেমন: আমার পছন্দ)">
@@ -118,8 +169,8 @@ let historyLoadedFor = null;
 let historyItems = [];
 let memoryItems = [];
 const $ = id => document.getElementById(id);
-function showSection(name){const ids={history:"historySection",memory:"memorySection",settings:"settingsSection"};for(const [key,id] of Object.entries(ids))$(id).classList.toggle("hidden",key!==name);$("historyTab").classList.toggle("active",name==="history");$("memoryTab").classList.toggle("active",name==="memory");$("settingsTab").classList.toggle("active",name==="settings");}
-$("memoryTab").onclick=()=>showSection("memory");$("historyTab").onclick=()=>showSection("history");$("settingsTab").onclick=()=>showSection("settings");
+function showSection(name){const ids={tasks:"tasksSection",history:"historySection",memory:"memorySection",settings:"settingsSection"};for(const [key,id] of Object.entries(ids))$(id).classList.toggle("hidden",key!==name);$("tasksTab").classList.toggle("active",name==="tasks");$("historyTab").classList.toggle("active",name==="history");$("memoryTab").classList.toggle("active",name==="memory");$("settingsTab").classList.toggle("active",name==="settings");}
+$("tasksTab").onclick=()=>{showSection("tasks");loadTasks()};$("memoryTab").onclick=()=>showSection("memory");$("historyTab").onclick=()=>showSection("history");$("settingsTab").onclick=()=>showSection("settings");
 function authMessage(t){$("authStatus").textContent=t}
 function status(t){$("status").textContent=t}
 function addMessage(role,text){$("welcomeCard").classList.add("hidden");const d=document.createElement("div");d.className="msg "+(role==="user"?"user":"bot");d.textContent=text;$("messages").appendChild(d);$("messages").scrollTop=$("messages").scrollHeight}
@@ -197,11 +248,103 @@ async function openConversation(id){
  (data||[]).forEach(m=>addMessage(m.role,m.content));
  status("");await loadHistory();
 }
+
+let taskItems = [];
+let editingTaskId = null;
+const notifiedReminderIds = new Set();
+function localDateTimeValue(value){
+ if(!value)return "";
+ const d=new Date(value);if(Number.isNaN(d.getTime()))return "";
+ const pad=n=>String(n).padStart(2,"0");
+ return d.getFullYear()+"-"+pad(d.getMonth()+1)+"-"+pad(d.getDate())+"T"+pad(d.getHours())+":"+pad(d.getMinutes());
+}
+function taskDateLabel(value){
+ if(!value)return "সময় নির্ধারণ করা হয়নি";
+ const d=new Date(value);return Number.isNaN(d.getTime())?"":d.toLocaleString("bn-BD",{dateStyle:"medium",timeStyle:"short"});
+}
+function renderTasks(){
+ const host=$("taskList"),filter=$("taskFilter").value;host.innerHTML="";
+ const pending=taskItems.filter(t=>!t.is_completed),done=taskItems.filter(t=>t.is_completed);
+ $("taskTotal").textContent=taskItems.length;$("taskPending").textContent=pending.length;$("taskDone").textContent=done.length;
+ const visible=taskItems.filter(t=>filter==="all"||(filter==="pending"?!t.is_completed:!!t.is_completed));
+ if(!visible.length){host.innerHTML='<div class="history-empty">'+(taskItems.length?"এই ফিল্টারে কোনো কাজ নেই।":"এখনো কোনো কাজ যোগ করা হয়নি। উপরে কাজের নাম লিখুন।")+'</div>';return}
+ for(const task of visible){
+  const card=document.createElement("article");card.className="task-card"+(task.is_completed?" completed":"");
+  const top=document.createElement("div");top.className="task-card-top";
+  const check=document.createElement("input");check.type="checkbox";check.className="task-check";check.checked=!!task.is_completed;check.setAttribute("aria-label","কাজ সম্পন্ন");
+  check.onchange=()=>toggleTask(task.id,check.checked);
+  const title=document.createElement("div");title.className="task-card-title";title.textContent=task.title;
+  const priority=document.createElement("span");priority.className="task-priority";priority.textContent=({low:"Low",normal:"Normal",high:"High",urgent:"Urgent"})[task.priority]||"Normal";title.appendChild(priority);
+  top.append(check,title);card.appendChild(top);
+  if(task.details){const detail=document.createElement("div");detail.className="task-details";detail.textContent=task.details;card.appendChild(detail)}
+  const meta=document.createElement("div");meta.className="task-meta";meta.textContent=(task.category||"Personal")+" · শেষ সময়: "+taskDateLabel(task.due_at)+(task.reminder_at?" · রিমাইন্ডার: "+taskDateLabel(task.reminder_at):"");card.appendChild(meta);
+  const actions=document.createElement("div");actions.className="task-card-actions";
+  const edit=document.createElement("button");edit.type="button";edit.className="secondary";edit.textContent="Edit";edit.onclick=()=>editTask(task);
+  const del=document.createElement("button");del.type="button";del.className="secondary";del.textContent="Delete";del.onclick=()=>deleteTask(task.id);
+  actions.append(edit,del);card.appendChild(actions);host.appendChild(card);
+ }
+}
+async function loadTasks(){
+ const {data:{session}}=await client.auth.getSession();if(!session){taskItems=[];renderTasks();return}
+ $("taskList").textContent="কাজ লোড হচ্ছে...";
+ const {data,error}=await client.from("tasks").select("id,user_id,title,details,due_at,reminder_at,is_completed,priority,category,created_at").order("due_at",{ascending:true});
+ if(error){$("taskList").textContent="কাজ লোড হয়নি: "+error.message;return}
+ taskItems=data||[];renderTasks();checkTaskReminders();
+}
+function resetTaskForm(){
+ editingTaskId=null;$("taskTitle").value="";$("taskDetails").value="";$("taskDue").value="";$("taskReminder").value="";$("taskPriority").value="normal";$("taskCategory").value="Personal";$("saveTask").textContent="＋ কাজ যোগ করুন";$("cancelTaskEdit").classList.add("hidden");
+}
+function editTask(task){
+ editingTaskId=task.id;$("taskTitle").value=task.title||"";$("taskDetails").value=task.details||"";$("taskDue").value=localDateTimeValue(task.due_at);$("taskReminder").value=localDateTimeValue(task.reminder_at);$("taskPriority").value=task.priority||"normal";$("taskCategory").value=task.category||"Personal";$("saveTask").textContent="পরিবর্তন সংরক্ষণ করুন";$("cancelTaskEdit").classList.remove("hidden");$("taskTitle").focus();$("taskStatus").textContent="কাজটি সম্পাদনা করুন।";
+}
+$("saveTask").onclick=async()=>{
+ const title=$("taskTitle").value.trim();if(!title){$("taskStatus").textContent="কাজের নাম লিখুন।";$("taskTitle").focus();return}
+ const {data:{session}}=await client.auth.getSession();if(!session){$("taskStatus").textContent="আগে লগইন করুন।";return}
+ const due=$("taskDue").value,reminder=$("taskReminder").value;
+ const payload={title,details:$("taskDetails").value.trim()||null,due_at:due?new Date(due).toISOString():null,reminder_at:reminder?new Date(reminder).toISOString():null,priority:$("taskPriority").value,category:$("taskCategory").value};
+ $("saveTask").disabled=true;$("taskStatus").textContent="সংরক্ষণ হচ্ছে...";
+ let result;
+ if(editingTaskId)result=await client.from("tasks").update(payload).eq("id",editingTaskId);
+ else result=await client.from("tasks").insert({...payload,user_id:session.user.id});
+ $("saveTask").disabled=false;
+ if(result.error){$("taskStatus").textContent="সংরক্ষণ হয়নি: "+result.error.message;return}
+ $("taskStatus").textContent=editingTaskId?"কাজ আপডেট হয়েছে।":"নতুন কাজ যোগ হয়েছে।";resetTaskForm();await loadTasks();
+};
+$("cancelTaskEdit").onclick=()=>{resetTaskForm();$("taskStatus").textContent="সম্পাদনা বাতিল হয়েছে।"};
+$("taskFilter").onchange=renderTasks;$("taskRefresh").onclick=loadTasks;
+async function toggleTask(id,checked){
+ const {error}=await client.from("tasks").update({is_completed:checked}).eq("id",id);
+ if(error){$("taskStatus").textContent="আপডেট হয়নি: "+error.message;await loadTasks();return}
+ await loadTasks();
+}
+async function deleteTask(id){
+ if(!confirm("এই কাজটি মুছে ফেলবেন?"))return;
+ const {error}=await client.from("tasks").delete().eq("id",id);
+ if(error){$("taskStatus").textContent="মুছতে সমস্যা: "+error.message;return}
+ $("taskStatus").textContent="কাজ মুছে ফেলা হয়েছে।";await loadTasks();
+}
+$("enableNotifications").onclick=async()=>{
+ if(!("Notification" in window)){$("notificationStatus").textContent="এই ব্রাউজারে Notification সমর্থিত নয়।";return}
+ const permission=await Notification.requestPermission();
+ $("notificationStatus").textContent=permission==="granted"?"Notification চালু হয়েছে। নির্ধারিত রিমাইন্ডার দেখানো হবে।": "Notification অনুমতি দেওয়া হয়নি। ব্রাউজার সেটিংসে অনুমতি দিন।";
+ checkTaskReminders();
+};
+function checkTaskReminders(){
+ if(!("Notification" in window)||Notification.permission!=="granted")return;
+ const now=Date.now();
+ for(const task of taskItems){
+  if(task.is_completed||!task.reminder_at||notifiedReminderIds.has(task.id))continue;
+  const due=new Date(task.reminder_at).getTime();
+  if(due<=now){notifiedReminderIds.add(task.id);try{new Notification("ULTRON AI Reminder",{body:task.title,tag:"ultron-task-"+task.id});}catch(e){$("taskStatus").textContent="রিমাইন্ডার দেখানো যায়নি।"}}
+ }
+}
+setInterval(checkTaskReminders,30000);
+
 async function refreshSession(){
  const {data:{session}}=await client.auth.getSession();
  $("auth").classList.toggle("hidden",!!session);$("chatPanel").classList.toggle("hidden",!session);
- if(session){$("who").textContent=session.user.email||"Signed in";if(historyLoadedFor!==session.user.id){historyLoadedFor=session.user.id;await loadHistory();await loadMemories()}}
- else{historyLoadedFor=null;$("history").innerHTML="";$("messages").innerHTML="";memoryItems=[];$("memoryList").innerHTML=""}
+ if(session){$("who").textContent=session.user.email||"Signed in";if(historyLoadedFor!==session.user.id){historyLoadedFor=session.user.id;await loadHistory();await loadMemories();await loadTasks()}}
+ else{historyLoadedFor=null;$("history").innerHTML="";$("messages").innerHTML="";memoryItems=[];$("memoryList").innerHTML="";taskItems=[];renderTasks()}
 }
 $("signup").onclick=async()=>{const email=$("email").value.trim(),password=$("password").value; if(!email||password.length<6)return authMessage("সঠিক ইমেইল ও কমপক্ষে ৬ অক্ষরের পাসওয়ার্ড দিন।");authMessage("অ্যাকাউন্ট তৈরি হচ্ছে...");const {error}=await client.auth.signUp({email,password});authMessage(error?error.message:"রেজিস্ট্রেশন অনুরোধ পাঠানো হয়েছে। ইমেইল নিশ্চিত করে লগইন করুন।")};
 $("login").onclick=async()=>{const email=$("email").value.trim(),password=$("password").value;authMessage("লগইন হচ্ছে...");const {error}=await client.auth.signInWithPassword({email,password});authMessage(error?error.message:"");if(!error)await refreshSession()};
