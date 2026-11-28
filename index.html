@@ -412,7 +412,7 @@ function runVoiceCommand(rawText){
  const wake=/^(hey\s*ultron|হেই\s*আলট্রন|হে\s*আলট্রন|এই\s*আলট্রন|হে\s*আল্ট্রন|হেই\s*আল্ট্রন)/i.test(lower);
  let command=wake?lower.replace(/^(hey\s*ultron|হেই\s*আলট্রন|হে\s*আলট্রন|এই\s*আলট্রন|হে\s*আল্ট্রন|হেই\s*আল্ট্রন)\s*/i,"").trim():lower;
  const compact=command.replace(/\s+/g,"");
- if(!command&&!wake){$("prompt").value=($("prompt").value+" "+spoken).trim();status("কথা লেখা হয়েছে। Send চাপুন।");return;}
+ if(!command&&!wake){return;}
  if(!command&&wake){status("জি, বলুন কী করতে হবে।");return;}
  // Navigation commands work with or without the wake phrase.
  if(/^(newchat|নতুনচ্যাট)$/.test(compact)){$("newChatTab").click();status("নতুন চ্যাট শুরু হয়েছে।");return;}
@@ -422,7 +422,7 @@ function runVoiceCommand(rawText){
  if(/^(open)?(memory|মেমোরি)(খুলুন)?$/.test(compact)){$("settingsTab").click();$("openMemory").click();status("Memory খুলেছি।");return;}
  if(/^(open)?(home|হোম)(খুলুন)?$/.test(compact)){$("dashboardTab").click();status("Home খুলেছি।");return;}
  if(wake){$("prompt").value=command;$("send").click();return;}
- $("prompt").value=($("prompt").value+" "+spoken).trim();status("কথা লেখা হয়েছে। প্রশ্ন পাঠাতে Send চাপুন।");
+ $("prompt").value=wake?command:spoken;$("send").click();status("আপনার কথা স্বয়ংক্রিয়ভাবে পাঠানো হচ্ছে...");
 }
 if (SpeechRecognition) {
  recognition = new SpeechRecognition();
