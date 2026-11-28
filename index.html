@@ -13,6 +13,7 @@
 input,textarea,button{font:inherit;border-radius:11px;padding:12px;border:1px solid #2a4565;background:#091322;color:#eef8ff;width:100%;margin:6px 0}
 button{background:linear-gradient(100deg,#087ba7,#1455a4);border:0;font-weight:700;cursor:pointer}button.secondary{background:#1a2b42;border:1px solid #34506f}button:disabled{opacity:.55}
 .row{display:flex;gap:8px}.row>*{flex:1}.hidden{display:none!important}
+.section-tabs{display:flex;gap:8px;margin:12px 0}.section-tabs .tab{margin:0;background:#14243a;border:1px solid #29435f}.section-tabs .tab.active{background:linear-gradient(100deg,#087ba7,#1455a4);border-color:#29d8ff}
 .history-wrap{display:grid;grid-template-columns:220px minmax(0,1fr);gap:12px;margin-top:12px}
 #history{max-height:48vh;overflow:auto;display:flex;flex-direction:column;gap:6px}
 .history-tools{display:flex;gap:6px;align-items:center;margin-bottom:8px}
@@ -43,7 +44,8 @@ footer{text-align:center;color:#7189a5;font-size:12px;padding:18px}
 </section>
 <section id="chatPanel" class="panel hidden">
 <div class="row" style="align-items:center"><div><b>ULTRON Chat</b><div id="who" class="muted"></div></div><button id="newChat" class="secondary" style="max-width:125px">New Chat</button><button id="logout" class="secondary" style="max-width:90px">Logout</button></div>
-<section class="panel" style="margin:12px 0;padding:12px">
+<nav class="section-tabs" aria-label="ULTRON sections"><button id="historyTab" class="tab active" type="button">📚 History</button><button id="memoryTab" class="tab" type="button">🧠 Memory</button></nav>
+<section id="memorySection" class="panel hidden" style="margin:12px 0;padding:12px">
  <div class="history-title">🧠 ULTRON Memory — AI-কে মনে রাখতে বলুন</div>
  <input id="memoryTitle" maxlength="80" placeholder="স্মৃতির শিরোনাম (যেমন: আমার পছন্দ)">
  <textarea id="memoryContent" rows="2" maxlength="1200" placeholder="যে তথ্যটি ভবিষ্যতের চ্যাটে মনে রাখতে চান..."></textarea>
@@ -51,6 +53,7 @@ footer{text-align:center;color:#7189a5;font-size:12px;padding:18px}
  <div id="memoryStatus" class="muted" aria-live="polite"></div>
  <div id="memoryList" style="display:grid;gap:6px;margin-top:8px"></div>
 </section>
+<section id="historySection">
 <div class="history-wrap">
  <aside class="panel" style="margin:0;padding:12px">
   <div class="history-title">📚 আগের কথোপকথন</div>
@@ -59,6 +62,8 @@ footer{text-align:center;color:#7189a5;font-size:12px;padding:18px}
  </aside>
  <div id="messages" aria-live="polite"></div>
 </div>
+</section>
+</section>
 <textarea id="prompt" rows="3" placeholder="এখানে আপনার প্রশ্ন লিখুন..."></textarea>
 <div class="row"><button id="voiceInput" class="secondary" type="button">🎤 কথা বলুন</button><button id="speakLast" class="secondary" type="button">🔊 উত্তর শুনুন</button></div><button id="stopVoice" class="secondary" type="button">⏹️ ভয়েস বন্ধ করুন</button>
 <button id="send">Send message</button><p id="status"></p>
@@ -74,6 +79,8 @@ let historyLoadedFor = null;
 let historyItems = [];
 let memoryItems = [];
 const $ = id => document.getElementById(id);
+function showSection(name){const memory=name==="memory";$("memorySection").classList.toggle("hidden",!memory);$("historySection").classList.toggle("hidden",memory);$("memoryTab").classList.toggle("active",memory);$("historyTab").classList.toggle("active",!memory)}
+$("memoryTab").onclick=()=>showSection("memory");$("historyTab").onclick=()=>showSection("history");
 function authMessage(t){$("authStatus").textContent=t}
 function status(t){$("status").textContent=t}
 function addMessage(role,text){const d=document.createElement("div");d.className="msg "+(role==="user"?"user":"bot");d.textContent=text;$("messages").appendChild(d);$("messages").scrollTop=$("messages").scrollHeight}
