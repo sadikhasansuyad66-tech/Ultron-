@@ -141,7 +141,7 @@ footer{display:none}
 </section>
 <section id="chatPanel" class="panel hidden">
 
-<div class="settings-area"><section id="settingsSection" class="panel hidden settings-panel"><div class="history-title">⚙️ Settings & Account</div><div id="who" class="muted account-email"></div><div class="settings-shortcuts"><button id="openTasks" class="secondary" type="button">✓ Tasks</button><button id="openHistory" class="secondary" type="button">▤ History</button><button id="openMemory" class="secondary" type="button">✿ Memory</button></div><div class="voice-tools"><div class="history-title">🎙️ Voice Assistant</div><label class="muted" for="voiceLanguage">Voice input language</label><select id="voiceLanguage"><option value="bn-BD">বাংলা</option><option value="en-US">English</option></select><div class="voice-control-row"><button id="pauseVoice" class="secondary" type="button">⏸ Pause</button><button id="resumeVoice" class="secondary" type="button">▶ Resume</button><button id="repeatVoice" class="secondary" type="button">↻ Repeat</button><button id="stopVoice" class="secondary" type="button">■ Stop</button></div><small class="muted">মাইক্রোফোন চালু করে “Hey Ultron” বলুন। ভয়েস কমান্ড শুধু অ্যাপ খোলা থাকা অবস্থায় কাজ করবে।</small></div><div class="chat-actions"><button id="logout" class="secondary action-button" type="button">↪ Logout</button></div><p class="muted">ULTRON AI · Personal AI Assistant</p></section></div>
+<div class="settings-area"><section id="settingsSection" class="panel hidden settings-panel"><div class="history-title">⚙️ Settings & Account</div><div id="who" class="muted account-email"></div><div class="settings-shortcuts"><button id="openTasks" class="secondary" type="button">✓ Tasks</button><button id="openHistory" class="secondary" type="button">▤ History</button><button id="openMemory" class="secondary" type="button">✿ Memory</button></div><div class="voice-tools"><div class="history-title">🎙️ Voice Assistant</div><button id="checkVoices" class="secondary" type="button">🔎 Check Female Voices</button><label class="muted" for="voiceLanguage">Voice input language</label><select id="voiceLanguage"><option value="bn-BD">বাংলা</option><option value="en-US">English</option></select><div class="voice-control-row"><button id="pauseVoice" class="secondary" type="button">⏸ Pause</button><button id="resumeVoice" class="secondary" type="button">▶ Resume</button><button id="repeatVoice" class="secondary" type="button">↻ Repeat</button><button id="stopVoice" class="secondary" type="button">■ Stop</button></div><small class="muted">মাইক্রোফোন চালু করে “Hey Ultron” বলুন। ভয়েস কমান্ড শুধু অ্যাপ খোলা থাকা অবস্থায় কাজ করবে।</small></div><div class="chat-actions"><button id="logout" class="secondary action-button" type="button">↪ Logout</button></div><p class="muted">ULTRON AI · Personal AI Assistant</p></section></div>
 <section class="welcome-card" id="welcomeCard"><div class="welcome-robot">🤖</div><div><div class="welcome-title">Hello! 👋</div><div class="welcome-line">I’m <b>ULTRON AI.</b></div><div class="welcome-question">How can I help you today?</div></div></section>
 <nav class="section-tabs" aria-label="ULTRON sections"><button id="dashboardTab" class="tab active" type="button">⌂ <span>Home</span></button><button id="newChatTab" class="tab" type="button">＋ <span>New Chat</span></button><button id="settingsTab" class="tab" type="button">⚙ <span>Settings</span></button></nav>
 <section id="dashboardSection" class="panel dashboard-panel">
@@ -407,18 +407,22 @@ let lastAssistantReply = "";
 const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
 function runVoiceCommand(rawText){
  const spoken=String(rawText||"").trim();
- const lower=spoken.toLocaleLowerCase().replace(/[.,!?।]/g," ").replace(/\s+/g," ").trim();
- const wake=/^(hey\s+ultron|হেই\s+আলট্রন|এই\s+আলট্রন)(?:\s|$)/i.test(lower);
- if(!wake){$("prompt").value=($("prompt").value+" "+spoken).trim();status("কথা লেখা হয়েছে। Send চাপুন।");return;}
- const command=lower.replace(/^(hey\s+ultron|হেই\s+আলট্রন|এই\s+আলট্রন)\s*/i,"").trim();
- if(!command){status("জি, বলুন কী করতে হবে।");return;}
- if(/^(new chat|নতুন চ্যাট|নতুন chat)$/.test(command)){$("newChatTab").click();status("নতুন চ্যাট শুরু হয়েছে।");return;}
- if(/^(open )?(settings|সেটিংস)( খুলুন)?$/.test(command)){$("settingsTab").click();status("Settings খুলেছি।");return;}
- if(/^(open )?(tasks|task|কাজ|টাস্ক)( খুলুন)?$/.test(command)){$("settingsTab").click();$("openTasks").click();status("Tasks খুলেছি।");return;}
- if(/^(open )?(history|হিস্ট্রি|আগের চ্যাট)( খুলুন)?$/.test(command)){$("settingsTab").click();$("openHistory").click();status("History খুলেছি।");return;}
- if(/^(open )?(memory|মেমোরি)( খুলুন)?$/.test(command)){$("settingsTab").click();$("openMemory").click();status("Memory খুলেছি।");return;}
- if(/^(open )?(home|হোম)( খুলুন)?$/.test(command)){$("dashboardTab").click();status("Home খুলেছি।");return;}
- $("prompt").value=command;$("send").click();
+ const lower=spoken.toLocaleLowerCase().replace(/[.,!?।]/g," ").replace(/\\s+/g," ").trim();
+ const normalized=lower.replace(/\\s+/g,"");
+ const wake=/^(hey\\s*ultron|হেই\\s*আলট্রন|হে\\s*আলট্রন|এই\\s*আলট্রন|হে\\s*আল্ট্রন|হেই\\s*আল্ট্রন)/i.test(lower);
+ let command=wake?lower.replace(/^(hey\\s*ultron|হেই\\s*আলট্রন|হে\\s*আলট্রন|এই\\s*আলট্রন|হে\\s*আল্ট্রন|হেই\\s*আল্ট্রন)\\s*/i,"").trim():lower;
+ const compact=command.replace(/\\s+/g,"");
+ if(!command&&!wake){$("prompt").value=($("prompt").value+" "+spoken).trim();status("কথা লেখা হয়েছে। Send চাপুন।");return;}
+ if(!command&&wake){status("জি, বলুন কী করতে হবে।");return;}
+ // Navigation commands work with or without the wake phrase.
+ if(/^(newchat|নতুনচ্যাট)$/.test(compact)){$("newChatTab").click();status("নতুন চ্যাট শুরু হয়েছে।");return;}
+ if(/^(open)?(settings|সেটিংস)(খুলুন)?$/.test(compact)){$("settingsTab").click();status("Settings খুলেছি।");return;}
+ if(/^(open)?(tasks?|কাজ|টাস্ক)(খুলুন)?$/.test(compact)){$("settingsTab").click();$("openTasks").click();status("Tasks খুলেছি।");return;}
+ if(/^(open)?(history|হিস্ট্রি|আগেরচ্যাট)(খুলুন)?$/.test(compact)){$("settingsTab").click();$("openHistory").click();status("History খুলেছি।");return;}
+ if(/^(open)?(memory|মেমোরি)(খুলুন)?$/.test(compact)){$("settingsTab").click();$("openMemory").click();status("Memory খুলেছি।");return;}
+ if(/^(open)?(home|হোম)(খুলুন)?$/.test(compact)){$("dashboardTab").click();status("Home খুলেছি।");return;}
+ if(wake){$("prompt").value=command;$("send").click();return;}
+ $("prompt").value=($("prompt").value+" "+spoken).trim();status("কথা লেখা হয়েছে। প্রশ্ন পাঠাতে Send চাপুন।");
 }
 if (SpeechRecognition) {
  recognition = new SpeechRecognition();
@@ -453,45 +457,54 @@ $("pauseVoice").onclick=()=>{if(window.speechSynthesis?.speaking){window.speechS
 $("resumeVoice").onclick=()=>{if(window.speechSynthesis?.paused){window.speechSynthesis.resume();status("ভয়েস আবার চালু হয়েছে।")}else status("কোনো বিরতিতে থাকা ভয়েস নেই।")};
 $("stopVoice").onclick=()=>{if(window.speechSynthesis){window.speechSynthesis.cancel();status("ভয়েস বন্ধ করা হয়েছে।")}};
 $("repeatVoice").onclick=()=>{if(lastAssistantReply)speakReply(lastAssistantReply);else status("পুনরায় শোনানোর মতো উত্তর নেই।")};
-function speakReply(text) {
+function speakReply(text, voiceRetry=0) {
  if (!("speechSynthesis" in window) || !window.SpeechSynthesisUtterance) {
-  status("এই ব্রাউজারে ভয়েস শোনার সুবিধা নেই। Android Chrome ব্যবহার করুন।"); return;
+  status("এই ব্রাউজারে Text-to-Speech নেই। Android Chrome ব্যবহার করুন।"); return;
  }
- // Ignore punctuation and symbols; speak only letters, numbers and spaces.
- const cleanText = String(text || "").replace(/[\p{P}\p{S}]/gu, " ").replace(/\s+/g, " ").trim();
- if (!cleanText) { status("শোনানোর মতো কোনো শব্দ নেই।"); return; }
- const synth = window.speechSynthesis;
+ const cleanText=String(text||"").replace(/[\\p{P}\\p{S}]/gu," ").replace(/\\s+/g," ").trim();
+ if(!cleanText){status("শোনানোর মতো কোনো শব্দ নেই।");return;}
+ const synth=window.speechSynthesis;
  synth.cancel();
- const voices = synth.getVoices();
- const isBangla = v => /^bn([-_]|$)/i.test(v.lang) || /bangla|bengali/i.test(v.name);
- const isEnglish = v => /^en([-_]|$)/i.test(v.lang);
- const isFemale = v => String(v.gender || "").toLowerCase() === "female" || /female|woman|girl|zira|samantha|susan|karen|victoria|aria|jenny|natasha|priya|heera|hazel|sara|ava|emma|olivia/i.test(v.name);
- const chooseFemaleVoice = language => voices.find(v => (language === "bn" ? isBangla(v) : isEnglish(v)) && isFemale(v));
- const bnVoice = chooseFemaleVoice("bn");
- const enVoice = chooseFemaleVoice("en");
- if (!bnVoice || !enVoice) {
-  status("শুধু মহিলা কণ্ঠ চালাতে Bengali ও English—দুই ভাষার Female TTS voice ফোনে ইনস্টল থাকতে হবে। কোনো পুরুষ/অনির্ধারিত কণ্ঠ চালানো হয়নি।");
+ const voices=synth.getVoices();
+ if(!voices.length&&voiceRetry<4){status("ফোনের Female voice লোড হচ্ছে...");setTimeout(()=>speakReply(text,voiceRetry+1),500);return;}
+ const isBangla=v=>/^bn([-_]|$)/i.test(v.lang)||/bangla|bengali|বাংলা/i.test(v.name);
+ const isEnglish=v=>/^en([-_]|$)/i.test(v.lang);
+ const isFemale=v=>String(v.gender||"").toLowerCase()==="female"||/female|woman|girl|zira|samantha|susan|karen|victoria|aria|jenny|natasha|priya|heera|hazel|sara|ava|emma|olivia|moira|tessa|veena|siri.*female/i.test(v.name);
+ const hasBangla=/[\\u0980-\\u09FF]/.test(cleanText),hasEnglish=/[A-Za-z]/.test(cleanText);
+ const bnVoice=hasBangla?voices.find(v=>isBangla(v)&&isFemale(v)):null;
+ const enVoice=hasEnglish?voices.find(v=>isEnglish(v)&&isFemale(v)):null;
+ if((hasBangla&&!bnVoice)||(hasEnglish&&!enVoice)){
+  const candidates=voices.filter(isFemale).map(v=>v.name+" ("+v.lang+")");
+  const detail=candidates.length?candidates.join(", "):"কোনো Female voice শনাক্ত হয়নি";
+  status("Female voice পাওয়া যায়নি/চেনা যায়নি। ফোনের Settings → Text-to-speech output থেকে Female Bengali ও English voice ইনস্টল করুন। পাওয়া Female voice: "+detail);
   return;
  }
- const parts = cleanText.match(/[\u0980-\u09FF]+|[A-Za-z0-9]+|\s+/g) || [cleanText];
- let previousLanguage = "bn";
- const queue = parts.filter(part => part.trim() || /^\s+$/.test(part)).map(part => {
-  if (/[\u0980-\u09FF]/.test(part)) previousLanguage = "bn";
-  else if (/[A-Za-z]/.test(part)) previousLanguage = "en";
-  const utterance = new SpeechSynthesisUtterance(part);
-  const voice = previousLanguage === "bn" ? bnVoice : enVoice;
-  utterance.lang = voice.lang;
-  utterance.voice = voice;
-  utterance.rate = 0.92;
+ const parts=cleanText.match(/[\\u0980-\\u09FF]+|[A-Za-z0-9]+|\\s+/g)||[cleanText];
+ let previousLanguage=hasBangla?"bn":"en";
+ const queue=parts.filter(part=>part.trim()).map(part=>{
+  if(/[\\u0980-\\u09FF]/.test(part))previousLanguage="bn";
+  else if(/[A-Za-z]/.test(part))previousLanguage="en";
+  const utterance=new SpeechSynthesisUtterance(part);
+  const voice=previousLanguage==="bn"?(bnVoice||enVoice):(enVoice||bnVoice);
+  utterance.lang=voice.lang;utterance.voice=voice;utterance.rate=0.92;
   return utterance;
  });
- queue.forEach((utterance, index) => {
-  utterance.onstart = () => { if (index === 0) status("ULTRON মহিলা কণ্ঠে বাংলা ও English পড়ে শোনাচ্ছে..."); };
-  utterance.onerror = event => status("ভয়েস চালু হয়নি: " + event.error + ". ফোনের Text-to-speech সেটিংস পরীক্ষা করুন।");
-  if (index === queue.length - 1) utterance.onend = () => status("উত্তর শোনা শেষ।");
+ if(!queue.length){status("পড়ার মতো শব্দ পাওয়া যায়নি।");return;}
+ queue.forEach((utterance,index)=>{
+  utterance.onstart=()=>{if(index===0)status("ULTRON Female voice-এ উত্তর পড়ছে...");};
+  utterance.onerror=event=>status("ভয়েস চালু হয়নি: "+event.error+". Android Text-to-speech সেটিংস পরীক্ষা করুন।");
+  if(index===queue.length-1)utterance.onend=()=>status("উত্তর শোনা শেষ।");
   synth.speak(utterance);
  });
 }
+$("checkVoices").onclick=()=>{
+ if(!window.speechSynthesis){status("এই ব্রাউজারে Text-to-Speech নেই।");return;}
+ const voices=window.speechSynthesis.getVoices();
+ if(!voices.length){status("ফোনের Voice তালিকা এখনো লোড হয়নি। একটু পরে আবার Check চাপুন।");return;}
+ const female=voices.filter(v=>String(v.gender||"").toLowerCase()==="female"||/female|woman|girl|zira|samantha|susan|karen|victoria|aria|jenny|natasha|priya|heera|hazel|sara|ava|emma|olivia|moira|tessa|veena/i.test(v.name));
+ status("মোট voice: "+voices.length+"। Female হিসেবে শনাক্ত: "+(female.map(v=>v.name+" ("+v.lang+")").join(", ")||"কোনোটি শনাক্ত হয়নি"));
+};
+if(window.speechSynthesis)window.speechSynthesis.onvoiceschanged=()=>{status("Voice তালিকা প্রস্তুত।")};
 
 client.auth.onAuthStateChange(()=>{refreshSession()});refreshSession();
 </script></body></html>
