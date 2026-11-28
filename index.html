@@ -140,10 +140,10 @@ footer{display:none}
 </section>
 <section id="chatPanel" class="panel hidden">
 
-<div class="settings-area"><section id="settingsSection" class="panel hidden settings-panel"><div class="history-title">⚙️ Settings & Account</div><div id="who" class="muted account-email"></div><div class="chat-actions"><button id="newChat" class="secondary action-button" type="button">＋ New Chat</button><button id="logout" class="secondary action-button" type="button">↪ Logout</button></div><p class="muted">ULTRON AI · Personal AI Assistant</p></section></div>
+<div class="settings-area"><section id="settingsSection" class="panel hidden settings-panel"><div class="history-title">⚙️ Settings & Account</div><div id="who" class="muted account-email"></div><div class="chat-actions"><button id="logout" class="secondary action-button" type="button">↪ Logout</button></div><p class="muted">ULTRON AI · Personal AI Assistant</p></section></div>
 <section class="welcome-card" id="welcomeCard"><div class="welcome-robot">🤖</div><div><div class="welcome-title">Hello! 👋</div><div class="welcome-line">I’m <b>ULTRON AI.</b></div><div class="welcome-question">How can I help you today?</div></div></section>
-<nav class="section-tabs" aria-label="ULTRON sections"><button id="dashboardTab" class="tab" type="button">⌂ <span>Home</span></button><button id="tasksTab" class="tab" type="button">✓ <span>Tasks</span></button><button id="historyTab" class="tab" type="button">▤ <span>History</span></button><button id="memoryTab" class="tab" type="button">✿ <span>Memory</span></button><button id="settingsTab" class="tab" type="button">⚙ <span>Settings</span></button></nav>
-<section id="dashboardSection" class="panel hidden dashboard-panel">
+<nav class="section-tabs" aria-label="ULTRON sections"><button id="dashboardTab" class="tab active" type="button">⌂ <span>Home</span></button><button id="tasksTab" class="tab" type="button">✓ <span>Tasks</span></button><button id="historyTab" class="tab" type="button">▤ <span>History</span></button><button id="memoryTab" class="tab" type="button">✿ <span>Memory</span></button><button id="settingsTab" class="tab" type="button">⚙ <span>Settings</span></button></nav>
+<section id="dashboardSection" class="panel dashboard-panel">
  <div class="dashboard-hero">
   <div class="dashboard-greeting">স্বাগতম, ULTRON AI ব্যবহারকারী 👋</div>
   <div id="dashboardDate" class="dashboard-date">📅 তারিখ ও সময় লোড হচ্ছে...</div>
@@ -377,14 +377,14 @@ setInterval(()=>{if(!$("dashboardSection").classList.contains("hidden"))updateDa
 async function refreshSession(){
  const {data:{session}}=await client.auth.getSession();
  $("auth").classList.toggle("hidden",!!session);$("chatPanel").classList.toggle("hidden",!session);
- if(session){$("who").textContent=session.user.email||"Signed in";if(historyLoadedFor!==session.user.id){historyLoadedFor=session.user.id;await loadHistory();await loadMemories();await loadTasks()}}
+ if(session){$("who").textContent=session.user.email||"Signed in";showSection("dashboard");updateDashboard();if(historyLoadedFor!==session.user.id){historyLoadedFor=session.user.id;await loadHistory();await loadMemories();await loadTasks()}}
  else{historyLoadedFor=null;$("history").innerHTML="";$("messages").innerHTML="";memoryItems=[];$("memoryList").innerHTML="";taskItems=[];renderTasks()}
 }
 $("signup").onclick=async()=>{const email=$("email").value.trim(),password=$("password").value; if(!email||password.length<6)return authMessage("সঠিক ইমেইল ও কমপক্ষে ৬ অক্ষরের পাসওয়ার্ড দিন।");authMessage("অ্যাকাউন্ট তৈরি হচ্ছে...");const {error}=await client.auth.signUp({email,password});authMessage(error?error.message:"রেজিস্ট্রেশন অনুরোধ পাঠানো হয়েছে। ইমেইল নিশ্চিত করে লগইন করুন।")};
 $("login").onclick=async()=>{const email=$("email").value.trim(),password=$("password").value;if(!email||!password){authMessage("ইমেইল ও পাসওয়ার্ড লিখুন।");return}authMessage("লগইন হচ্ছে...");$("login").disabled=true;try{const {error}=await client.auth.signInWithPassword({email,password});if(error){authMessage("Login failed: "+error.message);return}authMessage("লগইন সফল হয়েছে।");await refreshSession()}catch(e){authMessage("Login error: "+(e?.message||String(e)))}finally{$("login").disabled=false}};
 $("reset").onclick=async()=>{const email=$("email").value.trim();if(!email)return authMessage("আগে ইমেইল লিখুন।");const {error}=await client.auth.resetPasswordForEmail(email);authMessage(error?error.message:"পাসওয়ার্ড রিসেটের ইমেইল পাঠানো হয়েছে।")};
 $("logout").onclick=async()=>{await client.auth.signOut();conversationId=null;await refreshSession()};
-$("newChat").onclick=()=>{conversationId=null;$("messages").innerHTML="";$("welcomeCard").classList.remove("hidden");showSection("chat");status("নতুন চ্যাট শুরু হয়েছে।");renderHistory();$("prompt").focus()};
+
 $("historySearch").addEventListener("input",renderHistory);
 $("refreshHistory").onclick=loadHistory;
 $("send").onclick=async()=>{
