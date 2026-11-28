@@ -43,6 +43,14 @@ footer{text-align:center;color:#7189a5;font-size:12px;padding:18px}
 </section>
 <section id="chatPanel" class="panel hidden">
 <div class="row" style="align-items:center"><div><b>ULTRON Chat</b><div id="who" class="muted"></div></div><button id="newChat" class="secondary" style="max-width:125px">New Chat</button><button id="logout" class="secondary" style="max-width:90px">Logout</button></div>
+<section class="panel" style="margin:12px 0;padding:12px">
+ <div class="history-title">🧠 ULTRON Memory — AI-কে মনে রাখতে বলুন</div>
+ <input id="memoryTitle" maxlength="80" placeholder="স্মৃতির শিরোনাম (যেমন: আমার পছন্দ)">
+ <textarea id="memoryContent" rows="2" maxlength="1200" placeholder="যে তথ্যটি ভবিষ্যতের চ্যাটে মনে রাখতে চান..."></textarea>
+ <button id="saveMemory" type="button">স্মৃতি সংরক্ষণ করুন</button>
+ <div id="memoryStatus" class="muted" aria-live="polite"></div>
+ <div id="memoryList" style="display:grid;gap:6px;margin-top:8px"></div>
+</section>
 <div class="history-wrap">
  <aside class="panel" style="margin:0;padding:12px">
   <div class="history-title">📚 আগের কথোপকথন</div>
@@ -63,7 +71,7 @@ const SUPABASE_PUBLISHABLE_KEY = "sb_publishable_QfjB37IeugnW_7ab9ly_yQ_BjQkIJwM
 const client = window.supabase.createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY);
 let conversationId = null;
 let historyLoadedFor = null;
-let historyItems = [];
+let historyItems = [];\nlet memoryItems = [];
 const $ = id => document.getElementById(id);
 function authMessage(t){$("authStatus").textContent=t}
 function status(t){$("status").textContent=t}
@@ -89,6 +97,49 @@ async function loadHistory(){
  if(error){$("history").textContent="History লোড হয়নি: "+error.message;return}
  historyItems=data||[];renderHistory();
 }
+function memoryText(item){
+ const c=item.content;
+ if(typeof c==="string")return c;
+ if(c&&typeof c==="object")return c.text||JSON.stringify(c);
+ return "";
+}
+function renderMemories(){
+ const host=$("memoryList");host.innerHTML="";
+ if(!memoryItems.length){host.innerHTML='<div class="history-empty">এখনো কোনো স্মৃতি সংরক্ষণ করা হয়নি।</div>';return}
+ for(const item of memoryItems){
+  const card=document.createElement("div");card.className="history-item";card.style.whiteSpace="normal";
+  const title=document.createElement("b");title.textContent=item.title;
+  const body=document.createElement("div");body.textContent=memoryText(item);body.style.cssText="font-size:12px;color:#b9cce0;margin-top:5px;white-space:pre-wrap";
+  const del=document.createElement("button");del.type="button";del.className="secondary";del.textContent="মুছুন";del.style.cssText="width:auto;padding:6px 10px;margin-top:7px";
+  del.onclick=()=>deleteMemory(item.id);
+  card.append(title,body,del);host.appendChild(card);
+ }
+}
+async function loadMemories(){
+ const {data:{session}}=await client.auth.getSession();
+ if(!session){memoryItems=[];$("memoryList").innerHTML="";return}
+ $("memoryList").textContent="স্মৃতি লোড হচ্ছে...";
+ const {data,error}=await client.from("memories").select("id,title,content,created_at").order("updated_at",{ascending:false}).limit(30);
+ if(error){$("memoryList").textContent="স্মৃতি লোড হয়নি: "+error.message;return}
+ memoryItems=data||[];renderMemories();
+}
+async function deleteMemory(id){
+ const {error}=await client.from("memories").delete().eq("id",id);
+ if(error){$("memoryStatus").textContent="মুছতে সমস্যা: "+error.message;return}
+ $("memoryStatus").textContent="স্মৃতি মুছে ফেলা হয়েছে।";await loadMemories();
+}
+$("saveMemory").onclick=async()=>{
+ const title=$("memoryTitle").value.trim(),content=$("memoryContent").value.trim();
+ if(!title||!content){$("memoryStatus").textContent="শিরোনাম ও স্মৃতির তথ্য লিখুন।";return}
+ $("saveMemory").disabled=true;$("memoryStatus").textContent="সংরক্ষণ হচ্ছে...";
+ const {data:{session}}=await client.auth.getSession();
+ if(!session){$("memoryStatus").textContent="আগে লগইন করুন।";$("saveMemory").disabled=false;return}
+ const {error}=await client.from("memories").insert({user_id:session.user.id,title,content:{text:content}});
+ $("saveMemory").disabled=false;
+ if(error){$("memoryStatus").textContent="সংরক্ষণ হয়নি: "+error.message;return}
+ $("memoryTitle").value="";$("memoryContent").value="";
+ $("memoryStatus").textContent="স্মৃতি সংরক্ষণ হয়েছে।";await loadMemories();
+};
 async function openConversation(id){
  const {data:{session}}=await client.auth.getSession();if(!session)return;
  const {data:owned,error:ownError}=await client.from("conversations").select("id").eq("id",id).maybeSingle();
@@ -102,8 +153,8 @@ async function openConversation(id){
 async function refreshSession(){
  const {data:{session}}=await client.auth.getSession();
  $("auth").classList.toggle("hidden",!!session);$("chatPanel").classList.toggle("hidden",!session);
- if(session){$("who").textContent=session.user.email||"Signed in";if(historyLoadedFor!==session.user.id){historyLoadedFor=session.user.id;await loadHistory()}}
- else{historyLoadedFor=null;$("history").innerHTML="";$("messages").innerHTML=""}
+ if(session){$("who").textContent=session.user.email||"Signed in";if(historyLoadedFor!==session.user.id){historyLoadedFor=session.user.id;await loadHistory();await loadMemories()}}
+ else{historyLoadedFor=null;$("history").innerHTML="";$("messages").innerHTML="";memoryItems=[];$("memoryList").innerHTML=""}
 }
 $("signup").onclick=async()=>{const email=$("email").value.trim(),password=$("password").value; if(!email||password.length<6)return authMessage("সঠিক ইমেইল ও কমপক্ষে ৬ অক্ষরের পাসওয়ার্ড দিন।");authMessage("অ্যাকাউন্ট তৈরি হচ্ছে...");const {error}=await client.auth.signUp({email,password});authMessage(error?error.message:"রেজিস্ট্রেশন অনুরোধ পাঠানো হয়েছে। ইমেইল নিশ্চিত করে লগইন করুন।")};
 $("login").onclick=async()=>{const email=$("email").value.trim(),password=$("password").value;authMessage("লগইন হচ্ছে...");const {error}=await client.auth.signInWithPassword({email,password});authMessage(error?error.message:"");if(!error)await refreshSession()};
