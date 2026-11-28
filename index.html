@@ -71,7 +71,8 @@ const SUPABASE_PUBLISHABLE_KEY = "sb_publishable_QfjB37IeugnW_7ab9ly_yQ_BjQkIJwM
 const client = window.supabase.createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY);
 let conversationId = null;
 let historyLoadedFor = null;
-let historyItems = [];\nlet memoryItems = [];
+let historyItems = [];
+let memoryItems = [];
 const $ = id => document.getElementById(id);
 function authMessage(t){$("authStatus").textContent=t}
 function status(t){$("status").textContent=t}
