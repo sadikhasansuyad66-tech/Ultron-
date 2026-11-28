@@ -275,18 +275,10 @@ async function openConversation(id){
 function updateDashboard(){
  const now=new Date();
  $("dashboardDate").textContent=now.toLocaleDateString("bn-BD",{weekday:"long",year:"numeric",month:"long",day:"numeric"})+" · "+now.toLocaleTimeString("bn-BD",{hour:"2-digit",minute:"2-digit"});
- const pending=taskItems.filter(t=>!t.is_completed),done=taskItems.filter(t=>t.is_completed);
- $("dashTotal").textContent=taskItems.length;$("dashPending").textContent=pending.length;$("dashDone").textContent=done.length;
- const todayKey=now.toLocaleDateString("en-CA");
- const todays=taskItems.filter(t=>t.due_at&&new Date(t.due_at).toLocaleDateString("en-CA")===todayKey&&!t.is_completed).slice(0,5);
- const todayHost=$("dashboardToday");todayHost.innerHTML="";
- if(!todays.length){todayHost.textContent="আজকের জন্য কোনো বাকি কাজ নেই।";todayHost.className="dashboard-empty"}
- else{todayHost.className="";todays.forEach(t=>{const d=document.createElement("div");d.className="dashboard-entry";d.textContent="• "+t.title+(t.due_at?" · "+new Date(t.due_at).toLocaleTimeString("bn-BD",{hour:"2-digit",minute:"2-digit"}):"");todayHost.appendChild(d)})}
  const recentHost=$("dashboardRecent");recentHost.innerHTML="";
  if(!historyItems.length){recentHost.textContent="এখনো কোনো চ্যাট নেই।";recentHost.className="dashboard-empty"}
  else{recentHost.className="";historyItems.slice(0,5).forEach(c=>{const d=document.createElement("div");d.className="dashboard-entry";d.textContent=c.title||"নতুন কথোপকথন";d.title="চ্যাট খুলতে History থেকে নির্বাচন করুন";recentHost.appendChild(d)})}
 }
-$("dashboardGoTasks").onclick=()=>{showSection("tasks");loadTasks()};
 $("dashboardNewChat").onclick=()=>$("newChat").click();
 
 let taskItems = [];
