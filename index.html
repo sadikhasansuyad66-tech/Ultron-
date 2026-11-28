@@ -52,6 +52,7 @@ footer{text-align:center;color:#7189a5;font-size:12px;padding:18px}
  <div id="messages" aria-live="polite"></div>
 </div>
 <textarea id="prompt" rows="3" placeholder="এখানে আপনার প্রশ্ন লিখুন..."></textarea>
+<div class="row"><button id="voiceInput" class="secondary" type="button">🎤 কথা বলুন</button><button id="voiceOutput" class="secondary" type="button" aria-pressed="false">🔊 Voice: OFF</button></div>
 <button id="send">Send message</button><p id="status"></p>
 </section>
 <footer>ULTRON AI · Secure sign-in powered by Supabase</footer>
@@ -119,10 +120,55 @@ $("send").onclick=async()=>{
   const {data,error}=await client.functions.invoke("gemini-chat",{body:{messages:[{role:"user",content:text}],conversationId}});
   if(error)throw error;
   if(!data||!data.reply)throw new Error(data?.error||"সার্ভার থেকে উত্তর পাওয়া যায়নি।");
-  conversationId=data.conversationId||conversationId;addMessage("assistant",data.reply);status("");await loadHistory();
+  conversationId=data.conversationId||conversationId;addMessage("assistant",data.reply);speakReply(data.reply);status("");await loadHistory();
  }catch(e){addMessage("assistant","দুঃখিত, সমস্যা হয়েছে: "+(e.message||String(e)));status("চ্যাট কাজ না করলে Edge Function logs এবং Gemini API model/key পরীক্ষা করুন।")}
  finally{$("send").disabled=false}
 };
 $("prompt").addEventListener("keydown",e=>{if(e.key==="Enter"&&!e.shiftKey){e.preventDefault();$("send").click()}});
+
+let voiceOutputEnabled = false;
+let recognition = null;
+const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+if (SpeechRecognition) {
+ recognition = new SpeechRecognition();
+ recognition.lang = "bn-BD";
+ recognition.continuous = false;
+ recognition.interimResults = true;
+ recognition.onstart = () => { $("voiceInput").textContent = "🎙️ শুনছি..."; status("আপনার কথা বলুন..."); };
+ recognition.onresult = event => {
+  let finalText = "", interimText = "";
+  for (let i = event.resultIndex; i < event.results.length; i++) {
+   const part = event.results[i][0].transcript;
+   if (event.results[i].isFinal) finalText += part; else interimText += part;
+  }
+  if (finalText) $("prompt").value = ($("prompt").value + " " + finalText).trim();
+  else if (interimText) status("শুনছি: " + interimText);
+ };
+ recognition.onerror = event => status(event.error === "not-allowed" ? "মাইক্রোফোন ব্যবহারের অনুমতি দিন।" : "ভয়েস ইনপুট সমস্যা: " + event.error);
+ recognition.onend = () => { $("voiceInput").textContent = "🎤 কথা বলুন"; if ($("status").textContent === "আপনার কথা বলুন...") status("কথা লেখা হয়েছে। Send চাপুন।"); };
+} else {
+ $("voiceInput").disabled = true;
+ $("voiceInput").textContent = "🎤 সমর্থিত নয়";
+}
+$("voiceInput").onclick = () => {
+ if (!recognition) { status("এই ব্রাউজারে Speech Recognition সমর্থিত নয়। Chrome ব্যবহার করুন।"); return; }
+ try { recognition.start(); } catch (e) { status("মাইক্রোফোন ইতিমধ্যে চালু আছে।"); }
+};
+$("voiceOutput").onclick = () => {
+ voiceOutputEnabled = !voiceOutputEnabled;
+ $("voiceOutput").textContent = voiceOutputEnabled ? "🔊 Voice: ON" : "🔊 Voice: OFF";
+ $("voiceOutput").setAttribute("aria-pressed", String(voiceOutputEnabled));
+ if (!voiceOutputEnabled && "speechSynthesis" in window) window.speechSynthesis.cancel();
+ if (voiceOutputEnabled && !("speechSynthesis" in window)) status("এই ব্রাউজারে ভয়েস আউটপুট সমর্থিত নয়।");
+};
+function speakReply(text) {
+ if (!voiceOutputEnabled || !("speechSynthesis" in window)) return;
+ window.speechSynthesis.cancel();
+ const utterance = new SpeechSynthesisUtterance(text);
+ utterance.lang = "bn-BD";
+ utterance.rate = 1;
+ window.speechSynthesis.speak(utterance);
+}
+
 client.auth.onAuthStateChange(()=>{refreshSession()});refreshSession();
 </script></body></html>
