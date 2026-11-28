@@ -183,6 +183,8 @@ footer{display:none}
 <footer>ULTRON AI · Secure sign-in powered by Supabase</footer>
 </main>
 <script>
+window.addEventListener("error",event=>{const el=document.getElementById("authStatus");if(el)el.textContent="App error: "+(event.message||"JavaScript error");});
+window.addEventListener("unhandledrejection",event=>{const el=document.getElementById("authStatus");if(el)el.textContent="Connection error: "+(event.reason?.message||String(event.reason||"Unknown error"));});
 const SUPABASE_URL = "https://qzqjspppxiwbladzcmvq.supabase.co";
 const SUPABASE_PUBLISHABLE_KEY = "sb_publishable_QfjB37IeugnW_7ab9ly_yQ_BjQkIJwM";
 const client = window.supabase.createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY);
@@ -380,7 +382,7 @@ async function refreshSession(){
  else{historyLoadedFor=null;$("history").innerHTML="";$("messages").innerHTML="";memoryItems=[];$("memoryList").innerHTML="";taskItems=[];renderTasks()}
 }
 $("signup").onclick=async()=>{const email=$("email").value.trim(),password=$("password").value; if(!email||password.length<6)return authMessage("সঠিক ইমেইল ও কমপক্ষে ৬ অক্ষরের পাসওয়ার্ড দিন।");authMessage("অ্যাকাউন্ট তৈরি হচ্ছে...");const {error}=await client.auth.signUp({email,password});authMessage(error?error.message:"রেজিস্ট্রেশন অনুরোধ পাঠানো হয়েছে। ইমেইল নিশ্চিত করে লগইন করুন।")};
-$("login").onclick=async()=>{const email=$("email").value.trim(),password=$("password").value;authMessage("লগইন হচ্ছে...");const {error}=await client.auth.signInWithPassword({email,password});authMessage(error?error.message:"");if(!error)await refreshSession()};
+$("login").onclick=async()=>{const email=$("email").value.trim(),password=$("password").value;if(!email||!password){authMessage("ইমেইল ও পাসওয়ার্ড লিখুন।");return}authMessage("লগইন হচ্ছে...");$("login").disabled=true;try{const {error}=await client.auth.signInWithPassword({email,password});if(error){authMessage("Login failed: "+error.message);return}authMessage("লগইন সফল হয়েছে।");await refreshSession()}catch(e){authMessage("Login error: "+(e?.message||String(e)))}finally{$("login").disabled=false}};
 $("reset").onclick=async()=>{const email=$("email").value.trim();if(!email)return authMessage("আগে ইমেইল লিখুন।");const {error}=await client.auth.resetPasswordForEmail(email);authMessage(error?error.message:"পাসওয়ার্ড রিসেটের ইমেইল পাঠানো হয়েছে।")};
 $("logout").onclick=async()=>{await client.auth.signOut();conversationId=null;await refreshSession()};
 $("newChat").onclick=()=>{conversationId=null;$("messages").innerHTML="";$("welcomeCard").classList.remove("hidden");showSection("chat");status("নতুন চ্যাট শুরু হয়েছে।");renderHistory();$("prompt").focus()};
