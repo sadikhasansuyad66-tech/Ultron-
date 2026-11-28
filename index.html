@@ -126,7 +126,7 @@ footer{display:none}
 .dashboard-empty{font-size:11px;color:#9bb0c8;padding:5px 0}
 @media(max-width:430px){.dashboard-lists{grid-template-columns:1fr}.dashboard-stat b{font-size:19px}}
 
- .settings-shortcuts{display:grid;grid-template-columns:1fr;gap:8px;margin:12px 0}.settings-shortcuts button{display:block;width:100%;margin:0;padding:12px 14px;text-align:left;font-size:14px;border:1px solid #34506f;background:#14243a;border-radius:10px}.backSettings{width:auto!important;margin:0 0 10px!important;padding:7px 12px!important;font-size:12px!important}
+ .voice-tools{margin:14px 0;padding:12px;border:1px solid #294866;border-radius:12px;background:#101e33}.voice-control-row{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin:8px 0}.voice-control-row button{margin:0;padding:8px 3px;font-size:11px}.settings-shortcuts{display:grid;grid-template-columns:1fr;gap:8px;margin:12px 0}.settings-shortcuts button{display:block;width:100%;margin:0;padding:12px 14px;text-align:left;font-size:14px;border:1px solid #34506f;background:#14243a;border-radius:10px}.backSettings{width:auto!important;margin:0 0 10px!important;padding:7px 12px!important;font-size:12px!important}
 </style>
 </head>
 <body><main class="wrap">
@@ -141,7 +141,7 @@ footer{display:none}
 </section>
 <section id="chatPanel" class="panel hidden">
 
-<div class="settings-area"><section id="settingsSection" class="panel hidden settings-panel"><div class="history-title">⚙️ Settings & Account</div><div id="who" class="muted account-email"></div><div class="settings-shortcuts"><button id="openTasks" class="secondary" type="button">✓ Tasks</button><button id="openHistory" class="secondary" type="button">▤ History</button><button id="openMemory" class="secondary" type="button">✿ Memory</button></div><div class="chat-actions"><button id="logout" class="secondary action-button" type="button">↪ Logout</button></div><p class="muted">ULTRON AI · Personal AI Assistant</p></section></div>
+<div class="settings-area"><section id="settingsSection" class="panel hidden settings-panel"><div class="history-title">⚙️ Settings & Account</div><div id="who" class="muted account-email"></div><div class="settings-shortcuts"><button id="openTasks" class="secondary" type="button">✓ Tasks</button><button id="openHistory" class="secondary" type="button">▤ History</button><button id="openMemory" class="secondary" type="button">✿ Memory</button></div><div class="voice-tools"><div class="history-title">🎙️ Voice Assistant</div><div class="voice-control-row"><button id="pauseVoice" class="secondary" type="button">⏸ Pause</button><button id="resumeVoice" class="secondary" type="button">▶ Resume</button><button id="repeatVoice" class="secondary" type="button">↻ Repeat</button><button id="stopVoice" class="secondary" type="button">■ Stop</button></div><small class="muted">মাইক্রোফোন চালু করে “Hey Ultron” বলুন। ভয়েস কমান্ড শুধু অ্যাপ খোলা থাকা অবস্থায় কাজ করবে।</small></div><div class="chat-actions"><button id="logout" class="secondary action-button" type="button">↪ Logout</button></div><p class="muted">ULTRON AI · Personal AI Assistant</p></section></div>
 <section class="welcome-card" id="welcomeCard"><div class="welcome-robot">🤖</div><div><div class="welcome-title">Hello! 👋</div><div class="welcome-line">I’m <b>ULTRON AI.</b></div><div class="welcome-question">How can I help you today?</div></div></section>
 <nav class="section-tabs" aria-label="ULTRON sections"><button id="dashboardTab" class="tab active" type="button">⌂ <span>Home</span></button><button id="newChatTab" class="tab" type="button">＋ <span>New Chat</span></button><button id="settingsTab" class="tab" type="button">⚙ <span>Settings</span></button></nav>
 <section id="dashboardSection" class="panel dashboard-panel">
@@ -405,31 +405,53 @@ $("prompt").addEventListener("keydown",e=>{if(e.key==="Enter"&&!e.shiftKey){e.pr
 let recognition = null;
 let lastAssistantReply = "";
 const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+function runVoiceCommand(rawText){
+ const spoken=String(rawText||"").trim();
+ const lower=spoken.toLocaleLowerCase().replace(/[.,!?।]/g," ").replace(/\\s+/g," ").trim();
+ const wake=/^(hey\\s+ultron|হেই\\s+আলট্রন|এই\\s+আলট্রন)\\b/i.test(lower);
+ if(!wake){$("prompt").value=($("prompt").value+" "+spoken).trim();status("কথা লেখা হয়েছে। Send চাপুন।");return;}
+ const command=lower.replace(/^(hey\\s+ultron|হেই\\s+আলট্রন|এই\\s+আলট্রন)\\s*/i,"").trim();
+ if(!command){status("জি, বলুন কী করতে হবে।");return;}
+ if(/^(new chat|নতুন চ্যাট|নতুন chat)$/.test(command)){$("newChatTab").click();status("নতুন চ্যাট শুরু হয়েছে।");return;}
+ if(/^(open )?(settings|সেটিংস)( খুলুন)?$/.test(command)){$("settingsTab").click();status("Settings খুলেছি।");return;}
+ if(/^(open )?(tasks|task|কাজ|টাস্ক)( খুলুন)?$/.test(command)){$("settingsTab").click();$("openTasks").click();status("Tasks খুলেছি।");return;}
+ if(/^(open )?(history|হিস্ট্রি|আগের চ্যাট)( খুলুন)?$/.test(command)){$("settingsTab").click();$("openHistory").click();status("History খুলেছি।");return;}
+ if(/^(open )?(memory|মেমোরি)( খুলুন)?$/.test(command)){$("settingsTab").click();$("openMemory").click();status("Memory খুলেছি।");return;}
+ if(/^(open )?(home|হোম)( খুলুন)?$/.test(command)){$("dashboardTab").click();status("Home খুলেছি।");return;}
+ $("prompt").value=command;$("send").click();
+}
 if (SpeechRecognition) {
  recognition = new SpeechRecognition();
  recognition.lang = "bn-BD";
  recognition.continuous = false;
  recognition.interimResults = true;
- recognition.onstart = () => { $("voiceInput").classList.add("listening"); status("আপনার কথা বলুন..."); };
+ recognition.onstart = () => { $("voiceInput").classList.add("listening"); status("শুনছি... “Hey Ultron” বলে কমান্ড দিন, অথবা প্রশ্ন বলুন।"); };
  recognition.onresult = event => {
   let finalText = "", interimText = "";
   for (let i = event.resultIndex; i < event.results.length; i++) {
    const part = event.results[i][0].transcript;
    if (event.results[i].isFinal) finalText += part; else interimText += part;
   }
-  if (finalText) $("prompt").value = ($("prompt").value + " " + finalText).trim();
+  if (finalText) runVoiceCommand(finalText);
   else if (interimText) status("শুনছি: " + interimText);
  };
- recognition.onerror = event => status(event.error === "not-allowed" ? "মাইক্রোফোন ব্যবহারের অনুমতি দিন।" : "ভয়েস ইনপুট সমস্যা: " + event.error);
- recognition.onend = () => { $("voiceInput").classList.remove("listening"); if ($("status").textContent === "আপনার কথা বলুন...") status("কথা লেখা হয়েছে। Send চাপুন।"); };
+ recognition.onerror = event => {
+  const messages={"not-allowed":"মাইক্রোফোনের অনুমতি দিন। ব্রাউজারের Site settings থেকে Microphone Allow করুন.","service-not-allowed":"এই সাইটে মাইক্রোফোন/স্পিচ সার্ভিস অনুমোদিত নয়।","no-speech":"কোনো কথা শোনা যায়নি। আবার মাইক্রোফোন চাপুন।","audio-capture":"ফোনের মাইক্রোফোন পাওয়া যাচ্ছে না।","network":"ভয়েস শনাক্ত করতে ইন্টারনেট সংযোগ পরীক্ষা করুন.","aborted":"ভয়েস ইনপুট বন্ধ হয়েছে."};
+  status(messages[event.error]||("ভয়েস ইনপুট সমস্যা: "+event.error+". চাইলে নিচে লিখে Send করুন।"));
+ };
+ recognition.onend = () => { $("voiceInput").classList.remove("listening"); };
 } else {
- $("voiceInput").disabled = true;
-
+ $("voiceInput").disabled = false;
+ $("voiceInput").title = "এই ব্রাউজারে ভয়েস ইনপুট নেই; নিচে লিখে Send করুন।";
 }
 $("voiceInput").onclick = () => {
- if (!recognition) { status("এই ব্রাউজারে Speech Recognition সমর্থিত নয়। Chrome ব্যবহার করুন।"); return; }
+ if (!recognition) { status("এই ব্রাউজারে Speech Recognition সমর্থিত নয়। Chrome ব্যবহার করুন, অথবা Message লিখে Send করুন।"); return; }
  try { recognition.start(); } catch (e) { status("মাইক্রোফোন ইতিমধ্যে চালু আছে।"); }
 };
+$("pauseVoice").onclick=()=>{if(window.speechSynthesis?.speaking){window.speechSynthesis.pause();status("ভয়েস বিরতি দেওয়া হয়েছে।")}else status("এখন কোনো ভয়েস চলছে না।")};
+$("resumeVoice").onclick=()=>{if(window.speechSynthesis?.paused){window.speechSynthesis.resume();status("ভয়েস আবার চালু হয়েছে।")}else status("কোনো বিরতিতে থাকা ভয়েস নেই।")};
+$("stopVoice").onclick=()=>{if(window.speechSynthesis){window.speechSynthesis.cancel();status("ভয়েস বন্ধ করা হয়েছে।")}};
+$("repeatVoice").onclick=()=>{if(lastAssistantReply)speakReply(lastAssistantReply);else status("পুনরায় শোনানোর মতো উত্তর নেই।")};
 function speakReply(text) {
  if (!("speechSynthesis" in window) || !window.SpeechSynthesisUtterance) {
   status("এই ব্রাউজারে ভয়েস শোনার সুবিধা নেই। Android Chrome ব্যবহার করুন।"); return;
