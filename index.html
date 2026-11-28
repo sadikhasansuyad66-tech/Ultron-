@@ -109,6 +109,23 @@ footer{display:none}
 .reminder-tools small{font-size:10px;color:#91a8c0}
 @media(max-width:390px){.task-fields{gap:5px}.task-form label{font-size:10px}.task-stats b{font-size:18px}}
 
+
+.dashboard-panel{background:#0d1728!important;border-color:#2a4565!important;color:#eaf4ff!important}
+.dashboard-hero{padding:15px;border-radius:15px;background:linear-gradient(120deg,#102e50,#20205a);border:1px solid #315a83;margin-bottom:10px}
+.dashboard-greeting{font-size:19px;font-weight:850;color:#fff}
+.dashboard-date{font-size:12px;color:#a9d9f5;margin-top:5px}
+.dashboard-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:7px;margin:10px 0}
+.dashboard-stat{padding:10px 5px;text-align:center;border:1px solid #29435f;border-radius:12px;background:#101f34}
+.dashboard-stat b{display:block;font-size:22px;color:#35d8ff}
+.dashboard-stat small{font-size:10px;color:#a9bfd7}
+.dashboard-lists{display:grid;grid-template-columns:1fr 1fr;gap:9px}
+.dashboard-list{padding:10px;border:1px solid #29435f;border-radius:12px;background:#101c30;min-width:0}
+.dashboard-list h4{font-size:12px;margin:0 0 7px;color:#8fe5ff}
+.dashboard-entry{font-size:11px;padding:7px 0;border-top:1px solid #263b54;overflow-wrap:anywhere;color:#dcecff}
+.dashboard-entry:first-of-type{border-top:0}
+.dashboard-empty{font-size:11px;color:#9bb0c8;padding:5px 0}
+@media(max-width:430px){.dashboard-lists{grid-template-columns:1fr}.dashboard-stat b{font-size:19px}}
+
 </style>
 </head>
 <body><main class="wrap">
@@ -125,7 +142,13 @@ footer{display:none}
 
 <div class="settings-area"><section id="settingsSection" class="panel hidden settings-panel"><div class="history-title">⚙️ Settings & Account</div><div id="who" class="muted account-email"></div><div class="chat-actions"><button id="newChat" class="secondary action-button" type="button">＋ New Chat</button><button id="logout" class="secondary action-button" type="button">↪ Logout</button></div><p class="muted">ULTRON AI · Personal AI Assistant</p></section></div>
 <section class="welcome-card" id="welcomeCard"><div class="welcome-robot">🤖</div><div><div class="welcome-title">Hello! 👋</div><div class="welcome-line">I’m <b>ULTRON AI.</b></div><div class="welcome-question">How can I help you today?</div></div></section>
-<nav class="section-tabs" aria-label="ULTRON sections"><button id="tasksTab" class="tab" type="button">✓ <span>Tasks</span></button><button id="historyTab" class="tab" type="button">▤ <span>History</span></button><button id="memoryTab" class="tab" type="button">✿ <span>Memory</span></button><button id="settingsTab" class="tab" type="button">⚙ <span>Settings</span></button></nav>
+<nav class="section-tabs" aria-label="ULTRON sections"><button id="dashboardTab" class="tab active" type="button">⌂ <span>Home</span></button><button id="tasksTab" class="tab" type="button">✓ <span>Tasks</span></button><button id="historyTab" class="tab" type="button">▤ <span>History</span></button><button id="memoryTab" class="tab" type="button">✿ <span>Memory</span></button><button id="settingsTab" class="tab" type="button">⚙ <span>Settings</span></button></nav>
+<section id="dashboardSection" class="panel dashboard-panel">
+ <div class="dashboard-hero"><div class="dashboard-greeting">স্বাগতম, ULTRON AI ব্যবহারকারী 👋</div><div id="dashboardDate" class="dashboard-date">তারিখ ও সময় লোড হচ্ছে...</div></div>
+ <div class="dashboard-grid"><div class="dashboard-stat"><b id="dashTotal">0</b><small>মোট কাজ</small></div><div class="dashboard-stat"><b id="dashPending">0</b><small>বাকি কাজ</small></div><div class="dashboard-stat"><b id="dashDone">0</b><small>সম্পন্ন</small></div></div>
+ <div class="dashboard-lists"><div class="dashboard-list"><h4>আজকের কাজ</h4><div id="dashboardToday" class="dashboard-empty">লোড হচ্ছে...</div></div><div class="dashboard-list"><h4>সাম্প্রতিক চ্যাট</h4><div id="dashboardRecent" class="dashboard-empty">লোড হচ্ছে...</div></div></div>
+ <div class="task-actions" style="margin-top:10px"><button id="dashboardGoTasks" type="button">✓ কাজ দেখুন</button><button id="dashboardNewChat" class="secondary" type="button">＋ নতুন চ্যাট</button></div>
+</section>
 <section id="tasksSection" class="panel hidden task-panel">
  <div class="task-heading"><div><div class="history-title">✓ Personal Task Manager</div><div class="task-subtitle">আজকের কাজ, পরিকল্পনা ও রিমাইন্ডার</div></div><button id="taskRefresh" class="secondary task-refresh" type="button" aria-label="Refresh tasks">↻</button></div>
  <div class="task-stats"><div><b id="taskTotal">0</b><small>মোট কাজ</small></div><div><b id="taskPending">0</b><small>বাকি</small></div><div><b id="taskDone">0</b><small>সম্পন্ন</small></div></div>
@@ -169,8 +192,8 @@ let historyLoadedFor = null;
 let historyItems = [];
 let memoryItems = [];
 const $ = id => document.getElementById(id);
-function showSection(name){const ids={tasks:"tasksSection",history:"historySection",memory:"memorySection",settings:"settingsSection"};for(const [key,id] of Object.entries(ids))$(id).classList.toggle("hidden",key!==name);$("tasksTab").classList.toggle("active",name==="tasks");$("historyTab").classList.toggle("active",name==="history");$("memoryTab").classList.toggle("active",name==="memory");$("settingsTab").classList.toggle("active",name==="settings");}
-$("tasksTab").onclick=()=>{showSection("tasks");loadTasks()};$("memoryTab").onclick=()=>showSection("memory");$("historyTab").onclick=()=>showSection("history");$("settingsTab").onclick=()=>showSection("settings");
+function showSection(name){const ids={dashboard:"dashboardSection",tasks:"tasksSection",history:"historySection",memory:"memorySection",settings:"settingsSection"};for(const [key,id] of Object.entries(ids))$(id).classList.toggle("hidden",key!==name);$("dashboardTab").classList.toggle("active",name==="dashboard");$("tasksTab").classList.toggle("active",name==="tasks");$("historyTab").classList.toggle("active",name==="history");$("memoryTab").classList.toggle("active",name==="memory");$("settingsTab").classList.toggle("active",name==="settings");}
+$("dashboardTab").onclick=()=>{showSection("dashboard");updateDashboard()};$("tasksTab").onclick=()=>{showSection("tasks");loadTasks()};$("memoryTab").onclick=()=>showSection("memory");$("historyTab").onclick=()=>showSection("history");$("settingsTab").onclick=()=>showSection("settings");
 function authMessage(t){$("authStatus").textContent=t}
 function status(t){$("status").textContent=t}
 function addMessage(role,text){$("welcomeCard").classList.add("hidden");const d=document.createElement("div");d.className="msg "+(role==="user"?"user":"bot");d.textContent=text;$("messages").appendChild(d);$("messages").scrollTop=$("messages").scrollHeight}
@@ -193,7 +216,7 @@ async function loadHistory(){
  $("history").textContent="History লোড হচ্ছে...";
  const {data,error}=await client.from("conversations").select("id,title,updated_at").order("updated_at",{ascending:false}).limit(50);
  if(error){$("history").textContent="History লোড হয়নি: "+error.message;return}
- historyItems=data||[];renderHistory();
+ historyItems=data||[];renderHistory();updateDashboard();
 }
 function memoryText(item){
  const c=item.content;
@@ -249,6 +272,24 @@ async function openConversation(id){
  status("");await loadHistory();
 }
 
+
+function updateDashboard(){
+ const now=new Date();
+ $("dashboardDate").textContent=now.toLocaleDateString("bn-BD",{weekday:"long",year:"numeric",month:"long",day:"numeric"})+" · "+now.toLocaleTimeString("bn-BD",{hour:"2-digit",minute:"2-digit"});
+ const pending=taskItems.filter(t=>!t.is_completed),done=taskItems.filter(t=>t.is_completed);
+ $("dashTotal").textContent=taskItems.length;$("dashPending").textContent=pending.length;$("dashDone").textContent=done.length;
+ const todayKey=now.toLocaleDateString("en-CA");
+ const todays=taskItems.filter(t=>t.due_at&&new Date(t.due_at).toLocaleDateString("en-CA")===todayKey&&!t.is_completed).slice(0,5);
+ const todayHost=$("dashboardToday");todayHost.innerHTML="";
+ if(!todays.length){todayHost.textContent="আজকের জন্য কোনো বাকি কাজ নেই।";todayHost.className="dashboard-empty"}
+ else{todayHost.className="";todays.forEach(t=>{const d=document.createElement("div");d.className="dashboard-entry";d.textContent="• "+t.title+(t.due_at?" · "+new Date(t.due_at).toLocaleTimeString("bn-BD",{hour:"2-digit",minute:"2-digit"}):"");todayHost.appendChild(d)})}
+ const recentHost=$("dashboardRecent");recentHost.innerHTML="";
+ if(!historyItems.length){recentHost.textContent="এখনো কোনো চ্যাট নেই।";recentHost.className="dashboard-empty"}
+ else{recentHost.className="";historyItems.slice(0,5).forEach(c=>{const d=document.createElement("div");d.className="dashboard-entry";d.textContent=c.title||"নতুন কথোপকথন";d.title="চ্যাট খুলতে History থেকে নির্বাচন করুন";recentHost.appendChild(d)})}
+}
+$("dashboardGoTasks").onclick=()=>{showSection("tasks");loadTasks()};
+$("dashboardNewChat").onclick=()=>$("newChat").click();
+
 let taskItems = [];
 let editingTaskId = null;
 const notifiedReminderIds = new Set();
@@ -289,7 +330,7 @@ async function loadTasks(){
  $("taskList").textContent="কাজ লোড হচ্ছে...";
  const {data,error}=await client.from("tasks").select("id,user_id,title,details,due_at,reminder_at,is_completed,priority,category,created_at").order("due_at",{ascending:true});
  if(error){$("taskList").textContent="কাজ লোড হয়নি: "+error.message;return}
- taskItems=data||[];renderTasks();checkTaskReminders();
+ taskItems=data||[];renderTasks();checkTaskReminders();updateDashboard();
 }
 function resetTaskForm(){
  editingTaskId=null;$("taskTitle").value="";$("taskDetails").value="";$("taskDue").value="";$("taskReminder").value="";$("taskPriority").value="normal";$("taskCategory").value="Personal";$("saveTask").textContent="＋ কাজ যোগ করুন";$("cancelTaskEdit").classList.add("hidden");
@@ -339,6 +380,7 @@ function checkTaskReminders(){
  }
 }
 setInterval(checkTaskReminders,30000);
+setInterval(()=>{if(!$("chatPanel").classList.contains("hidden"))updateDashboard()},60000);
 
 async function refreshSession(){
  const {data:{session}}=await client.auth.getSession();
