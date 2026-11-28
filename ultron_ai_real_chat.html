@@ -1,0 +1,174 @@
+<!doctype html>
+<html lang="bn">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ULTRON AI — Real Chat</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<style>
+:root{color-scheme:dark;--bg:#060b16;--panel:#0d1729;--line:#1c3554;--cyan:#36d9ff;--muted:#9bb0c9}
+*{box-sizing:border-box}body{margin:0;min-height:100vh;background:radial-gradient(circle at 50% 0,#102b49 0,#060b16 48%);font-family:system-ui,"Noto Sans Bengali",sans-serif;color:#eaf7ff;display:grid;place-items:center;padding:18px}
+.wrap{width:min(100%,430px)}.brand{text-align:center;margin-bottom:22px}.orb{width:76px;height:76px;border:1px solid #39dfff;border-radius:50%;margin:auto auto 12px;display:grid;place-items:center;box-shadow:0 0 28px #18cfff55,inset 0 0 24px #18cfff33;color:var(--cyan);font-size:30px}.brand h1{margin:0;letter-spacing:4px;font-size:26px}.brand p{color:var(--muted);margin:7px 0}
+.card{background:#0b1526ed;border:1px solid var(--line);border-radius:20px;padding:22px;box-shadow:0 18px 70px #0008}.tabs{display:flex;gap:8px;margin-bottom:20px}.tabs button{flex:1;background:#101f34;color:#a9c5dc;border:1px solid #24415f;border-radius:11px;padding:11px;font-weight:700}.tabs button.active{background:#10384c;border-color:var(--cyan);color:#fff}
+label{display:block;font-size:13px;color:#b9cee2;margin:13px 0 6px}input{width:100%;padding:13px 14px;border-radius:10px;border:1px solid #29435f;background:#07111f;color:white;font-size:15px;outline:none}input:focus{border-color:var(--cyan);box-shadow:0 0 0 3px #36d9ff20}
+.primary{width:100%;border:0;border-radius:11px;padding:14px;margin-top:18px;background:linear-gradient(90deg,#087fa8,#16b9d8);color:#00131c;font-weight:800;font-size:15px}.secondary{background:#14263b;color:#d8efff;border:1px solid #29435f;padding:11px;border-radius:10px;width:100%;margin-top:10px}.hint,.status{font-size:13px;line-height:1.6;color:var(--muted);margin-top:14px}.status{padding:10px 12px;border:1px solid #29435f;border-radius:10px;display:none;overflow-wrap:anywhere}.status.show{display:block}.status.ok{color:#a5f3cb;border-color:#1d7652}.status.err{color:#ffb4b4;border-color:#843e4a}.hidden{display:none!important}.userbox{padding:16px;background:#0a2030;border:1px solid #1d5066;border-radius:14px}.userbox strong{color:var(--cyan)}.foot{text-align:center;color:#66819c;font-size:11px;margin-top:16px}
+</style>
+</head>
+<body>
+<main class="wrap">
+  <header class="brand"><div class="orb">◈</div><h1>ULTRON AI</h1><p>PERSONAL ASSISTANT MANAGER</p></header>
+  <section class="card" id="authCard">
+    <div class="tabs"><button id="loginTab" class="active" type="button">লগইন</button><button id="signupTab" type="button">নতুন অ্যাকাউন্ট</button></div>
+    <form id="authForm">
+      <div id="nameField" class="hidden"><label for="name">আপনার নাম</label><input id="name" autocomplete="name" placeholder="আপনার নাম লিখুন"></div>
+      <label for="email">ইমেইল ঠিকানা</label><input id="email" type="email" required autocomplete="email" placeholder="name@example.com">
+      <label for="password">পাসওয়ার্ড</label><input id="password" type="password" required minlength="8" autocomplete="current-password" placeholder="কমপক্ষে ৮ অক্ষর">
+      <button class="primary" id="submitBtn" type="submit">লগইন করুন</button>
+    </form>
+    <button class="secondary" id="resetBtn" type="button">পাসওয়ার্ড ভুলে গেছেন?</button>
+    <div class="status" id="status"></div>
+    <p class="hint">নতুন অ্যাকাউন্ট খুললে ইমেইল নিশ্চিত করার লিংক আসতে পারে। আপনার ইমেইলের Inbox ও Spam ফোল্ডার দেখুন।</p>
+  </section>
+  <section class="card hidden" id="accountCard">
+    <div class="userbox"><div>লগইন সফল হয়েছে</div><p>স্বাগতম, <strong id="userName">ULTRON User</strong></p><small id="userEmail"></small></div>
+    <div class="status show ok" id="accountStatus">আপনার ULTRON AI অ্যাকাউন্ট সক্রিয়।</div>
+    <div id="chatPanel" style="margin-top:18px">
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:10px">
+        <strong style="color:#36d9ff">ULTRON AI · LIVE CHAT</strong>
+        <button class="secondary" id="newChatBtn" type="button" style="width:auto;margin:0;padding:8px 12px">নতুন চ্যাট</button>
+      </div>
+      <div id="chatMessages" aria-live="polite" style="height: min(48vh,430px);min-height:230px;overflow-y:auto;background:#06101e;border:1px solid #1c3554;border-radius:14px;padding:12px;display:flex;flex-direction:column;gap:10px">
+        <div style="color:#9bb0c9;text-align:center;padding:28px 8px">ULTRON AI প্রস্তুত। আপনার প্রশ্ন লিখুন।</div>
+      </div>
+      <form id="chatForm" style="display:flex;gap:8px;margin-top:10px">
+        <input id="chatInput" maxlength="12000" autocomplete="off" placeholder="এখানে মেসেজ লিখুন..." style="min-width:0;flex:1">
+        <button class="primary" id="sendBtn" type="submit" style="width:auto;margin:0;padding:0 16px">পাঠান</button>
+      </form>
+      <div class="hint">আপনার চ্যাট Supabase-এ সংরক্ষিত হবে।</div>
+      <div class="status" id="chatStatus"></div>
+    </div>
+    <button class="secondary" id="logoutBtn" type="button">লগআউট</button>
+  </section>
+  <div class="foot">SECURE AUTHENTICATION · POWERED BY SUPABASE</div>
+</main>
+<script>
+const SUPABASE_URL = "https://qzqjspppxiwbladzcmvq.supabase.co";
+const SUPABASE_PUBLISHABLE_KEY = "sb_publishable_QfjB37IeugnW_7ab9ly_yQ_BjQkIJwM";
+const supabase = window.supabase.createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY);
+
+const $ = id => document.getElementById(id);
+let mode = "login";
+let chatHistory = [];
+let currentConversationId = null;
+function chatNotice(text, type="ok"){
+  $("chatStatus").textContent=text;
+  $("chatStatus").className="status show "+(type==="err"?"err":"ok");
+}
+function addChatBubble(role, text){
+  const bubble=document.createElement("div");
+  bubble.style.cssText="max-width:92%;align-self:"+(role==="user"?"flex-end":"flex-start")+";background:"+(role==="user"?"#10384c":"#101f34")+";border:1px solid "+(role==="user"?"#1d7895":"#29435f")+";border-radius:13px;padding:10px 12px;white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.55";
+  const label=document.createElement("div");
+  label.style.cssText="font-size:11px;color:#75dff5;margin-bottom:4px;font-weight:700";
+  label.textContent=role==="user"?"আপনি":"ULTRON AI";
+  const body=document.createElement("div");
+  body.textContent=text;
+  bubble.append(label,body);
+  $("chatMessages").appendChild(bubble);
+  $("chatMessages").scrollTop=$("chatMessages").scrollHeight;
+}
+function resetChat(){
+  chatHistory=[]; currentConversationId=null;
+  $("chatMessages").replaceChildren();
+  const intro=document.createElement("div");
+  intro.style.cssText="color:#9bb0c9;text-align:center;padding:28px 8px";
+  intro.textContent="নতুন চ্যাট শুরু হয়েছে। কী জানতে চান?";
+  $("chatMessages").appendChild(intro);
+  $("chatStatus").className="status";
+}
+$("newChatBtn").onclick=resetChat;
+$("chatForm").addEventListener("submit",async e=>{
+  e.preventDefault();
+  const prompt=$("chatInput").value.trim();
+  if(!prompt) return;
+  const {data:{session}}=await supabase.auth.getSession();
+  if(!session){chatNotice("সেশন শেষ হয়েছে। আবার লগইন করুন।","err");return;}
+  $("chatInput").value="";
+  if(chatHistory.length===0) $("chatMessages").replaceChildren();
+  chatHistory.push({role:"user",content:prompt});
+  addChatBubble("user",prompt);
+  $("sendBtn").disabled=true;$("sendBtn").textContent="...";
+  chatNotice("ULTRON AI উত্তর তৈরি করছে...");
+  try{
+    const {data,error}=await supabase.functions.invoke("gemini-chat",{
+      body:{messages:chatHistory,conversationId:currentConversationId}
+    });
+    if(error) throw new Error(error.message||"Edge Function-এ সংযোগ করা যায়নি।");
+    if(data?.error) throw new Error(data.error);
+    if(!data?.reply) throw new Error("AI থেকে উত্তর পাওয়া যায়নি।");
+    currentConversationId=data.conversationId||currentConversationId;
+    chatHistory.push({role:"assistant",content:data.reply});
+    addChatBubble("assistant",data.reply);
+    chatNotice("সংযুক্ত · ULTRON AI উত্তর দিয়েছে।");
+  }catch(err){
+    chatHistory.pop();
+    chatNotice(err.message||"সমস্যা হয়েছে। আবার চেষ্টা করুন।","err");
+  }finally{
+    $("sendBtn").disabled=false;$("sendBtn").textContent="পাঠান";
+    $("chatInput").focus();
+  }
+});
+function message(text, type="ok"){ $("status").textContent=text; $("status").className="status show "+(type==="err"?"err":"ok"); }
+function setMode(next){
+  mode=next;
+  $("loginTab").classList.toggle("active",mode==="login");
+  $("signupTab").classList.toggle("active",mode==="signup");
+  $("nameField").classList.toggle("hidden",mode!=="signup");
+  $("submitBtn").textContent=mode==="login"?"লগইন করুন":"অ্যাকাউন্ট তৈরি করুন";
+  $("password").autocomplete=mode==="login"?"current-password":"new-password";
+  $("status").className="status";
+}
+$("loginTab").onclick=()=>setMode("login");
+$("signupTab").onclick=()=>setMode("signup");
+
+async function showSession(session){
+  if(!session){$("authCard").classList.remove("hidden");$("accountCard").classList.add("hidden");return;}
+  $("authCard").classList.add("hidden");$("accountCard").classList.remove("hidden");
+  $("userEmail").textContent=session.user.email||"";
+  const {data}=await supabase.from("profiles").select("display_name").eq("id",session.user.id).maybeSingle();
+  $("userName").textContent=data?.display_name||session.user.user_metadata?.display_name||"ULTRON User";
+}
+$("authForm").addEventListener("submit",async e=>{
+  e.preventDefault();
+  const email=$("email").value.trim(), password=$("password").value;
+  $("submitBtn").disabled=true; $("submitBtn").textContent="অপেক্ষা করুন...";
+  try{
+    if(mode==="signup"){
+      const display_name=$("name").value.trim();
+      if(!display_name) throw new Error("আপনার নাম লিখুন।");
+      const {data,error}=await supabase.auth.signUp({email,password,options:{data:{display_name}}});
+      if(error) throw error;
+      if(data.session){message("অ্যাকাউন্ট তৈরি হয়েছে। স্বাগতম!");await showSession(data.session);}
+      else message("রেজিস্ট্রেশন সফল! আপনার ইমেইলে পাঠানো confirmation link-এ ক্লিক করে অ্যাকাউন্ট চালু করুন।");
+    }else{
+      const {data,error}=await supabase.auth.signInWithPassword({email,password});
+      if(error) throw error;
+      await showSession(data.session);
+    }
+  }catch(err){message(err.message||"সমস্যা হয়েছে। আবার চেষ্টা করুন।","err");}
+  finally{$("submitBtn").disabled=false;$("submitBtn").textContent=mode==="login"?"লগইন করুন":"অ্যাকাউন্ট তৈরি করুন";}
+});
+$("resetBtn").onclick=async()=>{
+  const email=$("email").value.trim();
+  if(!email){message("পাসওয়ার্ড রিসেটের জন্য আগে ইমেইল লিখুন।","err");return;}
+  const {error}=await supabase.auth.resetPasswordForEmail(email,{redirectTo:window.location.href});
+  if(error) message(error.message,"err"); else message("পাসওয়ার্ড রিসেটের নির্দেশনা ইমেইলে পাঠানো হয়েছে।");
+};
+$("logoutBtn").onclick=async()=>{
+  const {error}=await supabase.auth.signOut();
+  if(error) message(error.message,"err"); else await showSession(null);
+};
+supabase.auth.onAuthStateChange((_event,session)=>{showSession(session);});
+supabase.auth.getSession().then(({data})=>showSession(data.session));
+</script>
+</body>
+</html>
