@@ -13,7 +13,7 @@
 input,textarea,button{font:inherit;border-radius:11px;padding:12px;border:1px solid #2a4565;background:#091322;color:#eef8ff;width:100%;margin:6px 0}
 button{background:linear-gradient(100deg,#087ba7,#1455a4);border:0;font-weight:700;cursor:pointer}button.secondary{background:#1a2b42;border:1px solid #34506f}button:disabled{opacity:.55}
 .row{display:flex;gap:8px}.row>*{flex:1}.hidden{display:none!important}.voice-launch{display:block;width:58px;height:58px;padding:0;margin:0 auto 12px;border-radius:50%;font-size:25px;line-height:1;border:2px solid var(--cyan);background:radial-gradient(circle,#16466a,#091322);box-shadow:0 0 18px #19cfff66}.voice-launch:active{transform:scale(.95)}
-.section-tabs{display:flex;gap:4px;margin:6px 0}.section-tabs .tab{flex:0 1 auto;width:auto;margin:0;min-height:26px;padding:3px 7px;border-radius:6px;background:#14243a;border:1px solid #34506f;color:#c8d9eb;font-size:10px;font-weight:650;letter-spacing:0;box-shadow:0 1px 4px #0003;transition:all .2s}.section-tabs .tab.active{background:linear-gradient(110deg,#087ba7,#1455a4);border:1px solid #29d8ff;color:#fff;box-shadow:0 0 6px #19cfff44;transform:translateY(-1px)}.section-tabs .tab:active{transform:scale(.98)}@media(max-width:420px){.section-tabs .tab{min-height:24px;padding:3px 6px;font-size:9px}}
+.chat-actions{display:flex;justify-content:center;gap:8px;margin:8px 0 12px}.chat-actions .action-button{width:auto;min-width:94px;max-width:130px;margin:0;padding:7px 11px;font-size:12px;border:1px solid #34506f;background:#14243a;border-radius:9px}.section-tabs{display:flex;gap:4px;margin:6px 0}.section-tabs .tab{flex:0 1 auto;width:auto;margin:0;min-height:26px;padding:3px 7px;border-radius:6px;background:#14243a;border:1px solid #34506f;color:#c8d9eb;font-size:10px;font-weight:650;letter-spacing:0;box-shadow:0 1px 4px #0003;transition:all .2s}.section-tabs .tab.active{background:linear-gradient(110deg,#087ba7,#1455a4);border:1px solid #29d8ff;color:#fff;box-shadow:0 0 6px #19cfff44;transform:translateY(-1px)}.section-tabs .tab:active{transform:scale(.98)}@media(max-width:420px){.section-tabs .tab{min-height:24px;padding:3px 6px;font-size:9px}}
 .history-wrap{display:grid;grid-template-columns:220px minmax(0,1fr);gap:12px;margin-top:12px}
 #history{max-height:48vh;overflow:auto;display:flex;flex-direction:column;gap:6px}
 .history-tools{display:flex;gap:6px;align-items:center;margin-bottom:8px}
@@ -44,7 +44,8 @@ footer{text-align:center;color:#7189a5;font-size:12px;padding:18px}
 </section>
 <section id="chatPanel" class="panel hidden">
 <button id="voiceInput" class="voice-launch" type="button" aria-label="ভয়েস চালু">🎤</button>
-<div class="row" style="align-items:center"><div><b>ULTRON Chat</b><div id="who" class="muted"></div></div><button id="newChat" class="secondary" style="max-width:125px">New Chat</button><button id="logout" class="secondary" style="max-width:90px">Logout</button></div>
+<div style="text-align:center;margin:4px 0 10px"><b>ULTRON Chat</b><div id="who" class="muted"></div></div>
+<div class="chat-actions"><button id="newChat" class="secondary action-button" type="button">＋ New Chat</button><button id="logout" class="secondary action-button" type="button">↪ Logout</button></div>
 <nav class="section-tabs" aria-label="ULTRON sections"><button id="historyTab" class="tab active" type="button">📚 History</button><button id="memoryTab" class="tab" type="button">🧠 Memory</button></nav>
 <section id="memorySection" class="panel hidden" style="margin:12px 0;padding:12px">
  <div class="history-title">🧠 ULTRON Memory — AI-কে মনে রাখতে বলুন</div>
