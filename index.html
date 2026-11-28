@@ -55,7 +55,8 @@ footer{text-align:center;color:#7189a5;font-size:12px;padding:18px}
 const SUPABASE_URL = "https://qzqjspppxiwbladzcmvq.supabase.co";
 const SUPABASE_PUBLISHABLE_KEY = "sb_publishable_QfjB37IeugnW_7ab9ly_yQ_BjQkIJwM";
 const client = window.supabase.createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY);
-let conversationId = null;\nlet historyLoadedFor = null;
+let conversationId = null;
+let historyLoadedFor = null;
 const $ = id => document.getElementById(id);
 function authMessage(t){$("authStatus").textContent=t}
 function status(t){$("status").textContent=t}
