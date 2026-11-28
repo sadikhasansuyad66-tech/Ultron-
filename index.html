@@ -12,7 +12,7 @@
 .panel{background:#0d1728eF;border:1px solid var(--line);border-radius:18px;padding:18px;margin:12px 0;box-shadow:0 12px 36px #0005}
 input,textarea,button{font:inherit;border-radius:11px;padding:12px;border:1px solid #2a4565;background:#091322;color:#eef8ff;width:100%;margin:6px 0}
 button{background:linear-gradient(100deg,#087ba7,#1455a4);border:0;font-weight:700;cursor:pointer}button.secondary{background:#1a2b42;border:1px solid #34506f}button:disabled{opacity:.55}
-.row{display:flex;gap:8px}.row>*{flex:1}.hidden{display:none!important}.voice-launch{display:block;width:58px;height:58px;padding:0;margin:0 auto 12px;border-radius:50%;font-size:25px;line-height:1;border:2px solid var(--cyan);background:radial-gradient(circle,#16466a,#091322);box-shadow:0 0 18px #19cfff66}.voice-launch:active{transform:scale(.95)}
+.row{display:flex;gap:8px}.row>*{flex:1}.hidden{display:none!important}.voice-launch{display:grid;place-items:center;flex:0 0 48px;width:48px;height:48px;padding:0;margin:0;border-radius:50%;border:2px solid #27dfff;background:radial-gradient(circle at 35% 25%,#243c72,#080d20 68%);box-shadow:0 0 8px #19cfff,0 0 18px #7c3cff88,inset 0 0 10px #19cfff55;cursor:pointer}.voice-launch:active{transform:scale(.95)}.ua-mark{position:relative;font-size:17px;font-weight:950;letter-spacing:-2px;font-style:italic;color:#f4fbff;text-shadow:0 0 7px #20dfff}.ua-mark span{color:#24dfff}.ua-mark:after{content:"";position:absolute;width:31px;height:5px;left:-3px;top:12px;border-top:2px solid #b44cff;border-radius:50%;transform:rotate(-28deg);filter:drop-shadow(0 0 3px #a64cff)}.voice-launch.listening{box-shadow:0 0 8px #19cfff,0 0 22px #b44cff}
 .ultron-brand{text-align:center;margin:0 auto 8px;padding-top:2px}.brand-name{font-size:25px;font-weight:900;letter-spacing:3px;color:#e8faff;text-shadow:0 0 12px #19cfff88}.brand-subtitle{font-size:8px;letter-spacing:3px;color:#75cde8;margin-top:1px}.voice-launch{margin:6px 0;flex:0 0 48px;width:48px;height:48px}.composer{display:flex;align-items:center;gap:8px}.composer textarea{flex:1;min-width:0;margin:6px 0}.account-area{display:flex;flex-direction:column;align-items:center;margin:5px 0 10px}.account-toggle{width:auto;min-width:88px;padding:6px 12px;font-size:11px;border-radius:8px}.account-menu{width:100%;margin-top:7px;padding:8px;border:1px solid #294762;border-radius:10px;background:#0b1728}.account-email{text-align:center;font-size:11px;overflow-wrap:anywhere;margin-bottom:6px}.account-menu .chat-actions{margin:4px 0 2px}.chat-actions{display:flex;justify-content:center;gap:8px;margin:8px 0 12px}.chat-actions .action-button{width:auto;min-width:94px;max-width:130px;margin:0;padding:7px 11px;font-size:12px;border:1px solid #34506f;background:#14243a;border-radius:9px}.section-tabs{display:flex;gap:4px;margin:6px 0}.section-tabs .tab{flex:0 1 auto;width:auto;margin:0;min-height:26px;padding:3px 7px;border-radius:6px;background:#14243a;border:1px solid #34506f;color:#c8d9eb;font-size:10px;font-weight:650;letter-spacing:0;box-shadow:0 1px 4px #0003;transition:all .2s}.section-tabs .tab.active{background:linear-gradient(110deg,#087ba7,#1455a4);border:1px solid #29d8ff;color:#fff;box-shadow:0 0 6px #19cfff44;transform:translateY(-1px)}.section-tabs .tab:active{transform:scale(.98)}@media(max-width:420px){.section-tabs .tab{min-height:24px;padding:3px 6px;font-size:9px}}
 .history-wrap{display:grid;grid-template-columns:220px minmax(0,1fr);gap:12px;margin-top:12px}
 #history{max-height:48vh;overflow:auto;display:flex;flex-direction:column;gap:6px}
@@ -67,7 +67,7 @@ footer{text-align:center;color:#7189a5;font-size:12px;padding:18px}
  <div id="messages" aria-live="polite"></div>
 </div>
 </section>
-<div class="composer"><textarea id="prompt" rows="3" placeholder="এখানে আপনার প্রশ্ন লিখুন..."></textarea><button id="voiceInput" class="voice-launch" type="button" aria-label="ভয়েস চালু">🎤</button></div>
+<div class="composer"><textarea id="prompt" rows="3" placeholder="এখানে আপনার প্রশ্ন লিখুন..."></textarea><button id="voiceInput" class="voice-launch" type="button" aria-label="ULTRON AI logo — voice input চালু"><span class="ua-mark">U<span>A</span></span></button></div>
 <button id="send">Send message</button><p id="status"></p>
 </section>
 <footer>ULTRON AI · Secure sign-in powered by Supabase</footer>
@@ -196,7 +196,7 @@ if (SpeechRecognition) {
  recognition.lang = "bn-BD";
  recognition.continuous = false;
  recognition.interimResults = true;
- recognition.onstart = () => { $("voiceInput").textContent = "🎙️"; status("আপনার কথা বলুন..."); };
+ recognition.onstart = () => { $("voiceInput").classList.add("listening"); status("আপনার কথা বলুন..."); };
  recognition.onresult = event => {
   let finalText = "", interimText = "";
   for (let i = event.resultIndex; i < event.results.length; i++) {
@@ -207,10 +207,10 @@ if (SpeechRecognition) {
   else if (interimText) status("শুনছি: " + interimText);
  };
  recognition.onerror = event => status(event.error === "not-allowed" ? "মাইক্রোফোন ব্যবহারের অনুমতি দিন।" : "ভয়েস ইনপুট সমস্যা: " + event.error);
- recognition.onend = () => { $("voiceInput").textContent = "🎤"; if ($("status").textContent === "আপনার কথা বলুন...") status("কথা লেখা হয়েছে। Send চাপুন।"); };
+ recognition.onend = () => { $("voiceInput").classList.remove("listening"); if ($("status").textContent === "আপনার কথা বলুন...") status("কথা লেখা হয়েছে। Send চাপুন।"); };
 } else {
  $("voiceInput").disabled = true;
- $("voiceInput").textContent = "🎤";
+
 }
 $("voiceInput").onclick = () => {
  if (!recognition) { status("এই ব্রাউজারে Speech Recognition সমর্থিত নয়। Chrome ব্যবহার করুন।"); return; }
