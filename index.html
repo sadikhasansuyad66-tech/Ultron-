@@ -120,7 +120,7 @@ $("send").onclick=async()=>{
   const {data,error}=await client.functions.invoke("gemini-chat",{body:{messages:[{role:"user",content:text}],conversationId}});
   if(error)throw error;
   if(!data||!data.reply)throw new Error(data?.error||"সার্ভার থেকে উত্তর পাওয়া যায়নি।");
-  conversationId=data.conversationId||conversationId;lastAssistantReply=data.reply;addMessage("assistant",data.reply);status("উত্তর এসেছে। শুনতে “উত্তর শুনুন” চাপুন।");await loadHistory();
+  conversationId=data.conversationId||conversationId;lastAssistantReply=data.reply;addMessage("assistant",data.reply);speakReply(data.reply);await loadHistory();
  }catch(e){addMessage("assistant","দুঃখিত, সমস্যা হয়েছে: "+(e.message||String(e)));status("চ্যাট কাজ না করলে Edge Function logs এবং Gemini API model/key পরীক্ষা করুন।")}
  finally{$("send").disabled=false}
 };
