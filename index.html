@@ -407,11 +407,11 @@ let lastAssistantReply = "";
 const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
 function runVoiceCommand(rawText){
  const spoken=String(rawText||"").trim();
- const lower=spoken.toLocaleLowerCase().replace(/[.,!?।]/g," ").replace(/\\s+/g," ").trim();
- const normalized=lower.replace(/\\s+/g,"");
- const wake=/^(hey\\s*ultron|হেই\\s*আলট্রন|হে\\s*আলট্রন|এই\\s*আলট্রন|হে\\s*আল্ট্রন|হেই\\s*আল্ট্রন)/i.test(lower);
- let command=wake?lower.replace(/^(hey\\s*ultron|হেই\\s*আলট্রন|হে\\s*আলট্রন|এই\\s*আলট্রন|হে\\s*আল্ট্রন|হেই\\s*আল্ট্রন)\\s*/i,"").trim():lower;
- const compact=command.replace(/\\s+/g,"");
+ const lower=spoken.toLocaleLowerCase().replace(/[.,!?।]/g," ").replace(/\s+/g," ").trim();
+ const normalized=lower.replace(/\s+/g,"");
+ const wake=/^(hey\s*ultron|হেই\s*আলট্রন|হে\s*আলট্রন|এই\s*আলট্রন|হে\s*আল্ট্রন|হেই\s*আল্ট্রন)/i.test(lower);
+ let command=wake?lower.replace(/^(hey\s*ultron|হেই\s*আলট্রন|হে\s*আলট্রন|এই\s*আলট্রন|হে\s*আল্ট্রন|হেই\s*আল্ট্রন)\s*/i,"").trim():lower;
+ const compact=command.replace(/\s+/g,"");
  if(!command&&!wake){$("prompt").value=($("prompt").value+" "+spoken).trim();status("কথা লেখা হয়েছে। Send চাপুন।");return;}
  if(!command&&wake){status("জি, বলুন কী করতে হবে।");return;}
  // Navigation commands work with or without the wake phrase.
@@ -461,7 +461,7 @@ function speakReply(text, voiceRetry=0) {
  if (!("speechSynthesis" in window) || !window.SpeechSynthesisUtterance) {
   status("এই ব্রাউজারে Text-to-Speech নেই। Android Chrome ব্যবহার করুন।"); return;
  }
- const cleanText=String(text||"").replace(/[\\p{P}\\p{S}]/gu," ").replace(/\\s+/g," ").trim();
+ const cleanText=String(text||"").replace(/[\p{P}\p{S}]/gu," ").replace(/\s+/g," ").trim();
  if(!cleanText){status("শোনানোর মতো কোনো শব্দ নেই।");return;}
  const synth=window.speechSynthesis;
  synth.cancel();
@@ -470,7 +470,7 @@ function speakReply(text, voiceRetry=0) {
  const isBangla=v=>/^bn([-_]|$)/i.test(v.lang)||/bangla|bengali|বাংলা/i.test(v.name);
  const isEnglish=v=>/^en([-_]|$)/i.test(v.lang);
  const isFemale=v=>String(v.gender||"").toLowerCase()==="female"||/female|woman|girl|zira|samantha|susan|karen|victoria|aria|jenny|natasha|priya|heera|hazel|sara|ava|emma|olivia|moira|tessa|veena|siri.*female/i.test(v.name);
- const hasBangla=/[\\u0980-\\u09FF]/.test(cleanText),hasEnglish=/[A-Za-z]/.test(cleanText);
+ const hasBangla=/[\u0980-\u09FF]/.test(cleanText),hasEnglish=/[A-Za-z]/.test(cleanText);
  const bnVoice=hasBangla?voices.find(v=>isBangla(v)&&isFemale(v)):null;
  const enVoice=hasEnglish?voices.find(v=>isEnglish(v)&&isFemale(v)):null;
  if((hasBangla&&!bnVoice)||(hasEnglish&&!enVoice)){
@@ -479,10 +479,10 @@ function speakReply(text, voiceRetry=0) {
   status("Female voice পাওয়া যায়নি/চেনা যায়নি। ফোনের Settings → Text-to-speech output থেকে Female Bengali ও English voice ইনস্টল করুন। পাওয়া Female voice: "+detail);
   return;
  }
- const parts=cleanText.match(/[\\u0980-\\u09FF]+|[A-Za-z0-9]+|\\s+/g)||[cleanText];
+ const parts=cleanText.match(/[\u0980-\u09FF]+|[A-Za-z0-9]+|\s+/g)||[cleanText];
  let previousLanguage=hasBangla?"bn":"en";
  const queue=parts.filter(part=>part.trim()).map(part=>{
-  if(/[\\u0980-\\u09FF]/.test(part))previousLanguage="bn";
+  if(/[\u0980-\u09FF]/.test(part))previousLanguage="bn";
   else if(/[A-Za-z]/.test(part))previousLanguage="en";
   const utterance=new SpeechSynthesisUtterance(part);
   const voice=previousLanguage==="bn"?(bnVoice||enVoice):(enVoice||bnVoice);
