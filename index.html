@@ -53,7 +53,7 @@ footer{text-align:center;color:#7189a5;font-size:12px;padding:18px}
  <div id="memoryStatus" class="muted" aria-live="polite"></div>
  <div id="memoryList" style="display:grid;gap:6px;margin-top:8px"></div>
 </section>
-<section id="historySection">
+<section id="historySection" class="hidden">
 <div class="history-wrap">
  <aside class="panel" style="margin:0;padding:12px">
   <div class="history-title">📚 আগের কথোপকথন</div>
@@ -79,7 +79,7 @@ let historyLoadedFor = null;
 let historyItems = [];
 let memoryItems = [];
 const $ = id => document.getElementById(id);
-function showSection(name){const memory=name==="memory";$("memorySection").classList.toggle("hidden",!memory);$("historySection").classList.toggle("hidden",memory);$("memoryTab").classList.toggle("active",memory);$("historyTab").classList.toggle("active",!memory)}
+function showSection(name){const history=$("historySection"),memorySection=$("memorySection");if(name==="history"){const open=history.classList.contains("hidden");history.classList.toggle("hidden",!open);memorySection.classList.add("hidden");$("historyTab").classList.toggle("active",open);$("memoryTab").classList.remove("active");}else{history.classList.add("hidden");memorySection.classList.remove("hidden");$("historyTab").classList.remove("active");$("memoryTab").classList.add("active");}}
 $("memoryTab").onclick=()=>showSection("memory");$("historyTab").onclick=()=>showSection("history");
 function authMessage(t){$("authStatus").textContent=t}
 function status(t){$("status").textContent=t}
