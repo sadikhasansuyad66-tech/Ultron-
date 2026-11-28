@@ -13,6 +13,13 @@
 input,textarea,button{font:inherit;border-radius:11px;padding:12px;border:1px solid #2a4565;background:#091322;color:#eef8ff;width:100%;margin:6px 0}
 button{background:linear-gradient(100deg,#087ba7,#1455a4);border:0;font-weight:700;cursor:pointer}button.secondary{background:#1a2b42;border:1px solid #34506f}button:disabled{opacity:.55}
 .row{display:flex;gap:8px}.row>*{flex:1}.hidden{display:none!important}
+.history-wrap{display:grid;grid-template-columns:220px minmax(0,1fr);gap:12px;margin-top:12px}
+#history{max-height:48vh;overflow:auto;display:flex;flex-direction:column;gap:6px}
+.history-item{width:100%;text-align:left;background:#14243a;border:1px solid #29435f;font-size:13px;padding:10px;margin:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.history-item.active{border-color:var(--cyan);background:#12334a}
+.history-title{font-size:13px;color:var(--muted);margin:4px 0 8px}
+@media(max-width:600px){.history-wrap{grid-template-columns:1fr}#history{max-height:155px;display:grid;grid-template-columns:1fr 1fr}.history-item{font-size:12px}}
+
 #messages{height:48vh;min-height:280px;overflow:auto;display:flex;flex-direction:column;gap:10px;padding:4px}
 .msg{max-width:88%;padding:11px 13px;border-radius:14px;white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.5}
 .user{align-self:flex-end;background:#075d80}.bot{align-self:flex-start;background:#172a42;border:1px solid #29435f}
@@ -32,7 +39,13 @@ footer{text-align:center;color:#7189a5;font-size:12px;padding:18px}
 </section>
 <section id="chatPanel" class="panel hidden">
 <div class="row" style="align-items:center"><div><b>ULTRON Chat</b><div id="who" class="muted"></div></div><button id="newChat" class="secondary" style="max-width:125px">New Chat</button><button id="logout" class="secondary" style="max-width:90px">Logout</button></div>
-<div id="messages" aria-live="polite"></div>
+<div class="history-wrap">
+ <aside class="panel" style="margin:0;padding:12px">
+  <div class="history-title">📚 আগের কথোপকথন</div>
+  <div id="history"><small class="muted">History লোড হচ্ছে...</small></div>
+ </aside>
+ <div id="messages" aria-live="polite"></div>
+</div>
 <textarea id="prompt" rows="3" placeholder="এখানে আপনার প্রশ্ন লিখুন..."></textarea>
 <button id="send">Send message</button><p id="status"></p>
 </section>
@@ -42,21 +55,45 @@ footer{text-align:center;color:#7189a5;font-size:12px;padding:18px}
 const SUPABASE_URL = "https://qzqjspppxiwbladzcmvq.supabase.co";
 const SUPABASE_PUBLISHABLE_KEY = "sb_publishable_QfjB37IeugnW_7ab9ly_yQ_BjQkIJwM";
 const client = window.supabase.createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY);
-let conversationId = null;
+let conversationId = null;\nlet historyLoadedFor = null;
 const $ = id => document.getElementById(id);
 function authMessage(t){$("authStatus").textContent=t}
 function status(t){$("status").textContent=t}
 function addMessage(role,text){const d=document.createElement("div");d.className="msg "+(role==="user"?"user":"bot");d.textContent=text;$("messages").appendChild(d);$("messages").scrollTop=$("messages").scrollHeight}
+async function loadHistory(){
+ const {data:{session}}=await client.auth.getSession();
+ if(!session){$("history").innerHTML="";historyLoadedFor=null;return}
+ const {data,error}=await client.from("conversations").select("id,title,updated_at").order("updated_at",{ascending:false}).limit(50);
+ if(error){$("history").textContent="History লোড হয়নি: "+error.message;return}
+ $("history").innerHTML="";
+ if(!data?.length){$("history").innerHTML='<small class="muted">এখনো কোনো Chat নেই।</small>';return}
+ for(const item of data){
+  const b=document.createElement("button");b.type="button";b.className="history-item"+(item.id===conversationId?" active":"");
+  b.textContent=item.title||"নতুন কথোপকথন";b.title=new Date(item.updated_at).toLocaleString();
+  b.onclick=()=>openConversation(item.id);$("history").appendChild(b);
+ }
+}
+async function openConversation(id){
+ const {data:{session}}=await client.auth.getSession();if(!session)return;
+ const {data:owned,error:ownError}=await client.from("conversations").select("id").eq("id",id).maybeSingle();
+ if(ownError||!owned){status("এই কথোপকথনটি খোলা যাচ্ছে না।");return}
+ const {data,error}=await client.from("messages").select("role,content,created_at").eq("conversation_id",id).order("created_at",{ascending:true});
+ if(error){status("মেসেজ লোড হয়নি: "+error.message);return}
+ conversationId=id;$("messages").innerHTML="";
+ (data||[]).forEach(m=>addMessage(m.role,m.content));
+ status("");await loadHistory();
+}
 async function refreshSession(){
  const {data:{session}}=await client.auth.getSession();
  $("auth").classList.toggle("hidden",!!session);$("chatPanel").classList.toggle("hidden",!session);
- if(session)$("who").textContent=session.user.email||"Signed in";
+ if(session){$("who").textContent=session.user.email||"Signed in";if(historyLoadedFor!==session.user.id){historyLoadedFor=session.user.id;await loadHistory()}}
+ else{historyLoadedFor=null;$("history").innerHTML="";$("messages").innerHTML=""}
 }
 $("signup").onclick=async()=>{const email=$("email").value.trim(),password=$("password").value; if(!email||password.length<6)return authMessage("সঠিক ইমেইল ও কমপক্ষে ৬ অক্ষরের পাসওয়ার্ড দিন।");authMessage("অ্যাকাউন্ট তৈরি হচ্ছে...");const {error}=await client.auth.signUp({email,password});authMessage(error?error.message:"রেজিস্ট্রেশন অনুরোধ পাঠানো হয়েছে। ইমেইল নিশ্চিত করে লগইন করুন।")};
 $("login").onclick=async()=>{const email=$("email").value.trim(),password=$("password").value;authMessage("লগইন হচ্ছে...");const {error}=await client.auth.signInWithPassword({email,password});authMessage(error?error.message:"");if(!error)await refreshSession()};
 $("reset").onclick=async()=>{const email=$("email").value.trim();if(!email)return authMessage("আগে ইমেইল লিখুন।");const {error}=await client.auth.resetPasswordForEmail(email);authMessage(error?error.message:"পাসওয়ার্ড রিসেটের ইমেইল পাঠানো হয়েছে।")};
 $("logout").onclick=async()=>{await client.auth.signOut();conversationId=null;await refreshSession()};
-$("newChat").onclick=()=>{conversationId=null;$("messages").innerHTML="";status("নতুন চ্যাট শুরু হয়েছে।")};
+$("newChat").onclick=()=>{conversationId=null;$("messages").innerHTML="";status("নতুন চ্যাট শুরু হয়েছে।");loadHistory()};
 $("send").onclick=async()=>{
  const text=$("prompt").value.trim();if(!text)return;
  const {data:{session}}=await client.auth.getSession();if(!session){status("আগে লগইন করুন।");return}
@@ -65,7 +102,7 @@ $("send").onclick=async()=>{
   const {data,error}=await client.functions.invoke("gemini-chat",{body:{messages:[{role:"user",content:text}],conversationId}});
   if(error)throw error;
   if(!data||!data.reply)throw new Error(data?.error||"সার্ভার থেকে উত্তর পাওয়া যায়নি।");
-  conversationId=data.conversationId||conversationId;addMessage("assistant",data.reply);status("");
+  conversationId=data.conversationId||conversationId;addMessage("assistant",data.reply);status("");await loadHistory();
  }catch(e){addMessage("assistant","দুঃখিত, সমস্যা হয়েছে: "+(e.message||String(e)));status("চ্যাট কাজ না করলে Edge Function logs এবং Gemini API model/key পরীক্ষা করুন।")}
  finally{$("send").disabled=false}
 };
