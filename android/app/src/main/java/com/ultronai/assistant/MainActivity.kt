@@ -8,6 +8,9 @@ import android.hardware.camera2.CameraCharacteristics
 import android.hardware.camera2.CameraManager
 import android.media.AudioManager
 import android.provider.Settings
+import android.provider.AlarmClock
+import android.provider.MediaStore
+import android.net.Uri
 import android.os.Build
 import android.os.Bundle
 import android.webkit.JavascriptInterface
@@ -147,6 +150,59 @@ class MainActivity : ComponentActivity() {
             runOnUiThread { stopWakeService() }
         }
         @JavascriptInterface fun isNativeApp(): Boolean = true
+        @JavascriptInterface fun launchApp(appName: String): Boolean {
+            val key = appName.lowercase().trim()
+            runOnUiThread {
+                try {
+                    val intent = when (key) {
+                        "camera" -> Intent(MediaStore.ACTION_IMAGE_CAPTURE)
+                        "phone" -> Intent(Intent.ACTION_DIAL)
+                        "messages" -> Intent(Intent.ACTION_SENDTO, Uri.parse("smsto:"))
+                        "clock" -> Intent(AlarmClock.ACTION_SHOW_ALARMS)
+                        "settings" -> Intent(Settings.ACTION_SETTINGS)
+                        else -> {
+                            val packages = when (key) {
+                                "chrome" -> listOf("com.android.chrome", "com.chrome.beta")
+                                "youtube" -> listOf("com.google.android.youtube")
+                                "maps" -> listOf("com.google.android.apps.maps")
+                                else -> emptyList()
+                            }
+                            packages.firstNotNullOfOrNull { packageName ->
+                                packageManager.getLaunchIntentForPackage(packageName)
+                            }
+                        }
+                    }
+                    if (intent == null) {
+                        notifyWeb("$key অ্যাপটি ফোনে পাওয়া যায়নি।")
+                    } else {
+                        intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+                        startActivity(intent)
+                    }
+                } catch (_: Exception) {
+                    notifyWeb("অ্যাপটি খোলা যায়নি।")
+                }
+            }
+            return true
+        }
+
+        @JavascriptInterface fun setAlarm(hour: Int, minute: Int, label: String): Boolean {
+            if (hour !in 0..23 || minute !in 0..59) return false
+            runOnUiThread {
+                try {
+                    val intent = Intent(AlarmClock.ACTION_SET_ALARM).apply {
+                        putExtra(AlarmClock.EXTRA_HOUR, hour)
+                        putExtra(AlarmClock.EXTRA_MINUTES, minute)
+                        putExtra(AlarmClock.EXTRA_MESSAGE, label.take(60))
+                        putExtra(AlarmClock.EXTRA_SKIP_UI, false)
+                    }
+                    if (intent.resolveActivity(packageManager) != null) startActivity(intent)
+                    else notifyWeb("এই ফোনে Alarm app পাওয়া যায়নি।")
+                } catch (_: Exception) {
+                    notifyWeb("Alarm সেট করার স্ক্রিন খোলা যায়নি।")
+                }
+            }
+            return true
+        }
 
         @JavascriptInterface fun setFlashlight(enabled: Boolean): String {
             if (ContextCompat.checkSelfPermission(this@MainActivity, Manifest.permission.CAMERA) != PackageManager.PERMISSION_GRANTED) {
