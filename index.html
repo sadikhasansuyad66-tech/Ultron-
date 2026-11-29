@@ -797,13 +797,13 @@ function runVoiceCommand(rawText,wakeAlreadyDetected=false){
  }
  // User-triggered Android navigation and scrolling voice controls.
  const deviceVoiceCommands = [
-  [/^(back|go back|পেছনে যাও|ফিরে যাও|ব্যাক)$/i, "back", "Back"],
-  [/^(home|go home|হোমে যাও|হোম)$/i, "home", "Home"],
-  [/^(recent apps|recents|শেষের অ্যাপ|সাম্প্রতিক অ্যাপ)$/i, "recents", "Recent apps"],
-  [/^(notifications|notification panel|নোটিফিকেশন|নোটিফিকেশন দেখাও)$/i, "notifications", "Notifications"],
-  [/^(quick settings|open quick settings|কুইক সেটিংস|দ্রুত সেটিংস)$/i, "quick_settings", "Quick Settings"],
-  [/^(scroll up|উপরে স্ক্রল|উপরে যাও|স্ক্রল উপরে)$/i, "scroll_up", "Scroll up"],
-  [/^(scroll down|নিচে স্ক্রল|নিচে যাও|স্ক্রল নিচে)$/i, "scroll_down", "Scroll down"]
+  [/^(back|go back|পেছনে যাও|পেছনে|আগের পেজে যাও|ফিরে যাও|ব্যাক)$/i, "back", "Back"],
+  [/^(home|go home|হোমে যাও|হোম স্ক্রিনে যাও|হোম স্ক্রিন|হোম)$/i, "home", "Home"],
+  [/^(recent apps|show recent apps|recents|শেষের অ্যাপ|সাম্প্রতিক অ্যাপ দেখাও|সাম্প্রতিক অ্যাপ)$/i, "recents", "Recent apps"],
+  [/^(notifications|notification panel|open notifications|নোটিফিকেশন প্যানেল|নোটিফিকেশন দেখাও|নোটিফিকেশন)$/i, "notifications", "Notifications"],
+  [/^(quick settings|open quick settings|কুইক সেটিংস খোলো|কুইক সেটিংস|দ্রুত সেটিংস খোলো|দ্রুত সেটিংস)$/i, "quick_settings", "Quick Settings"],
+  [/^(scroll up|scroll a little up|উপরে স্ক্রল করো|একটু উপরে স্ক্রল করো|উপরে স্ক্রল|উপরে যাও|স্ক্রল উপরে)$/i, "scroll_up", "Scroll up"],
+  [/^(scroll down|scroll a little down|নিচে স্ক্রল করো|একটু নিচে স্ক্রল করো|নিচে স্ক্রল|নিচে যাও|স্ক্রল নিচে)$/i, "scroll_down", "Scroll down"]
  ];
  const deviceCommand = deviceVoiceCommands.find(([pattern]) => pattern.test(command));
  if (deviceCommand) {
