@@ -848,6 +848,7 @@ window.addEventListener("ultron-native-status",event=>{if(event.detail?.message)
 let recognition = null;
 const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
 let liveConversation=false;
+let wakeStandby=false;
 let voicePausedForReply=false;
 let recognitionActive=false;
 let recognitionRestartTimer=null;
@@ -858,8 +859,12 @@ function runVoiceCommand(rawText,wakeAlreadyDetected=false){
  const lower=spoken.toLocaleLowerCase().replace(/[.,!?।]/g," ").replace(/\s+/g," ").trim();
  const wake=/^(hi\s*siri|hey\s*siri|হাই\s*সিরি|হেই\s*সিরি)/i.test(lower);
  let command=wake?lower.replace(/^(hi\s*siri|hey\s*siri|হাই\s*সিরি|হেই\s*সিরি)\s*/i,"").trim():lower;
+ if((wake||wakeAlreadyDetected)&&wakeStandby&&!liveConversation){
+  liveConversation=true;voicePausedForReply=false;updateMicState(true);
+  status("জি, আমি শুনছি। কী করতে হবে বলুন।");
+ }
  if(wake){wakeArmed=true;clearTimeout(wakeTimer);wakeTimer=setTimeout(()=>{wakeArmed=false;},10000);}
- else if(!wakeArmed&&!wakeAlreadyDetected&&!liveConversation){status("ULTRON শুনছে। “Hi Siri” অথবা “Hey Siri” বলুন।");return;}
+ else if(!wakeArmed&&!wakeAlreadyDetected&&!liveConversation){return;}
  if(wake&& !command){status("জি, বলুন কী করতে হবে।");return;}
  if(!command&&wakeArmed){return;}
  wakeArmed=false;clearTimeout(wakeTimer);
@@ -1008,27 +1013,39 @@ function setArcCoreLive(active){
  const hud=$("arcCoreHud"),state=$("arcState"),hint=$("arcCoreHint"),button=$("arcCoreMic");
  if(!hud)return;
  hud.classList.toggle("is-listening",!!active);
- if(state)state.textContent=active?"CORE LIVE":"CORE IDLE";
- if(hint)hint.textContent=active?"LIVE CONVERSATION · LISTENING":"TAP MICROPHONE TO TALK";
- if(button)button.setAttribute("aria-label",active?"Stop microphone and live conversation":"Start microphone and live conversation");
+ if(state)state.textContent=active?"CORE LIVE":(wakeStandby?"WAKE STANDBY":"CORE IDLE");
+ if(hint)hint.textContent=active?"LIVE CONVERSATION · LISTENING":(wakeStandby?'SAY “HEY SIRI” TO ACTIVATE':"TAP MICROPHONE TO TALK");
+ if(button)button.setAttribute("aria-label",active?"Stop live conversation; keep wake word standby":(wakeStandby?"Turn off wake word standby":"Start microphone and wake word standby"));
 }
 function updateMicState(active){
  $("voiceInput").classList.toggle("listening",!!active);
  setArcCoreLive(active);
+ if(!active&&wakeStandby){
+  const state=$("arcState"),hint=$("arcCoreHint"),button=$("arcCoreMic");
+  if(state)state.textContent="WAKE STANDBY";
+  if(hint)hint.textContent='SAY “HEY SIRI” TO ACTIVATE';
+  if(button)button.setAttribute("aria-label","Turn off wake word standby");
+ }
 }
 function startLiveMic(){
  if(!recognition){status("এই ব্রাউজারে Speech Recognition সমর্থিত নয়। Chrome ব্যবহার করুন, অথবা Message লিখে Send করুন।");return;}
  if(liveConversation&&recognitionActive)return;
- liveConversation=true;voicePausedForReply=false;
+ liveConversation=true;wakeStandby=true;voicePausedForReply=false;
  recognition.continuous=true;recognition.interimResults=true;
  updateMicState(true);
  try{recognition.start();status("Live Conversation চালু — সরাসরি কথা বলুন।")}
  catch(e){if(!recognitionActive){liveConversation=false;updateMicState(false);status("মাইক্রোফোন চালু হয়নি। Chrome Site settings থেকে Microphone Allow করুন।")}}
 }
-function stopLiveMic(message="মাইক্রোফোন ও Live Conversation বন্ধ হয়েছে।"){
- liveConversation=false;voicePausedForReply=false;clearTimeout(recognitionRestartTimer);
+function stopLiveMic(message="Live Conversation বন্ধ। Wake Word standby চালু আছে — “হে সিরি” বলুন।"){
+ liveConversation=false;wakeStandby=true;voicePausedForReply=false;clearTimeout(recognitionRestartTimer);
+ updateMicState(false);
+ if(recognition&&!document.hidden){try{recognition.start()}catch(e){}}
+ status(message);
+}
+function disableWakeStandby(){
+ liveConversation=false;wakeStandby=false;voicePausedForReply=false;clearTimeout(recognitionRestartTimer);
  if(recognition){try{recognition.stop()}catch(e){}}
- updateMicState(false);status(message);
+ updateMicState(false);status("মাইক্রোফোন ও Wake Word সম্পূর্ণ বন্ধ।");
 }
 if(SpeechRecognition){
  recognition=new SpeechRecognition();
@@ -1045,24 +1062,25 @@ if(SpeechRecognition){
  };
  recognition.onerror=event=>{
   const messages={"not-allowed":"মাইক্রোফোনের অনুমতি দিন। Chrome Site settings থেকে Microphone Allow করুন.","service-not-allowed":"এই সাইটে মাইক্রোফোন/স্পিচ সার্ভিস অনুমোদিত নয়।","no-speech":"কোনো কথা শোনা যায়নি। কথা বলুন অথবা আবার মাইক্রোফোন চাপুন।","audio-capture":"ফোনের মাইক্রোফোন পাওয়া যাচ্ছে না।","network":"ভয়েস শনাক্ত করতে ইন্টারনেট সংযোগ পরীক্ষা করুন.","aborted":"ভয়েস ইনপুট থেমেছে।"};
-  if(event.error==="not-allowed"||event.error==="service-not-allowed"||event.error==="audio-capture"){liveConversation=false;updateMicState(false);}
+  if(event.error==="not-allowed"||event.error==="service-not-allowed"||event.error==="audio-capture"){liveConversation=false;wakeStandby=false;updateMicState(false);}
   status(messages[event.error]||("ভয়েস ইনপুট সমস্যা: "+event.error));
  };
  recognition.onend=()=>{
   recognitionActive=false;
-  if(liveConversation&&!voicePausedForReply&&!document.hidden){
+  if((liveConversation||wakeStandby)&&!voicePausedForReply&&!document.hidden){
    clearTimeout(recognitionRestartTimer);
-   recognitionRestartTimer=setTimeout(()=>{if(liveConversation&&!voicePausedForReply&&!document.hidden){try{recognition.start()}catch(e){}}},250);
+   recognitionRestartTimer=setTimeout(()=>{if((liveConversation||wakeStandby)&&!voicePausedForReply&&!document.hidden){try{recognition.start()}catch(e){}}},350);
   }else if(!liveConversation){updateMicState(false);}
  };
 }
 $("voiceLanguage").onchange=()=>{if(recognition){recognition.lang=$("voiceLanguage").value;status("Microphone language: "+$("voiceLanguage").selectedOptions[0].textContent)}};
-$("arcCoreMic").addEventListener("click",()=>{if(liveConversation)stopLiveMic();else startLiveMic()});
-$("voiceInput").onclick=()=>{if(liveConversation)stopLiveMic();else startLiveMic()};
+const toggleUltronMic=()=>{if(liveConversation)stopLiveMic();else if(wakeStandby)disableWakeStandby();else startLiveMic()};
+$("arcCoreMic").addEventListener("click",toggleUltronMic);
+$("voiceInput").onclick=toggleUltronMic;
 document.addEventListener("visibilitychange",()=>{
  if(!recognition)return;
- if(document.hidden&&liveConversation){try{recognition.stop()}catch(e){}}
- else if(!document.hidden&&liveConversation&&!voicePausedForReply){try{recognition.start()}catch(e){}}
+ if(document.hidden&&(liveConversation||wakeStandby)){try{recognition.stop()}catch(e){}}
+ else if(!document.hidden&&(liveConversation||wakeStandby)&&!voicePausedForReply){try{recognition.start()}catch(e){}}
 });
 function loadControlCenterSettings(){
  const get=(k,d)=>{try{return localStorage.getItem("ultron_"+k)??d}catch(e){return d}};
@@ -1094,7 +1112,7 @@ function speakReply(text, voiceRetry=0) {
  const cleanText=String(text||"").replace(/[\p{P}\p{S}]/gu," ").replace(/\s+/g," ").trim();
  if(!cleanText){status("শোনানোর মতো কোনো শব্দ নেই।");return;}
  const synth=window.speechSynthesis;
- if(liveConversation&&recognition){voicePausedForReply=true;try{recognition.stop()}catch(e){}}
+ if((liveConversation||wakeStandby)&&recognition){voicePausedForReply=true;try{recognition.stop()}catch(e){}}
  synth.cancel();
  const voices=synth.getVoices();
  if(!voices.length&&voiceRetry<4){status("ফোনের Voice লোড হচ্ছে...");setTimeout(()=>speakReply(text,voiceRetry+1),500);return;}
@@ -1125,7 +1143,7 @@ function speakReply(text, voiceRetry=0) {
  queue.forEach((utterance,index)=>{
   utterance.onstart=()=>{if(index===0)status(femaleAvailable?"ULTRON Female voice-এ উত্তর পড়ছে...":"Female voice পাওয়া যায়নি, তাই ফোনের স্বাভাবিক বাংলা/English voice-এ উত্তর পড়ছে...");};
   utterance.onerror=event=>status("ভয়েস চালু হয়নি: "+event.error+". Android Text-to-speech সেটিংস পরীক্ষা করুন।");
-  if(index===queue.length-1)utterance.onend=()=>{status("উত্তর শোনা শেষ।");if(liveConversation&&!document.hidden){voicePausedForReply=false;try{recognition.start()}catch(e){}}};
+  if(index===queue.length-1)utterance.onend=()=>{status("উত্তর শোনা শেষ।");if((liveConversation||wakeStandby)&&!document.hidden){voicePausedForReply=false;try{recognition.start()}catch(e){}}};
   synth.speak(utterance);
  });
 }
