@@ -656,7 +656,7 @@ $("send").onclick=async()=>{
 };
 $("prompt").addEventListener("keydown",e=>{if(e.key==="Enter"&&!e.shiftKey){e.preventDefault();$("send").click()}});
 $("nativeWakeStart").onclick=()=>{if(window.UltronNative&&window.UltronNative.startWakeWord){window.UltronNative.startWakeWord();$("nativeWakeStatus").textContent="ভয়েস সার্ভিস চালুর অনুরোধ পাঠানো হয়েছে।"}else{$("nativeWakeStatus").textContent="এই সুবিধার জন্য ULTRON AI Android অ্যাপ ইনস্টল করতে হবে।"}};
-window.addEventListener("ultron-native-wake",event=>{const command=event.detail?.command||"";if(command){$("prompt").value=command;$("send").click();}});
+window.addEventListener("ultron-native-wake",event=>{const command=event.detail?.command||"";if(command)runVoiceCommand(command,true);});
 window.addEventListener("ultron-native-status",event=>{if(event.detail?.message)status(event.detail.message);});
 
 
@@ -665,13 +665,13 @@ const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecogni
 let wakeListening=false;
 let wakeArmed=false;
 let wakeTimer=null;
-function runVoiceCommand(rawText){
+function runVoiceCommand(rawText,wakeAlreadyDetected=false){
  const spoken=String(rawText||"").trim();
  const lower=spoken.toLocaleLowerCase().replace(/[.,!?।]/g," ").replace(/\s+/g," ").trim();
  const wake=/^(hi\s*siri|hey\s*siri|হাই\s*সিরি|হেই\s*সিরি|hey\s*ultron|হেই\s*আলট্রন|হে\s*আলট্রন)/i.test(lower);
  let command=wake?lower.replace(/^(hi\s*siri|hey\s*siri|হাই\s*সিরি|হেই\s*সিরি|hey\s*ultron|হেই\s*আলট্রন|হে\s*আলট্রন)\s*/i,"").trim():lower;
  if(wake){wakeArmed=true;clearTimeout(wakeTimer);wakeTimer=setTimeout(()=>{wakeArmed=false;},10000);}
- else if(!wakeArmed){status("ULTRON শুনছে। “Hey Ultron” বলুন।");return;}
+ else if(!wakeArmed&&!wakeAlreadyDetected){status("ULTRON শুনছে। “Hey Ultron” বলুন।");return;}
  if(wake&& !command){status("জি, বলুন কী করতে হবে।");return;}
  if(!command&&wakeArmed){return;}
  wakeArmed=false;clearTimeout(wakeTimer);
