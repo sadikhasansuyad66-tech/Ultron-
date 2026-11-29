@@ -301,12 +301,17 @@ class MainActivity : ComponentActivity() {
             AccessibilityControlService.isEnabled(this@MainActivity)
 
         @JavascriptInterface fun performDeviceAction(action: String): Boolean {
-            val allowed = setOf("back", "home", "recents", "notifications", "quick_settings", "scroll_up", "scroll_down")
-            if (!allowed.contains(action.lowercase())) return false
+            val key = action.lowercase()
+            val allowed = setOf("back", "home", "recents", "notifications", "quick_settings", "scroll_up", "scroll_down", "swipe_left", "swipe_right")
+            if (!allowed.contains(key)) return false
             val service = AccessibilityControlService.instance ?: return false
-            if (action.lowercase() == "scroll_up") return service.scrollScreen("up")
-            if (action.lowercase() == "scroll_down") return service.scrollScreen("down")
-            val globalAction = when (action.lowercase()) {
+            when (key) {
+                "scroll_up" -> return service.swipeScreen("up")
+                "scroll_down" -> return service.swipeScreen("down")
+                "swipe_left" -> return service.swipeScreen("left")
+                "swipe_right" -> return service.swipeScreen("right")
+            }
+            val globalAction = when (key) {
                 "back" -> android.accessibilityservice.AccessibilityService.GLOBAL_ACTION_BACK
                 "home" -> android.accessibilityservice.AccessibilityService.GLOBAL_ACTION_HOME
                 "recents" -> android.accessibilityservice.AccessibilityService.GLOBAL_ACTION_RECENTS
@@ -315,6 +320,11 @@ class MainActivity : ComponentActivity() {
                 else -> return false
             }
             return service.performGlobalAction(globalAction)
+        }
+
+        @JavascriptInterface fun tapScreen(xRatio: Float, yRatio: Float): Boolean {
+            if (xRatio !in 0.05f..0.95f || yRatio !in 0.08f..0.92f) return false
+            return AccessibilityControlService.instance?.tapScreen(xRatio, yRatio) ?: false
         }
 
         @JavascriptInterface fun openSystemSettings(section: String): Boolean {
