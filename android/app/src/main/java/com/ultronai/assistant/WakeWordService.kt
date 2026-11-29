@@ -87,6 +87,9 @@ class WakeWordService : Service(), RecognitionListener {
         val text = texts.firstOrNull()?.trim().orEmpty()
         if (text.isBlank()) return
         val normalized = text.lowercase(Locale.ROOT)
+        if (!awaitingCommand && !wakeHandled) {
+            updateNotification("শুনেছি: " + text.take(45))
+        }
         val wake = normalized.contains("hey ultron") ||
             normalized.contains("hey ultra") ||
             normalized.contains("হেই আলট্রন") ||
@@ -139,6 +142,17 @@ class WakeWordService : Service(), RecognitionListener {
 
     override fun onError(error: Int) {
         wakeHandled = false
+        val reason = when (error) {
+            SpeechRecognizer.ERROR_AUDIO -> "মাইক্রোফোন অডিও সমস্যা"
+            SpeechRecognizer.ERROR_CLIENT -> "Speech client বন্ধ হয়েছে"
+            SpeechRecognizer.ERROR_INSUFFICIENT_PERMISSIONS -> "মাইক্রোফোন অনুমতি নেই"
+            SpeechRecognizer.ERROR_NETWORK, SpeechRecognizer.ERROR_NETWORK_TIMEOUT -> "ইন্টারনেট/সার্ভার সমস্যা"
+            SpeechRecognizer.ERROR_NO_MATCH -> "কথা শনাক্ত হয়নি"
+            SpeechRecognizer.ERROR_RECOGNIZER_BUSY -> "Speech service ব্যস্ত"
+            SpeechRecognizer.ERROR_SPEECH_TIMEOUT -> "কোনো কথা শোনা যায়নি"
+            else -> "Speech error: " + error
+        }
+        updateNotification(reason)
         scheduleRestart()
     }
     override fun onReadyForSpeech(params: Bundle?) {
