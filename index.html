@@ -141,7 +141,7 @@ footer{display:none}
 </section>
 <section id="chatPanel" class="panel hidden">
 
-<div class="settings-area"><section id="settingsSection" class="panel hidden settings-panel"><div class="history-title">⚙️ Settings & Account</div><div id="who" class="muted account-email"></div><div class="settings-shortcuts"><button id="openTasks" class="secondary" type="button">✓ Tasks</button><button id="openHistory" class="secondary" type="button">▤ History</button><button id="openMemory" class="secondary" type="button">✿ Memory</button></div><div class="voice-tools"><div class="history-title">🎙️ Voice Assistant</div><label class="muted" for="voiceLanguage">Voice input language</label><select id="voiceLanguage"><option value="bn-BD">বাংলা</option><option value="en-US">English</option></select><div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px"><button id="nativeWakeStart" class="secondary" type="button">▶ Start Hima</button><button id="nativeWakeStop" class="secondary" type="button">■ Stop</button></div><small id="nativeWakeStatus" class="muted">Android অ্যাপে Native Wake চালু করুন।</small></div><div class="chat-actions"><button id="logout" class="secondary action-button" type="button">↪ Logout</button></div><p class="muted">ULTRON AI · Personal AI Assistant</p></section></div>
+<div class="settings-area"><section id="settingsSection" class="panel hidden settings-panel"><div class="history-title">⚙️ Settings & Account</div><div id="who" class="muted account-email"></div><div class="settings-shortcuts"><button id="openTasks" class="secondary" type="button">✓ Tasks</button><button id="openHistory" class="secondary" type="button">▤ History</button><button id="openMemory" class="secondary" type="button">✿ Memory</button></div><div class="voice-tools"><div class="history-title">🎙️ Voice Assistant</div><label class="muted" for="voiceLanguage">Voice input language</label><select id="voiceLanguage"><option value="bn-BD">বাংলা</option><option value="en-US">English</option></select><div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px"><button id="nativeWakeStart" class="secondary" type="button">▶ Start Hi Siri</button><button id="nativeWakeStop" class="secondary" type="button">■ Stop</button></div><small id="nativeWakeStatus" class="muted">Android অ্যাপে Native Wake চালু করুন।</small></div><div class="chat-actions"><button id="logout" class="secondary action-button" type="button">↪ Logout</button></div><p class="muted">ULTRON AI · Personal AI Assistant</p></section></div>
 <section class="welcome-card" id="welcomeCard"><div class="welcome-robot">🤖</div><div><div class="welcome-title">Hello! 👋</div><div class="welcome-line">I’m <b>ULTRON AI.</b></div><div class="welcome-question">How can I help you today?</div></div></section>
 <nav class="section-tabs" aria-label="ULTRON sections"><button id="dashboardTab" class="tab active" type="button">⌂ <span>Home</span></button><button id="newChatTab" class="tab" type="button">＋ <span>New Chat</span></button><button id="settingsTab" class="tab" type="button">⚙ <span>Settings</span></button></nav>
 <section id="dashboardSection" class="panel dashboard-panel">
@@ -415,10 +415,10 @@ let wakeTimer=null;
 function runVoiceCommand(rawText){
  const spoken=String(rawText||"").trim();
  const lower=spoken.toLocaleLowerCase().replace(/[.,!?।]/g," ").replace(/\s+/g," ").trim();
- const wake=/^(hey\s*ultron|হেই\s*আলট্রন|হে\s*আলট্রন|এই\s*আলট্রন|হে\s*আল্ট্রন|হেই\s*আল্ট্রন)/i.test(lower);
- let command=wake?lower.replace(/^(hey\s*ultron|হেই\s*আলট্রন|হে\s*আলট্রন|এই\s*আলট্রন|হে\s*আল্ট্রন|হেই\s*আল্ট্রন)\s*/i,"").trim():lower;
+ const wake=/^(hi\\s*siri|hey\\s*siri|হাই\\s*সিরি|হেই\\s*সিরি)/i/i.test(lower);
+ let command=wake?lower.replace(/^(hi\\s*siri|hey\\s*siri|হাই\\s*সিরি|হেই\\s*সিরি)\\s*/i,"").trim():lower;
  if(wake){wakeArmed=true;clearTimeout(wakeTimer);wakeTimer=setTimeout(()=>{wakeArmed=false;},10000);}
- else if(!wakeArmed){status("ULTRON শুনছে। “Hima” বলুন।");return;}
+ else if(!wakeArmed){status("ULTRON শুনছে। “Hi Siri” বলুন।");return;}
  if(wake&& !command){status("জি, বলুন কী করতে হবে।");return;}
  if(!command&&wakeArmed){return;}
  wakeArmed=false;clearTimeout(wakeTimer);
@@ -438,7 +438,7 @@ if (SpeechRecognition) {
  recognition.lang = "bn-BD";
  recognition.continuous = true;
  recognition.interimResults = true;
- recognition.onstart = () => { $("voiceInput").classList.add("listening"); status("শুনছি... “Hima” বলে কমান্ড দিন, অথবা প্রশ্ন বলুন।"); };
+ recognition.onstart = () => { $("voiceInput").classList.add("listening"); status("শুনছি... “Hi Siri” বলে কমান্ড দিন, অথবা প্রশ্ন বলুন।"); };
  recognition.onresult = event => {
   let finalText = "", interimText = "";
   for (let i = event.resultIndex; i < event.results.length; i++) {
@@ -467,12 +467,12 @@ $("voiceInput").onclick = () => {
  if(wakeListening){
   wakeListening=false;wakeArmed=false;clearTimeout(wakeTimer);
   try{recognition.stop();}catch(e){}
-  $("voiceInput").classList.remove("listening");status("Hima Wake-up বন্ধ হয়েছে।");
+  $("voiceInput").classList.remove("listening");status("Hi Siri Wake-up বন্ধ হয়েছে।");
   return;
  }
  wakeListening=true;wakeArmed=false;
  recognition.continuous=true;
- try { recognition.start();status("Hima Wake-up চালু। এখন “Hima” বলুন।"); }
+ try { recognition.start();status("Hi Siri Wake-up চালু। এখন “Hi Siri” বলুন।"); }
  catch (e) { status("মাইক্রোফোন চালু করা যায়নি। আবার চাপুন এবং Microphone permission দিন।"); }
 };
 document.addEventListener("visibilitychange",()=>{
