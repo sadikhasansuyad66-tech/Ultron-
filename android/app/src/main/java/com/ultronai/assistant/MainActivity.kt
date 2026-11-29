@@ -7,6 +7,10 @@ import android.content.Context
 import android.hardware.camera2.CameraCharacteristics
 import android.hardware.camera2.CameraManager
 import android.media.AudioManager
+import android.os.BatteryManager
+import android.net.ConnectivityManager
+import android.net.NetworkCapabilities
+import android.content.IntentFilter
 import android.provider.Settings
 import android.provider.AlarmClock
 import android.provider.MediaStore
@@ -138,6 +142,31 @@ class MainActivity : ComponentActivity() {
         }
     }
 
+    private fun readDeviceStatus(): String {
+        return try {
+            val battery = getSystemService(Context.BATTERY_SERVICE) as BatteryManager
+            val level = battery.getIntProperty(BatteryManager.BATTERY_PROPERTY_CAPACITY)
+            val batteryIntent = registerReceiver(null, IntentFilter(Intent.ACTION_BATTERY_CHANGED))
+            val chargeState = batteryIntent?.getIntExtra(BatteryManager.EXTRA_STATUS, -1) ?: -1
+            val charging = chargeState == BatteryManager.BATTERY_STATUS_CHARGING ||
+                chargeState == BatteryManager.BATTERY_STATUS_FULL
+            val connectivity = getSystemService(Context.CONNECTIVITY_SERVICE) as ConnectivityManager
+            val network = connectivity.activeNetwork
+            val caps = if (network != null) connectivity.getNetworkCapabilities(network) else null
+            val connection = when {
+                caps == null -> "Offline"
+                caps.hasTransport(NetworkCapabilities.TRANSPORT_WIFI) -> "Wi-Fi"
+                caps.hasTransport(NetworkCapabilities.TRANSPORT_CELLULAR) -> "Mobile data"
+                caps.hasTransport(NetworkCapabilities.TRANSPORT_ETHERNET) -> "Ethernet"
+                else -> "Connected"
+            }
+            val model = (Build.MANUFACTURER + " " + Build.MODEL).trim()
+            "ফোন: $model\\nAndroid: ${Build.VERSION.RELEASE}\\nBattery: ${if (level >= 0) "$level%" else "তথ্য নেই"}\\nCharging: ${if (charging) "হ্যাঁ" else "না"}\\nNetwork: $connection"
+        } catch (e: Exception) {
+            "Device status পাওয়া যায়নি: ${e.message ?: "অজানা সমস্যা"}"
+        }
+    }
+
     private fun stopWakeService() {
         stopService(Intent(this, WakeWordService::class.java))
     }
@@ -150,6 +179,7 @@ class MainActivity : ComponentActivity() {
             runOnUiThread { stopWakeService() }
         }
         @JavascriptInterface fun isNativeApp(): Boolean = true
+        @JavascriptInterface fun getDeviceStatus(): String = readDeviceStatus()
         @JavascriptInterface fun launchApp(appName: String): Boolean {
             val key = appName.lowercase().trim()
             runOnUiThread {
