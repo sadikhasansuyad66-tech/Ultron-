@@ -6,6 +6,10 @@ import android.app.NotificationManager
 import android.app.PendingIntent
 import android.app.Service
 import android.content.Intent
+import android.content.BroadcastReceiver
+import android.content.Context
+import android.content.IntentFilter
+import android.os.BatteryManager
 import android.os.Build
 import android.os.Bundle
 import android.os.Handler
@@ -15,6 +19,7 @@ import android.speech.RecognitionListener
 import android.speech.RecognizerIntent
 import android.speech.SpeechRecognizer
 import androidx.core.app.NotificationCompat
+import androidx.core.content.ContextCompat
 import java.util.Locale
 
 class WakeWordService : Service(), RecognitionListener {
@@ -25,16 +30,52 @@ class WakeWordService : Service(), RecognitionListener {
     private var restarting = false
     private var activeLocale = "en-US"
     private var wakeHandled = false
+    private var low20AlertSent = false
+    private var low10AlertSent = false
+    private var fullAlertSent = false
+    private val batteryReceiver = object : BroadcastReceiver() {
+        override fun onReceive(context: Context?, intent: Intent?) {
+            if (intent?.action != Intent.ACTION_BATTERY_CHANGED) return
+            val level = intent.getIntExtra(BatteryManager.EXTRA_LEVEL, -1)
+            val scale = intent.getIntExtra(BatteryManager.EXTRA_SCALE, 100).coerceAtLeast(1)
+            val percent = if (level >= 0) (level * 100 / scale) else -1
+            val plugged = intent.getIntExtra(BatteryManager.EXTRA_PLUGGED, 0) != 0
+            if (percent < 0) return
+            if (percent > 20) low20AlertSent = false
+            if (percent > 10) low10AlertSent = false
+            if (!plugged) fullAlertSent = false
+            when {
+                percent <= 10 && !plugged && !low10AlertSent -> {
+                    low10AlertSent = true
+                    sendBatteryAlert("ব্যাটারি খুব কম: $percent%", "ফোন চার্জে দিন। ব্যাটারি ১০% বা তার নিচে।")
+                }
+                percent <= 20 && !plugged && !low20AlertSent -> {
+                    low20AlertSent = true
+                    sendBatteryAlert("ব্যাটারি কম: $percent%", "ব্যাটারি ২০% বা তার নিচে। শিগগির চার্জ দিন।")
+                }
+                percent >= 100 && plugged && !fullAlertSent -> {
+                    fullAlertSent = true
+                    sendBatteryAlert("চার্জ সম্পূর্ণ", "ফোনের ব্যাটারি ১০০% হয়েছে।")
+                }
+            }
+        }
+    }
 
     companion object {
         const val EXTRA_COMMAND = "ultron_command"
         private const val CHANNEL = "ultron_wake_silent_v2"
+        private const val BATTERY_CHANNEL = "ultron_battery_alerts_v1"
         private const val NOTIFICATION_ID = 7101
     }
 
     override fun onCreate() {
         super.onCreate()
         createChannel()
+        createBatteryChannel()
+        ContextCompat.registerReceiver(
+            this, batteryReceiver, IntentFilter(Intent.ACTION_BATTERY_CHANGED),
+            ContextCompat.RECEIVER_EXPORTED
+        )
         startForeground(NOTIFICATION_ID, notification("“Hi Siri” / “Hey Siri” শোনার জন্য প্রস্তুত"))
     }
 
@@ -162,6 +203,36 @@ class WakeWordService : Service(), RecognitionListener {
     override fun onEndOfSpeech() {}
     override fun onEvent(eventType: Int, params: Bundle?) {}
 
+    private fun createBatteryChannel() {
+        if (Build.VERSION.SDK_INT >= 26) {
+            val channel = NotificationChannel(
+                BATTERY_CHANNEL, "ULTRON AI Battery Alerts", NotificationManager.IMPORTANCE_HIGH
+            ).apply {
+                description = "Low battery and fully charged notifications"
+                enableVibration(true)
+            }
+            getSystemService(NotificationManager::class.java).createNotificationChannel(channel)
+        }
+    }
+
+    private fun sendBatteryAlert(title: String, message: String) {
+        val open = PendingIntent.getActivity(
+            this, 1, Intent(this, MainActivity::class.java),
+            PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
+        )
+        val alert = NotificationCompat.Builder(this, BATTERY_CHANNEL)
+            .setSmallIcon(android.R.drawable.ic_dialog_info)
+            .setContentTitle(title)
+            .setContentText(message)
+            .setStyle(NotificationCompat.BigTextStyle().bigText(message))
+            .setContentIntent(open)
+            .setAutoCancel(true)
+            .build()
+        getSystemService(NotificationManager::class.java).notify(
+            (System.currentTimeMillis() % Int.MAX_VALUE).toInt(), alert
+        )
+    }
+
     private fun createChannel() {
         if (Build.VERSION.SDK_INT >= 26) {
             val channel = NotificationChannel(CHANNEL, "ULTRON AI Wake Word", NotificationManager.IMPORTANCE_LOW).apply {
@@ -193,6 +264,7 @@ class WakeWordService : Service(), RecognitionListener {
 
     override fun onDestroy() {
         listening = false
+        try { unregisterReceiver(batteryReceiver) } catch (_: Exception) {}
         handler.removeCallbacksAndMessages(null)
         recognizer?.destroy()
         recognizer = null
