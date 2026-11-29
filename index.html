@@ -880,7 +880,7 @@ function runVoiceCommand(rawText,wakeAlreadyDetected=false){
   }else status("Screen gesture-এর জন্য ULTRON Android APK ও Accessibility permission প্রয়োজন।");
   return;
  }
- const tapMatch=command.match(/^(?:tap|click|ট্যাপ|ক্লিক)(?: at)?\\s+(top|middle|center|bottom|উপরে|মাঝখানে|নিচে)$/i);
+ const tapMatch=command.match(/^(?:tap|click|ট্যাপ|ক্লিক)(?: at)?\s+(top|middle|center|bottom|উপরে|মাঝখানে|নিচে)$/i);
  if(tapMatch){
   const pos=tapMatch[1].toLowerCase();
   const y=({top:.20,middle:.50,center:.50,bottom:.80,"উপরে":.20,"মাঝখানে":.50,"নিচে":.80})[pos];
