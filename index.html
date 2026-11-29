@@ -374,6 +374,8 @@ function checkTaskReminders(){
 }
 setInterval(checkTaskReminders,30000);
 setInterval(()=>{if(!$("dashboardSection").classList.contains("hidden"))updateDashboard()},1000);
+// Initialize voice reply state before any chat handler can run.
+let lastAssistantReply = "";
 
 async function refreshSession(){
  const {data:{session}}=await client.auth.getSession();
