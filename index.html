@@ -891,8 +891,8 @@ let wakeTimer=null;
 function runVoiceCommand(rawText,wakeAlreadyDetected=false){
  const spoken=String(rawText||"").trim();
  const lower=spoken.toLocaleLowerCase().replace(/[.,!?।]/g," ").replace(/\s+/g," ").trim();
- const wake=/^(hi\s*siri|hey\s*siri|হাই\s*সিরি|হেই\s*সিরি)/i.test(lower);
- let command=wake?lower.replace(/^(hi\s*siri|hey\s*siri|হাই\s*সিরি|হেই\s*সিরি)\s*/i,"").trim():lower;
+ const wake=/^(hi\s*ultron|hey\s*ultron|hey\s*ultra|হেই\s*আল্ট্রন|হে\s*আল্ট্রন|হে\s*আলট্রন)/i.test(lower);
+ let command=wake?lower.replace(/^(hi\s*ultron|hey\s*ultron|hey\s*ultra|হেই\s*আল্ট্রন|হে\s*আল্ট্রন|হে\s*আলট্রন)\s*/i,"").trim():lower;
  if((wake||wakeAlreadyDetected)&&wakeStandby&&!liveConversation){
   liveConversation=true;voicePausedForReply=false;updateMicState(true);
   status("জি, আমি শুনছি। কী করতে হবে বলুন।");
