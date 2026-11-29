@@ -23,6 +23,8 @@ class WakeWordService : Service(), RecognitionListener {
     private var listening = false
     private var awaitingCommand = false
     private var restarting = false
+    private var activeLocale = "en-US"
+    private var wakeHandled = false
 
     companion object {
         const val EXTRA_COMMAND = "ultron_command"
@@ -38,10 +40,13 @@ class WakeWordService : Service(), RecognitionListener {
 
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
         if (!SpeechRecognizer.isRecognitionAvailable(this)) {
+            updateNotification("এই ফোনে Speech Recognition পাওয়া যায়নি")
             stopSelf()
             return START_NOT_STICKY
         }
         listening = true
+        activeLocale = "en-US"
+        awaitingCommand = false
         startRecognition()
         return START_STICKY
     }
@@ -54,60 +59,91 @@ class WakeWordService : Service(), RecognitionListener {
             if (!listening) return@postDelayed
             try {
                 recognizer?.destroy()
-                recognizer = SpeechRecognizer.createSpeechRecognizer(this).also { it.setRecognitionListener(this) }
+                recognizer = SpeechRecognizer.createSpeechRecognizer(this).also {
+                    it.setRecognitionListener(this)
+                }
                 val i = Intent(RecognizerIntent.ACTION_RECOGNIZE_SPEECH).apply {
                     putExtra(RecognizerIntent.EXTRA_LANGUAGE_MODEL, RecognizerIntent.LANGUAGE_MODEL_FREE_FORM)
-                    putExtra(RecognizerIntent.EXTRA_LANGUAGE, "bn-BD")
-                    putExtra(RecognizerIntent.EXTRA_LANGUAGE_PREFERENCE, "bn-BD")
+                    putExtra(RecognizerIntent.EXTRA_LANGUAGE, activeLocale)
+                    putExtra(RecognizerIntent.EXTRA_LANGUAGE_PREFERENCE, activeLocale)
                     putExtra(RecognizerIntent.EXTRA_PARTIAL_RESULTS, true)
-                    putExtra(RecognizerIntent.EXTRA_MAX_RESULTS, 3)
+                    putExtra(RecognizerIntent.EXTRA_MAX_RESULTS, 5)
                 }
                 recognizer?.startListening(i)
-            } catch (_: Exception) { scheduleRestart() }
+            } catch (_: Exception) {
+                scheduleRestart()
+            }
         }, 500)
     }
 
     override fun onPartialResults(results: Bundle?) { inspect(results) }
-    override fun onResults(results: Bundle?) { inspect(results); scheduleRestart() }
+    override fun onResults(results: Bundle?) {
+        inspect(results)
+        scheduleRestart()
+    }
 
     private fun inspect(bundle: Bundle?) {
         val texts = bundle?.getStringArrayList(SpeechRecognizer.RESULTS_RECOGNITION) ?: return
         val text = texts.firstOrNull()?.trim().orEmpty()
         if (text.isBlank()) return
         val normalized = text.lowercase(Locale.ROOT)
-        val wake = normalized.contains("hey ultron") || normalized.contains("হেই আলট্রন") ||
-            normalized.contains("হে আলট্রন") || normalized.contains("হেই আল্ট্রন")
-        if (wake) {
-            val command = text.replace(Regex("(?i)hey\\s*ultron|হেই\\s*আলট্রন|হে\\s*আলট্রন|হেই\\s*আল্ট্রন"), "").trim()
+        val wake = normalized.contains("hey ultron") ||
+            normalized.contains("hey ultra") ||
+            normalized.contains("হেই আলট্রন") ||
+            normalized.contains("হে আলট্রন") ||
+            normalized.contains("হেই আল্ট্রন") ||
+            normalized.contains("হে আল্ট্রন")
+
+        if (wake && !wakeHandled) {
+            wakeHandled = true
+            val command = text.replace(
+                Regex("(?i)hey\\s*ultra?n?|হেই\\s*আলট্রন|হে\\s*আলট্রন|হেই\\s*আল্ট্রন|হে\\s*আল্ট্রন"),
+                ""
+            ).trim()
             if (command.isNotBlank()) {
-                val launch = Intent(this, MainActivity::class.java).apply {
-                    addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_SINGLE_TOP)
-                    putExtra(EXTRA_COMMAND, command)
-                }
-                startActivity(launch)
-                awaitingCommand = false
+                sendCommand(command)
             } else {
                 awaitingCommand = true
+                activeLocale = "bn-BD"
                 updateNotification("জি, বলুন কী করতে হবে")
+                scheduleRestart()
             }
-        } else if (awaitingCommand && text.isNotBlank()) {
-            awaitingCommand = false
-            val launch = Intent(this, MainActivity::class.java).apply {
-                addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_SINGLE_TOP)
-                putExtra(EXTRA_COMMAND, text)
-            }
-            startActivity(launch)
+            return
         }
+
+        if (awaitingCommand && !wake) {
+            awaitingCommand = false
+            sendCommand(text)
+        }
+    }
+
+    private fun sendCommand(command: String) {
+        val launch = Intent(this, MainActivity::class.java).apply {
+            addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_SINGLE_TOP)
+            putExtra(EXTRA_COMMAND, command)
+        }
+        startActivity(launch)
+        awaitingCommand = false
+        activeLocale = "en-US"
+        wakeHandled = false
     }
 
     private fun scheduleRestart() {
         if (!listening) return
         handler.removeCallbacksAndMessages(null)
-        handler.postDelayed({ startRecognition() }, 900)
+        handler.postDelayed({
+            if (awaitingCommand) wakeHandled = false
+            startRecognition()
+        }, 900)
     }
 
-    override fun onError(error: Int) { scheduleRestart() }
-    override fun onReadyForSpeech(params: Bundle?) { updateNotification("“Hey Ultron” শুনছে") }
+    override fun onError(error: Int) {
+        wakeHandled = false
+        scheduleRestart()
+    }
+    override fun onReadyForSpeech(params: Bundle?) {
+        updateNotification(if (awaitingCommand) "আপনার কমান্ড শুনছে" else "“Hey Ultron” শুনছে")
+    }
     override fun onBeginningOfSpeech() {}
     override fun onRmsChanged(rmsdB: Float) {}
     override fun onBufferReceived(buffer: ByteArray?) {}
@@ -122,7 +158,10 @@ class WakeWordService : Service(), RecognitionListener {
     }
 
     private fun notification(message: String): Notification {
-        val open = PendingIntent.getActivity(this, 0, Intent(this, MainActivity::class.java), PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE)
+        val open = PendingIntent.getActivity(
+            this, 0, Intent(this, MainActivity::class.java),
+            PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
+        )
         return NotificationCompat.Builder(this, CHANNEL)
             .setSmallIcon(android.R.drawable.ic_btn_speak_now)
             .setContentTitle("ULTRON AI")
