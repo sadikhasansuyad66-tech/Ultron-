@@ -657,6 +657,7 @@ $("send").onclick=async()=>{
 $("prompt").addEventListener("keydown",e=>{if(e.key==="Enter"&&!e.shiftKey){e.preventDefault();$("send").click()}});
 $("nativeWakeStart").onclick=()=>{if(window.UltronNative&&window.UltronNative.startWakeWord){window.UltronNative.startWakeWord();$("nativeWakeStatus").textContent="ভয়েস সার্ভিস চালুর অনুরোধ পাঠানো হয়েছে।"}else{$("nativeWakeStatus").textContent="এই সুবিধার জন্য ULTRON AI Android অ্যাপ ইনস্টল করতে হবে।"}};
 window.addEventListener("ultron-native-wake",event=>{const command=event.detail?.command||"";if(command){$("prompt").value=command;$("send").click();}});
+window.addEventListener("ultron-native-status",event=>{if(event.detail?.message)status(event.detail.message);});
 
 
 let recognition = null;
@@ -675,6 +676,31 @@ function runVoiceCommand(rawText){
  if(!command&&wakeArmed){return;}
  wakeArmed=false;clearTimeout(wakeTimer);
  const compact=command.replace(/\s+/g,"");
+ // Native Android phone controls (available in the installed ULTRON APK).
+ if(/^(flashlighton|torchon|টর্চজ্বালাও|ফ্ল্যাশলাইটচালু|লাইটজ্বালাও)$/.test(compact)){
+  if(window.UltronNative&&window.UltronNative.setFlashlight){const r=window.UltronNative.setFlashlight(true);status(r==="permission_requested"?"Flashlight চালাতে Camera permission দিন।":r==="on"?"Flashlight চালু হয়েছে।":r==="no_flash"?"এই ফোনে Flashlight পাওয়া যায়নি।":"Flashlight চালু করা যায়নি।");}
+  else status("Flashlight voice control-এর জন্য ULTRON Android APK ব্যবহার করুন।");return;
+ }
+ if(/^(flashlightoff|torchoff|টর্চবন্ধ|ফ্ল্যাশলাইটবন্ধ|লাইটবন্ধ)$/.test(compact)){
+  if(window.UltronNative&&window.UltronNative.setFlashlight){const r=window.UltronNative.setFlashlight(false);status(r==="off"?"Flashlight বন্ধ হয়েছে।":r==="permission_requested"?"Camera permission প্রয়োজন।":"Flashlight বন্ধ করা যায়নি।");}
+  else status("Flashlight voice control-এর জন্য ULTRON Android APK ব্যবহার করুন।");return;
+ }
+ if(/^(volumeup|soundup|ভলিউমবাড়াও|শব্দবাড়াও|সাউন্ডবাড়াও)$/.test(compact)){
+  if(window.UltronNative&&window.UltronNative.adjustVolume){window.UltronNative.adjustVolume("up");status("ভলিউম বাড়ানো হয়েছে।");}
+  else status("ভলিউম voice control-এর জন্য ULTRON Android APK ব্যবহার করুন।");return;
+ }
+ if(/^(volumedown|sounddown|ভলিউমকমাও|শব্দকমাও|সাউন্ডকমাও)$/.test(compact)){
+  if(window.UltronNative&&window.UltronNative.adjustVolume){window.UltronNative.adjustVolume("down");status("ভলিউম কমানো হয়েছে।");}
+  else status("ভলিউম voice control-এর জন্য ULTRON Android APK ব্যবহার করুন।");return;
+ }
+ if(/^(wifi|wifisettings|ওয়াইফাইসেটিংস|ওয়াইফাইসেটিংস)$/.test(compact)){
+  if(window.UltronNative&&window.UltronNative.openSystemSettings)window.UltronNative.openSystemSettings("wifi");
+  else status("Wi-Fi settings খুলতে ULTRON Android APK ব্যবহার করুন।");return;
+ }
+ if(/^(bluetooth|bluetoothsettings|ব্লুটুথসেটিংস)$/.test(compact)){
+  if(window.UltronNative&&window.UltronNative.openSystemSettings)window.UltronNative.openSystemSettings("bluetooth");
+  else status("Bluetooth settings খুলতে ULTRON Android APK ব্যবহার করুন।");return;
+ }
  // Navigation commands work with or without the wake phrase once activated.
  if(/^(newchat|নতুনচ্যাট)$/.test(compact)){$("newChatTab").click();status("নতুন চ্যাট শুরু হয়েছে।");return;}
  if(/^(open)?(settings|সেটিংস)(খুলুন)?$/.test(compact)){$("settingsTab").click();status("Settings খুলেছি।");return;}
