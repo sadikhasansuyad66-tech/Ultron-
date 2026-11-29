@@ -483,10 +483,19 @@ async function openConversation(id){
 
 function updateDashboard(){}
 let weatherLoaded=false;
+let weatherRequestBusy=false;
 async function loadDashboardWeather(force=false){
- const host=$("dashWeather");if(!host||weatherLoaded&&!force)return;weatherLoaded=true;
- if(!navigator.geolocation){host.textContent="এই ব্রাউজারে অবস্থান পাওয়া যায়নি।";return}
- host.textContent="আবহাওয়া লোড হচ্ছে (Location permission প্রয়োজন)...";
+ const host=$("dashWeather");if(!host||weatherRequestBusy||weatherLoaded&&!force)return;
+ if(!navigator.geolocation){host.textContent="এই ব্রাউজারে Location সুবিধা নেই।";return}
+ // Do not repeatedly trigger the browser permission prompt on dashboard refresh/login.
+ if(!force&&navigator.permissions?.query){
+  try{
+   const permission=await navigator.permissions.query({name:"geolocation"});
+   if(permission.state==="prompt"){host.textContent="আবহাওয়া দেখতে নিচের Refresh বাটনে চাপ দিয়ে Location Allow করুন।";return}
+   if(permission.state==="denied"){host.textContent="Location Block করা আছে। Chrome Site settings → Location → Allow করে আবার Refresh চাপুন।";return}
+  }catch(e){}
+ }
+ weatherRequestBusy=true;host.textContent="আবহাওয়া লোড হচ্ছে...";
  navigator.geolocation.getCurrentPosition(async pos=>{
   try{
    const lat=pos.coords.latitude,lon=pos.coords.longitude;
@@ -495,8 +504,16 @@ async function loadDashboardWeather(force=false){
    const data=await res.json(),w=data.current;
    const labels={0:"পরিষ্কার আকাশ ☀️",1:"প্রায় পরিষ্কার 🌤️",2:"আংশিক মেঘলা ⛅",3:"মেঘলা ☁️",45:"কুয়াশা 🌫️",48:"ঘন কুয়াশা 🌫️",51:"হালকা গুঁড়ি বৃষ্টি 🌦️",53:"গুঁড়ি বৃষ্টি 🌦️",55:"ঘন গুঁড়ি বৃষ্টি 🌧️",61:"হালকা বৃষ্টি 🌦️",63:"বৃষ্টি 🌧️",65:"ভারী বৃষ্টি 🌧️",71:"হালকা তুষার ❄️",80:"বৃষ্টির ঝাপটা 🌦️",81:"বৃষ্টি 🌧️",82:"ভারী বৃষ্টি 🌧️",95:"বজ্রঝড় ⛈️"};
    host.innerHTML='<div class="dashboard-entry"><b>'+(labels[w.weather_code]||"বর্তমান আবহাওয়া")+'</b></div><div class="dashboard-entry">🌡️ তাপমাত্রা: '+w.temperature_2m+'°C · অনুভূত: '+w.apparent_temperature+'°C</div><div class="dashboard-entry">💧 আর্দ্রতা: '+w.relative_humidity_2m+'% · 💨 বাতাস: '+w.wind_speed_10m+' km/h</div>';
-  }catch(e){host.textContent="আবহাওয়ার তথ্য পাওয়া যায়নি। পরে আবার চেষ্টা করুন।";weatherLoaded=false;}
- },()=>{host.textContent="আবহাওয়া দেখতে Location permission Allow করুন।";weatherLoaded=false;},{timeout:9000});
+   weatherLoaded=true;
+  }catch(e){host.textContent="আবহাওয়ার তথ্য পাওয়া যায়নি। আবার Refresh চাপুন।";weatherLoaded=false;}
+  finally{weatherRequestBusy=false;}
+ },err=>{
+  weatherLoaded=false;weatherRequestBusy=false;
+  if(err.code===1)host.textContent="Location Block হয়েছে। Chrome Site settings → Location → Allow করুন, তারপর Refresh চাপুন।";
+  else if(err.code===2)host.textContent="বর্তমান Location পাওয়া যাচ্ছে না। ফোনের Location চালু করে আবার চেষ্টা করুন।";
+  else if(err.code===3)host.textContent="Location পেতে সময় শেষ হয়েছে। আবার Refresh চাপুন।";
+  else host.textContent="Location পাওয়া যায়নি। Permission ও ফোনের Location পরীক্ষা করুন।";
+ },{enableHighAccuracy:false,maximumAge:300000,timeout:15000});
 }
 $("refreshWeather").onclick=()=>loadDashboardWeather(true);
 
