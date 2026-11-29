@@ -18,3 +18,13 @@ This Android Studio project wraps the existing hosted ULTRON AI web app and adds
 
 ## Permissions
 Microphone, foreground service, foreground-service microphone type, and notifications are requested/declared. Android may require the user to grant microphone permission and notification permission explicitly.
+
+
+## Native phone commands
+When ULTRON is installed as the Android APK, say **“Hey Ultron”** followed by:
+- “Flashlight on” / “টর্চ জ্বালাও” — requests Camera permission once, then toggles the torch.
+- “Flashlight off” / “টর্চ বন্ধ” — turns the torch off.
+- “Volume up” / “ভলিউম বাড়াও” and “Volume down” / “ভলিউম কমাও” — adjusts media volume with Android's volume UI.
+- “Wi-Fi settings” / “Bluetooth settings” — opens the corresponding Android settings page; Android still requires the user to make the final change.
+
+These native controls are not available in ordinary Chrome/GitHub Pages. They run only inside the installed Android companion app.
