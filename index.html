@@ -1135,17 +1135,29 @@ $("spokenReplies").onchange=()=>saveControlSetting("spokenReplies",$("spokenRepl
 $("confirmBeforeVoice").onchange=()=>saveControlSetting("confirmVoice",$("confirmBeforeVoice").checked);
 $("ttsVoice").onchange=()=>saveControlSetting("ttsVoice",$("ttsVoice").value);
 if("speechSynthesis" in window){speechSynthesis.onvoiceschanged=populateTtsVoices;setTimeout(populateTtsVoices,400)}
-$("testTtsVoice").onclick=()=>{if(!("speechSynthesis" in window))return $("controlCenterStatus").textContent="এই ডিভাইসে Text-to-Speech নেই।";const u=new SpeechSynthesisUtterance("Hello, I am ULTRON AI.");const v=speechSynthesis.getVoices()[$("ttsVoice").value];if(v)u.voice=v;speechSynthesis.cancel();speechSynthesis.speak(u)};
+$("testTtsVoice").onclick=()=>{
+ const sample="Hello, I am ULTRON AI.";
+ if(!("speechSynthesis" in window)||!window.SpeechSynthesisUtterance){
+  try{if(window.UltronNative?.speakText(sample))return $("controlCenterStatus").textContent="Android Text-to-Speech দিয়ে পরীক্ষা চলছে।"}catch(e){}
+  return $("controlCenterStatus").textContent="TTS পাওয়া যায়নি। ফোনের Speech Services by Google ইনস্টল/চালু করুন।";
+ }
+ const u=new SpeechSynthesisUtterance(sample);const v=speechSynthesis.getVoices()[$("ttsVoice").value];if(v)u.voice=v;speechSynthesis.cancel();speechSynthesis.speak(u)
+};
 $("enableNotifications").onclick=async()=>{if(!("Notification" in window)){$("notificationStatus").textContent="এই ব্রাউজারে Notification সমর্থিত নয়।";return}try{const p=await Notification.requestPermission();$("notificationStatus").textContent="Permission: "+p;if(p==="granted")new Notification("ULTRON AI",{body:"Notifications enabled."})}catch(e){$("notificationStatus").textContent="Permission request failed: "+e.message}};
 $("stopSpeaking").onclick=()=>{if("speechSynthesis" in window){speechSynthesis.cancel();status("ভয়েস পড়া বন্ধ করা হয়েছে।");}else{status("এই ব্রাউজারে ভয়েস বন্ধ করার সুবিধা নেই।")}};
 function speakReply(text, voiceRetry=0) {
  if($("spokenReplies")&&!$("spokenReplies").checked)return;
- if (!("speechSynthesis" in window) || !window.SpeechSynthesisUtterance) {
-  status("এই ব্রাউজারে Text-to-Speech নেই। Android Chrome ব্যবহার করুন।"); return;
- }
- // Keep punctuation and sentence rhythm; stripping punctuation and speaking at 1.5x sounded robotic.
  const cleanText=String(text||"").replace(/\\s+/g," ").trim();
  if(!cleanText){status("শোনানোর মতো কোনো শব্দ নেই।");return;}
+ if ((!("speechSynthesis" in window) || !window.SpeechSynthesisUtterance) && window.UltronNative?.speakText) {
+  try {
+   if(window.UltronNative.speakText(cleanText)){status("ULTRON ফোনের Android Text-to-Speech দিয়ে কথা বলছে...");return;}
+  } catch(e) {}
+ }
+ if (!("speechSynthesis" in window) || !window.SpeechSynthesisUtterance) {
+  status("এই ব্রাউজারে TTS পাওয়া যায়নি। ULTRON APK ব্যবহার করুন অথবা ফোনের Text-to-speech engine চালু করুন।"); return;
+ }
+ // Keep punctuation and sentence rhythm; stripping punctuation and speaking at 1.5x sounded robotic.
  const synth=window.speechSynthesis;
  if((liveConversation||wakeStandby)&&recognition){voicePausedForReply=true;try{recognition.stop()}catch(e){}}
  synth.cancel();
