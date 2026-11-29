@@ -226,7 +226,7 @@ button.secondary,.history-item,.chat-actions .action-button{background:#071624!i
 </section>
 <section id="chatPanel" class="panel hidden">
 
-<div class="settings-area"><section id="settingsSection" class="panel hidden settings-panel"><button id="settingsHomeBack" class="secondary backSettings" type="button">← Home</button><div class="history-title">⚙️ Settings & Account</div><div id="who" class="muted account-email"></div><div class="settings-shortcuts"><button id="openAndroidControl" class="secondary" type="button">📱 Android Device Control</button><button id="openTaskAssistant" class="secondary" type="button">🧩 Task Assistant · Tasks + Planning + Step-by-Step</button><button id="openAIAgent" class="secondary" type="button">🤖 AI Agent Workspace</button><button id="openHistory" class="secondary" type="button">▤ History</button><button id="openMemory" class="secondary" type="button">✿ Memory</button><button id="openAIToolsHub" class="secondary" type="button">🧰 AI Tools & Control Center</button><button id="openResearch" class="secondary" type="button">🌐 Internet & Research Assistant</button><button id="openFiles" class="secondary" type="button">📁 File Manager</button><button id="openBusiness" class="secondary" type="button">💼 Business Manager</button><button id="openDecisionSupport" class="secondary" type="button">🧭 Smart Decision Support</button><button id="openQRScanner" class="secondary" type="button">▦ QR Code Scanner</button><button id="openImageGenerator" class="secondary" type="button">🎨 AI Image Generation</button></div><div class="voice-tools"><div class="history-title">🎙️ Voice Assistant</div><label class="muted" for="voiceLanguage">Voice input language</label><select id="voiceLanguage"><option value="bn-BD">বাংলা</option><option value="en-US">English</option></select><div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px"><button id="nativeWakeStart" class="secondary" type="button">▶ Start Siri Wake Word</button></div><small id="nativeWakeStatus" class="muted">Android অ্যাপে ভয়েস স্বয়ংক্রিয়ভাবে চালু থাকবে।</small></div><div class="chat-actions"><button id="logout" class="secondary action-button" type="button">↪ Logout</button></div><p class="muted">ULTRON AI · Personal AI Assistant</p></section><section id="controlCenterSection" class="panel hidden settings-panel"><button class="secondary backSettings" type="button">← Settings</button><div class="history-title">🎛️ AI Control Center</div><p class="muted">ULTRON-এর ভয়েস, ভাষা, থিম, ব্যক্তিত্ব ও নোটিফিকেশন নিয়ন্ত্রণ করুন।</p>
+<div class="settings-area"><section id="settingsSection" class="panel hidden settings-panel"><button id="settingsHomeBack" class="secondary backSettings" type="button">← Home</button><div class="history-title">⚙️ Settings & Account</div><div id="who" class="muted account-email"></div><div class="settings-shortcuts"><button id="openAndroidControl" class="secondary" type="button">📱 Android Device Control</button><button id="openTaskAssistant" class="secondary" type="button">🧩 Task Assistant · Tasks + Planning + Step-by-Step</button><button id="openAIAgent" class="secondary" type="button">🤖 AI Agent Workspace</button><button id="openHistory" class="secondary" type="button">▤ History</button><button id="openMemory" class="secondary" type="button">✿ Memory</button><button id="openAIToolsHub" class="secondary" type="button">🧰 AI Tools & Control Center</button><button id="openResearch" class="secondary" type="button">🌐 Internet & Research Assistant</button><button id="openFiles" class="secondary" type="button">📁 File Manager</button><button id="openBusiness" class="secondary" type="button">💼 Business Manager</button><button id="openDecisionSupport" class="secondary" type="button">🧭 Smart Decision Support</button><button id="openQRScanner" class="secondary" type="button">▦ QR Code Scanner</button><button id="openImageGenerator" class="secondary" type="button">🎨 AI Image Generation</button></div><div class="voice-tools"><div class="history-title">🎙️ Voice Assistant</div><label class="muted" for="voiceLanguage">Voice input language</label><select id="voiceLanguage"><option value="bn-BD">বাংলা</option><option value="en-US">English</option></select><div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px"><button id="nativeWakeStart" class="secondary" type="button">▶ Start Siri Wake Word</button><button id="startLiveConversation" class="secondary" type="button">🎙️ Start Live Conversation</button><button id="stopLiveConversation" class="secondary" type="button">⏹ Stop Live Conversation</button></div><small id="nativeWakeStatus" class="muted">Android অ্যাপে ভয়েস স্বয়ংক্রিয়ভাবে চালু থাকবে।</small></div><div class="chat-actions"><button id="logout" class="secondary action-button" type="button">↪ Logout</button></div><p class="muted">ULTRON AI · Personal AI Assistant</p></section><section id="controlCenterSection" class="panel hidden settings-panel"><button class="secondary backSettings" type="button">← Settings</button><div class="history-title">🎛️ AI Control Center</div><p class="muted">ULTRON-এর ভয়েস, ভাষা, থিম, ব্যক্তিত্ব ও নোটিফিকেশন নিয়ন্ত্রণ করুন।</p>
 
 <div class="voice-tools"><b>🎨 Theme</b><select id="uiTheme"><option value="dark">Dark</option><option value="light">Light</option></select></div>
 <div class="voice-tools"><b>🧠 AI Personality</b><select id="aiPersonality"><option value="balanced">Balanced Assistant</option><option value="friendly">Friendly & Encouraging</option><option value="professional">Professional & Concise</option><option value="creative">Creative & Imaginative</option></select></div>
@@ -791,6 +791,8 @@ window.addEventListener("ultron-native-status",event=>{if(event.detail?.message)
 let recognition = null;
 const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
 let wakeListening=false;
+let liveConversation=false;
+let voicePausedForReply=false;
 let wakeArmed=false;
 let wakeTimer=null;
 function runVoiceCommand(rawText,wakeAlreadyDetected=false){
@@ -799,7 +801,7 @@ function runVoiceCommand(rawText,wakeAlreadyDetected=false){
  const wake=/^(hi\s*siri|hey\s*siri|হাই\s*সিরি|হেই\s*সিরি)/i.test(lower);
  let command=wake?lower.replace(/^(hi\s*siri|hey\s*siri|হাই\s*সিরি|হেই\s*সিরি)\s*/i,"").trim():lower;
  if(wake){wakeArmed=true;clearTimeout(wakeTimer);wakeTimer=setTimeout(()=>{wakeArmed=false;},10000);}
- else if(!wakeArmed&&!wakeAlreadyDetected){status("ULTRON শুনছে। “Hi Siri” অথবা “Hey Siri” বলুন।");return;}
+ else if(!wakeArmed&&!wakeAlreadyDetected&&!liveConversation){status("ULTRON শুনছে। “Hi Siri” অথবা “Hey Siri” বলুন।");return;}
  if(wake&& !command){status("জি, বলুন কী করতে হবে।");return;}
  if(!command&&wakeArmed){return;}
  wakeArmed=false;clearTimeout(wakeTimer);
@@ -907,7 +909,7 @@ if (SpeechRecognition) {
  recognition.lang = "bn-BD";
  recognition.continuous = true;
  recognition.interimResults = true;
- recognition.onstart = () => { $("voiceInput").classList.add("listening"); setArcCoreLive(true); status("শুনছি... “Hi Siri” অথবা “Hey Siri” বলে কমান্ড দিন, অথবা প্রশ্ন বলুন।"); };
+ recognition.onstart = () => { $("voiceInput").classList.add("listening"); setArcCoreLive(true); status(liveConversation?"Live Conversation চালু — সরাসরি কথা বলুন।":"শুনছি... “Hi Siri” অথবা “Hey Siri” বলে কমান্ড দিন, অথবা প্রশ্ন বলুন।"); };
  recognition.onresult = event => {
   let finalText = "", interimText = "";
   for (let i = event.resultIndex; i < event.results.length; i++) {
@@ -922,7 +924,7 @@ if (SpeechRecognition) {
   status(messages[event.error]||("ভয়েস ইনপুট সমস্যা: "+event.error+". চাইলে নিচে লিখে Send করুন।"));
  };
  recognition.onend = () => {
-  if(wakeListening && !document.hidden){
+  if(wakeListening && !voicePausedForReply && !document.hidden){
    try{recognition.start();}catch(e){setTimeout(()=>{if(wakeListening&&!document.hidden){try{recognition.start();}catch(_){}}},700);}
   }else{$("voiceInput").classList.remove("listening");setArcCoreLive(false);}
  };
@@ -931,6 +933,17 @@ if (SpeechRecognition) {
  $("voiceInput").title = "এই ব্রাউজারে ভয়েস ইনপুট নেই; নিচে লিখে Send করুন।";
 }
 $("voiceLanguage").onchange=()=>{if(recognition){recognition.lang=$("voiceLanguage").value;status("Voice input language: "+$("voiceLanguage").selectedOptions[0].textContent)}};
+$("startLiveConversation").onclick=()=>{
+ if(!recognition){status("এই ব্রাউজারে Live Voice সমর্থিত নয়। Chrome ব্যবহার করুন।");return;}
+ liveConversation=true;wakeListening=true;wakeArmed=false;recognition.continuous=true;recognition.interimResults=true;
+ try{recognition.start();status("Live Conversation চালু হচ্ছে — সরাসরি প্রশ্ন বা কথা বলুন।");}
+ catch(e){status("মাইক্রোফোন চালু হয়নি। Chrome Site settings থেকে Microphone Allow করুন।");}
+};
+$("stopLiveConversation").onclick=()=>{
+ liveConversation=false;wakeListening=false;voicePausedForReply=false;wakeArmed=false;clearTimeout(wakeTimer);
+ if(recognition){try{recognition.stop()}catch(e){}}
+ $("voiceInput").classList.remove("listening");setArcCoreLive(false);status("Live Conversation বন্ধ হয়েছে।");
+};
 $("voiceInput").onclick = () => {
  if (!recognition) { status("এই ব্রাউজারে Speech Recognition সমর্থিত নয়। Chrome ব্যবহার করুন, অথবা Message লিখে Send করুন।"); return; }
  if(wakeListening){
@@ -979,6 +992,7 @@ function speakReply(text, voiceRetry=0) {
  const cleanText=String(text||"").replace(/[\p{P}\p{S}]/gu," ").replace(/\s+/g," ").trim();
  if(!cleanText){status("শোনানোর মতো কোনো শব্দ নেই।");return;}
  const synth=window.speechSynthesis;
+ if(liveConversation&&recognition){voicePausedForReply=true;try{recognition.stop()}catch(e){}}
  synth.cancel();
  const voices=synth.getVoices();
  if(!voices.length&&voiceRetry<4){status("ফোনের Voice লোড হচ্ছে...");setTimeout(()=>speakReply(text,voiceRetry+1),500);return;}
@@ -1009,7 +1023,7 @@ function speakReply(text, voiceRetry=0) {
  queue.forEach((utterance,index)=>{
   utterance.onstart=()=>{if(index===0)status(femaleAvailable?"ULTRON Female voice-এ উত্তর পড়ছে...":"Female voice পাওয়া যায়নি, তাই ফোনের স্বাভাবিক বাংলা/English voice-এ উত্তর পড়ছে...");};
   utterance.onerror=event=>status("ভয়েস চালু হয়নি: "+event.error+". Android Text-to-speech সেটিংস পরীক্ষা করুন।");
-  if(index===queue.length-1)utterance.onend=()=>status("উত্তর শোনা শেষ।");
+  if(index===queue.length-1)utterance.onend=()=>{status("উত্তর শোনা শেষ।");if(liveConversation&&wakeListening&&!document.hidden){voicePausedForReply=false;try{recognition.start()}catch(e){}}};
   synth.speak(utterance);
  });
 }
