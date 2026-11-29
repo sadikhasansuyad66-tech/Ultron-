@@ -252,9 +252,11 @@ class MainActivity : ComponentActivity() {
             AccessibilityControlService.isEnabled(this@MainActivity)
 
         @JavascriptInterface fun performDeviceAction(action: String): Boolean {
-            val allowed = setOf("back", "home", "recents", "notifications", "quick_settings")
+            val allowed = setOf("back", "home", "recents", "notifications", "quick_settings", "scroll_up", "scroll_down")
             if (!allowed.contains(action.lowercase())) return false
             val service = AccessibilityControlService.instance ?: return false
+            if (action.lowercase() == "scroll_up") return service.scrollScreen("up")
+            if (action.lowercase() == "scroll_down") return service.scrollScreen("down")
             val globalAction = when (action.lowercase()) {
                 "back" -> android.accessibilityservice.AccessibilityService.GLOBAL_ACTION_BACK
                 "home" -> android.accessibilityservice.AccessibilityService.GLOBAL_ACTION_HOME
