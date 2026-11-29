@@ -150,6 +150,25 @@ class MainActivity : ComponentActivity() {
             val chargeState = batteryIntent?.getIntExtra(BatteryManager.EXTRA_STATUS, -1) ?: -1
             val charging = chargeState == BatteryManager.BATTERY_STATUS_CHARGING ||
                 chargeState == BatteryManager.BATTERY_STATUS_FULL
+            val temperatureTenths = batteryIntent?.getIntExtra(BatteryManager.EXTRA_TEMPERATURE, -1) ?: -1
+            val temperature = if (temperatureTenths >= 0) "${temperatureTenths / 10.0}°C" else "তথ্য নেই"
+            val healthCode = batteryIntent?.getIntExtra(BatteryManager.EXTRA_HEALTH, -1) ?: -1
+            val health = when (healthCode) {
+                BatteryManager.BATTERY_HEALTH_GOOD -> "Good"
+                BatteryManager.BATTERY_HEALTH_OVERHEAT -> "Overheat"
+                BatteryManager.BATTERY_HEALTH_DEAD -> "Dead"
+                BatteryManager.BATTERY_HEALTH_OVER_VOLTAGE -> "Over voltage"
+                BatteryManager.BATTERY_HEALTH_COLD -> "Cold"
+                BatteryManager.BATTERY_HEALTH_UNSPECIFIED_FAILURE -> "Failure"
+                else -> "তথ্য নেই"
+            }
+            val pluggedCode = batteryIntent?.getIntExtra(BatteryManager.EXTRA_PLUGGED, 0) ?: 0
+            val powerSource = when (pluggedCode) {
+                BatteryManager.BATTERY_PLUGGED_AC -> "AC charger"
+                BatteryManager.BATTERY_PLUGGED_USB -> "USB"
+                BatteryManager.BATTERY_PLUGGED_WIRELESS -> "Wireless"
+                else -> if (charging) "Connected" else "Unplugged"
+            }
             val connectivity = getSystemService(Context.CONNECTIVITY_SERVICE) as ConnectivityManager
             val network = connectivity.activeNetwork
             val caps = if (network != null) connectivity.getNetworkCapabilities(network) else null
@@ -161,7 +180,7 @@ class MainActivity : ComponentActivity() {
                 else -> "Connected"
             }
             val model = (Build.MANUFACTURER + " " + Build.MODEL).trim()
-            "ফোন: $model\nAndroid: ${Build.VERSION.RELEASE}\nBattery: ${if (level >= 0) "$level%" else "তথ্য নেই"}\nCharging: ${if (charging) "হ্যাঁ" else "না"}\nNetwork: $connection"
+            "ফোন: $model\nAndroid: ${Build.VERSION.RELEASE}\nBattery: ${if (level >= 0) "$level%" else "তথ্য নেই"}\nCharging: ${if (charging) "হ্যাঁ" else "না"}\nPower source: $powerSource\nBattery temperature: $temperature\nBattery health: $health\nNetwork: $connection"
         } catch (e: Exception) {
             "Device status পাওয়া যায়নি: ${e.message ?: "অজানা সমস্যা"}"
         }
