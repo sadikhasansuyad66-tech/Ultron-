@@ -161,7 +161,7 @@ class MainActivity : ComponentActivity() {
                 else -> "Connected"
             }
             val model = (Build.MANUFACTURER + " " + Build.MODEL).trim()
-            "ফোন: $model\\nAndroid: ${Build.VERSION.RELEASE}\\nBattery: ${if (level >= 0) "$level%" else "তথ্য নেই"}\\nCharging: ${if (charging) "হ্যাঁ" else "না"}\\nNetwork: $connection"
+            "ফোন: $model\nAndroid: ${Build.VERSION.RELEASE}\nBattery: ${if (level >= 0) "$level%" else "তথ্য নেই"}\nCharging: ${if (charging) "হ্যাঁ" else "না"}\nNetwork: $connection"
         } catch (e: Exception) {
             "Device status পাওয়া যায়নি: ${e.message ?: "অজানা সমস্যা"}"
         }
