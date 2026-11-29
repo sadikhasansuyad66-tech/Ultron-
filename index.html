@@ -244,6 +244,13 @@ body{min-height:100dvh}
  .brand-subtitle{display:none}
 }
 
+
+/* Compact weather shortcut in the upper chat toolbar */
+.ultron-top-tools{display:flex;align-items:center;justify-content:space-between;gap:8px;flex:0 0 auto;min-height:30px;margin:0 2px 6px}
+.ultron-top-caption{font-size:10px;font-weight:800;letter-spacing:2px;color:#65dff4;opacity:.8}
+.mini-weather-button{width:auto!important;min-width:0!important;max-width:112px;margin:0!important;padding:5px 9px!important;min-height:28px!important;font-size:10px!important;line-height:1!important;border-radius:999px!important;white-space:nowrap;box-shadow:0 0 10px #16dfff22!important}
+#miniWeatherButton:active{transform:scale(.97)}
+
 </style>
 </head>
 <body><main class="wrap">
@@ -674,6 +681,8 @@ async function loadDashboardWeather(force=false){
  },{enableHighAccuracy:false,maximumAge:300000,timeout:15000});
 }
 $("refreshWeather").onclick=()=>loadDashboardWeather(true);
+$("miniWeatherButton")?.addEventListener("click",()=>{showSection("dashboard");loadDashboardWeather();});
+
 
 
 let taskItems = [];
@@ -1155,7 +1164,9 @@ function speakReply(text, voiceRetry=0) {
  const chooseVoice=language=>{
   const matches=voices.filter(v=>language==="bn"?isBangla(v):isEnglish(v));
   if(selectedVoice&&matches.includes(selectedVoice))return selectedVoice;
-  return matches.find(v=>language==="bn"?/^bn[-_]BD$/i.test(v.lang):/^en[-_]IN$/i.test(v.lang))||matches[0]||null;
+  const regional=matches.filter(v=>language==="bn"?/^bn[-_]BD$/i.test(v.lang):/^en[-_]IN$/i.test(v.lang));
+  const preferred=regional.length?regional:matches;
+  return preferred.find(v=>/google|natural|neural/i.test(v.name))||preferred.find(v=>/enhanced/i.test(v.name))||preferred[0]||null;
  };
  // Split at sentence boundaries, not word-by-word. This lets the TTS engine produce connected, natural phrases.
  const sentences=cleanText.match(/[^.!?।\\n]+[.!?।\\n]*/g)||[cleanText];
@@ -1171,8 +1182,9 @@ function speakReply(text, voiceRetry=0) {
   const utterance=new SpeechSynthesisUtterance(part);
   utterance.voice=voice;
   utterance.lang=voice.lang|| (language==="bn"?"bn-BD":"en-IN");
-  utterance.rate=0.96;
-  utterance.pitch=1.02;
+  // A slightly slower, neutral delivery sounds less synthetic on common Android TTS engines.
+  utterance.rate=0.92;
+  utterance.pitch=1.0;
   utterance.volume=1;
   queue.push(utterance);
  }
