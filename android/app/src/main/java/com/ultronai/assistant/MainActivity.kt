@@ -124,6 +124,26 @@ class MainActivity : ComponentActivity() {
         }
     }
 
+    override fun onDestroy() {
+        nativeTts?.stop()
+        nativeTts?.shutdown()
+        nativeTts = null
+        nativeTtsReady = false
+        super.onDestroy()
+    }
+
+    private fun speakNative(text: String): Boolean {
+        if (!nativeTtsReady || text.isBlank()) return false
+        val banglaLetters = text.count { it.code in 0x0980..0x09FF }
+        val englishLetters = text.count { it.isLetter() && it.code !in 0x0980..0x09FF }
+        val locale = if (banglaLetters > englishLetters) java.util.Locale("bn", "BD") else java.util.Locale.US
+        val result = nativeTts?.setLanguage(locale) ?: TextToSpeech.LANG_MISSING_DATA
+        if (result == TextToSpeech.LANG_MISSING_DATA || result == TextToSpeech.LANG_NOT_SUPPORTED) return false
+        nativeTts?.setSpeechRate(0.92f)
+        nativeTts?.speak(text.take(4000), TextToSpeech.QUEUE_FLUSH, null, "ultron-native-tts")
+        return true
+    }
+
     private fun applyTorch(enabled: Boolean): Pair<String, String> {
         return try {
             val manager = getSystemService(Context.CAMERA_SERVICE) as CameraManager
