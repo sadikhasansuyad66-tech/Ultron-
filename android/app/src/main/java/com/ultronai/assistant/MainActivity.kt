@@ -29,6 +29,8 @@ class MainActivity : ComponentActivity() {
     private lateinit var web: WebView
     private var pendingCommand: String? = null
     private var pageLoaded = false
+    private var nativeTts: TextToSpeech? = null
+    @Volatile private var nativeTtsReady = false
 
     private var pendingTorchState: Boolean? = null
     private val cameraPermissionLauncher = registerForActivityResult(
@@ -67,6 +69,12 @@ class MainActivity : ComponentActivity() {
         web.webChromeClient = WebChromeClient()
         web.addJavascriptInterface(NativeBridge(), "UltronNative")
         setContentView(web)
+        nativeTts = TextToSpeech(this) { result ->
+            nativeTtsReady = result == TextToSpeech.SUCCESS
+            if (nativeTtsReady) {
+                nativeTts?.language = Locale("bn", "BD")
+            }
+        }
         web.loadUrl("https://sadikhasansuyad66-tech.github.io/Ultron-/")
         // Start the microphone foreground service automatically while the activity is visible.
         startWakeServiceIfAllowed()
@@ -198,6 +206,8 @@ class MainActivity : ComponentActivity() {
             runOnUiThread { stopWakeService() }
         }
         @JavascriptInterface fun isNativeApp(): Boolean = true
+        @JavascriptInterface fun speakText(text: String): Boolean = speakNative(text)
+        @JavascriptInterface fun stopSpeaking() { runOnUiThread { nativeTts?.stop() } }
         @JavascriptInterface fun getDeviceStatus(): String = readDeviceStatus()
         @JavascriptInterface fun launchApp(appName: String): Boolean {
             val key = appName.lowercase().trim()
