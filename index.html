@@ -747,11 +747,44 @@ async function refreshSession(sessionOverride){
   session=data.session;
  }
  $("auth").classList.toggle("hidden",!!session);$("chatPanel").classList.toggle("hidden",!session);
- if(session){$("who").textContent=session.user.email||"Signed in";showSection("dashboard");updateDashboard();if(historyLoadedFor!==session.user.id){historyLoadedFor=session.user.id;await loadHistory();await loadMemories();await loadTasks();loadDashboardWeather();}}
- else{historyLoadedFor=null;$("history").innerHTML="";$("messages").innerHTML="";memoryItems=[];$("memoryList").innerHTML="";taskItems=[];renderTasks()}
+ if(session){
+  $("who").textContent=session.user.email||"Signed in";
+  showSection("dashboard");updateDashboard();
+  if(historyLoadedFor!==session.user.id){
+   historyLoadedFor=session.user.id;
+   Promise.allSettled([loadHistory(),loadMemories(),loadTasks()])
+    .then(results=>results.forEach((result,index)=>{if(result.status==="rejected")console.error("ULTRON background data load failed",index,result.reason)}));
+   Promise.resolve().then(()=>loadDashboardWeather()).catch(error=>console.error("Dashboard weather load failed",error));
+  }
+ }else{
+  historyLoadedFor=null;$("history").innerHTML="";$("messages").innerHTML="";
+  memoryItems=[];$("memoryList").innerHTML="";taskItems=[];renderTasks();
+ }
 }
-$("signup").onclick=async()=>{const email=$("email").value.trim(),password=$("password").value; if(!email||password.length<6)return authMessage("সঠিক ইমেইল ও কমপক্ষে ৬ অক্ষরের পাসওয়ার্ড দিন।");authMessage("অ্যাকাউন্ট তৈরি হচ্ছে...");const {error}=await client.auth.signUp({email,password});authMessage(error?error.message:"রেজিস্ট্রেশন অনুরোধ পাঠানো হয়েছে। ইমেইল নিশ্চিত করে লগইন করুন।")};
-$("login").onclick=async()=>{const email=$("email").value.trim(),password=$("password").value;if(!email||!password){authMessage("ইমেইল ও পাসওয়ার্ড লিখুন।");return}authMessage("লগইন হচ্ছে...");$("login").disabled=true;try{const {data,error}=await client.auth.signInWithPassword({email,password});if(error){const m=error.message||"Unknown error";authMessage(m.toLowerCase().includes("invalid login credentials")?"ইমেইল বা পাসওয়ার্ড সঠিক নয়। আগে অ্যাকাউন্ট না খুলে থাকলে Create account চাপুন।":m.toLowerCase().includes("email not confirmed")?"আপনার ইমেইল এখনো নিশ্চিত হয়নি। ইনবক্সে Supabase-এর নিশ্চিতকরণ ইমেইল দেখুন।":"লগইন ব্যর্থ: "+m);return}if(!data?.session){authMessage("লগইন সম্পন্ন হয়নি—আবার চেষ্টা করুন।");return}await refreshSession(data.session);authMessage("লগইন সফল হয়েছে।")}catch(e){authMessage("লগইন সমস্যা: "+(e?.message||String(e)))}finally{$("login").disabled=false}};
+$("signup").onclick=async()=>{const email=$("email").value.trim(),password=$("password").value; if(!email||password.length<6)return authMessage("সঠিক ইমেইল ও কমপক্ষে ৬ অক্ষরের পাসওয়ার্ড দিন।");authMessage("অ্যাকাউন্ট তৈরি হচ্ছে...");try{const {error}=await client.auth.signUp({email,password});authMessage(error?error.message:"রেজিস্ট্রেশন অনুরোধ পাঠানো হয়েছে। ইমেইল নিশ্চিত করে লগইন করুন।")}catch(e){authMessage("রেজিস্ট্রেশন সমস্যা: "+(e?.message||String(e)))}};
+$("login").onclick=async()=>{
+ const email=$("email").value.trim(),password=$("password").value;
+ if(!email||!password){authMessage("ইমেইল ও পাসওয়ার্ড লিখুন।");return}
+ authMessage("লগইন হচ্ছে...");$("login").disabled=true;
+ let timeoutId;
+ try{
+  const request=client.auth.signInWithPassword({email,password});
+  const result=await Promise.race([
+   request,
+   new Promise((_,reject)=>{timeoutId=setTimeout(()=>reject(new Error("২০ সেকেন্ডেও সার্ভার থেকে উত্তর পাওয়া যায়নি। ইন্টারনেট ও Supabase সংযোগ পরীক্ষা করুন।")),20000)})
+  ]);
+  const {data,error}=result;
+  if(error){
+   const m=error.message||"Unknown error";
+   authMessage(m.toLowerCase().includes("invalid login credentials")?"ইমেইল বা পাসওয়ার্ড সঠিক নয়। আগে অ্যাকাউন্ট না খুলে থাকলে Create account চাপুন।":m.toLowerCase().includes("email not confirmed")?"আপনার ইমেইল এখনো নিশ্চিত হয়নি। ইনবক্সে Supabase-এর নিশ্চিতকরণ ইমেইল দেখুন।":"লগইন ব্যর্থ: "+m);
+   return;
+  }
+  if(!data?.session){authMessage("লগইন সম্পন্ন হয়নি—আবার চেষ্টা করুন।");return}
+  await refreshSession(data.session);
+  authMessage("লগইন সফল হয়েছে।");
+ }catch(e){authMessage("লগইন সমস্যা: "+(e?.message||String(e)))}
+ finally{if(timeoutId)clearTimeout(timeoutId);$("login").disabled=false}
+};
 $("reset").onclick=async()=>{const email=$("email").value.trim();if(!email)return authMessage("আগে ইমেইল লিখুন।");const {error}=await client.auth.resetPasswordForEmail(email);authMessage(error?error.message:"পাসওয়ার্ড রিসেটের ইমেইল পাঠানো হয়েছে।")};
 $("googleLogin").onclick=async()=>{const {error}=await client.auth.signInWithOAuth({provider:"google",options:{redirectTo:location.href}});if(error)authMessage("Google login failed: "+error.message)};$("logout").onclick=async()=>{await client.auth.signOut();conversationId=null;await refreshSession()};
 
