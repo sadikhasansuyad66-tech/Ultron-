@@ -795,6 +795,29 @@ function runVoiceCommand(rawText,wakeAlreadyDetected=false){
   if(window.UltronNative&&window.UltronNative.openSystemSettings)window.UltronNative.openSystemSettings("bluetooth");
   else status("Bluetooth settings খুলতে ULTRON Android APK ব্যবহার করুন।");return;
  }
+ // User-triggered Android navigation and scrolling voice controls.
+ const deviceVoiceCommands = [
+  [/^(back|go back|পেছনে যাও|ফিরে যাও|ব্যাক)$/i, "back", "Back"],
+  [/^(home|go home|হোমে যাও|হোম)$/i, "home", "Home"],
+  [/^(recent apps|recents|শেষের অ্যাপ|সাম্প্রতিক অ্যাপ)$/i, "recents", "Recent apps"],
+  [/^(notifications|notification panel|নোটিফিকেশন|নোটিফিকেশন দেখাও)$/i, "notifications", "Notifications"],
+  [/^(quick settings|open quick settings|কুইক সেটিংস|দ্রুত সেটিংস)$/i, "quick_settings", "Quick Settings"],
+  [/^(scroll up|উপরে স্ক্রল|উপরে যাও|স্ক্রল উপরে)$/i, "scroll_up", "Scroll up"],
+  [/^(scroll down|নিচে স্ক্রল|নিচে যাও|স্ক্রল নিচে)$/i, "scroll_down", "Scroll down"]
+ ];
+ const deviceCommand = deviceVoiceCommands.find(([pattern]) => pattern.test(command));
+ if (deviceCommand) {
+  const [, action, label] = deviceCommand;
+  if (!window.UltronNative || !window.UltronNative.performDeviceAction) {
+   status("এই Android voice control-এর জন্য ULTRON APK প্রয়োজন।"); return;
+  }
+  if (!window.UltronNative.isAccessibilityEnabled()) {
+   status("প্রথমে Settings → Android Device Control → Enable ULTRON Accessibility থেকে অনুমতি চালু করুন।"); return;
+  }
+  const success = window.UltronNative.performDeviceAction(action);
+  status(success ? label + " action পাঠানো হয়েছে।" : "কাজটি করা যায়নি। Accessibility permission চালু আছে কি না দেখুন।");
+  return;
+ }
  // Android app launcher: supported in the installed ULTRON APK.
  const appMatch=command.match(/^(?:open|launch|চালু করো|খোলো|খুলুন)?\s*(camera|ক্যামেরা|youtube|ইউটিউব|chrome|ক্রোম|maps|map|ম্যাপ|phone|ফোন|dialer|messages|message|মেসেজ|clock|ঘড়ি|ঘড়ি|settings|সেটিংস|whatsapp|হোয়াটসঅ্যাপ|facebook|ফেসবুক|instagram|ইনস্টাগ্রাম|files|file manager|calculator|ক্যালকুলেটর)\s*(?:app)?\s*(?:open|খুলুন|খোলো)?$/i);
  if(appMatch){
