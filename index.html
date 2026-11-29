@@ -668,8 +668,8 @@ let wakeTimer=null;
 function runVoiceCommand(rawText,wakeAlreadyDetected=false){
  const spoken=String(rawText||"").trim();
  const lower=spoken.toLocaleLowerCase().replace(/[.,!?।]/g," ").replace(/\s+/g," ").trim();
- const wake=/^(hi\s*siri|hey\s*siri|হাই\s*সিরি|হেই\s*সিরি|hey\s*ultron|হেই\s*আলট্রন|হে\s*আলট্রন)/i.test(lower);
- let command=wake?lower.replace(/^(hi\s*siri|hey\s*siri|হাই\s*সিরি|হেই\s*সিরি|hey\s*ultron|হেই\s*আলট্রন|হে\s*আলট্রন)\s*/i,"").trim():lower;
+ const wake=/^(hi\s*siri|hey\s*siri|হাই\s*সিরি|হেই\s*সিরি)/i.test(lower);
+ let command=wake?lower.replace(/^(hi\s*siri|hey\s*siri|হাই\s*সিরি|হেই\s*সিরি)\s*/i,"").trim():lower;
  if(wake){wakeArmed=true;clearTimeout(wakeTimer);wakeTimer=setTimeout(()=>{wakeArmed=false;},10000);}
  else if(!wakeArmed&&!wakeAlreadyDetected){status("ULTRON শুনছে। “Hey Ultron” বলুন।");return;}
  if(wake&& !command){status("জি, বলুন কী করতে হবে।");return;}
