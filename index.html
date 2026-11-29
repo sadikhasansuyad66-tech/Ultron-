@@ -865,6 +865,31 @@ function runVoiceCommand(rawText,wakeAlreadyDetected=false){
   }else status(label+" settings খুলতে ULTRON Android APK ব্যবহার করুন।");
   return;
  }
+ // Explicit screen gestures. ULTRON never reads screen contents or taps sensitive UI automatically.
+ const gestureCommands=[
+  [/^(?:swipe left|swipeleft|বামে সোয়াইপ|বামে সোয়াইপ|বামে টানো)$/,"swipe_left","বামে swipe"],
+  [/^(?:swipe right|swiperight|ডানে সোয়াইপ|ডানে সোয়াইপ|ডানে টানো)$/,"swipe_right","ডানে swipe"],
+  [/^(?:swipe up|swipeup|উপরে সোয়াইপ|উপরে সোয়াইপ|উপরে টানো)$/,"scroll_up","উপরে swipe"],
+  [/^(?:swipe down|swipedown|নিচে সোয়াইপ|নিচে সোয়াইপ|নিচে টানো)$/,"scroll_down","নিচে swipe"]
+ ];
+ const gestureCommand=gestureCommands.find(([pattern])=>pattern.test(compact));
+ if(gestureCommand){
+  if(window.UltronNative&&window.UltronNative.performDeviceAction){
+   const ok=window.UltronNative.performDeviceAction(gestureCommand[1]);
+   status(ok?"স্ক্রিনে "+gestureCommand[2]+" করা হয়েছে।":"কাজ হয়নি। Accessibility permission চালু আছে কি না দেখুন।");
+  }else status("Screen gesture-এর জন্য ULTRON Android APK ও Accessibility permission প্রয়োজন।");
+  return;
+ }
+ const tapMatch=command.match(/^(?:tap|click|ট্যাপ|ক্লিক)(?: at)?\\s+(top|middle|center|bottom|উপরে|মাঝখানে|নিচে)$/i);
+ if(tapMatch){
+  const pos=tapMatch[1].toLowerCase();
+  const y=({top:.20,middle:.50,center:.50,bottom:.80,"উপরে":.20,"মাঝখানে":.50,"নিচে":.80})[pos];
+  if(window.UltronNative&&window.UltronNative.tapScreen){
+   const ok=window.UltronNative.tapScreen(.50,y);
+   status(ok?"স্ক্রিনের "+pos+" অংশে ট্যাপ করা হয়েছে।":"ট্যাপ করা যায়নি। Accessibility permission চালু আছে কি না দেখুন।");
+  }else status("Screen tap-এর জন্য ULTRON Android APK ও Accessibility permission প্রয়োজন।");
+  return;
+ }
  // Launch common Android apps by explicit voice command.
  const appMatch=command.match(/^(?:open |launch |চালু করো |খোলো |খুলুন )?(chrome|browser|youtube|whatsapp|facebook|instagram|maps|google maps|camera|phone|dialer|messages|sms|clock|alarm|settings|files|file manager|calculator|ক্যামেরা|ফোন|মেসেজ|ঘড়ি|ঘড়ি|ক্যালকুলেটর|ফেসবুক|ইউটিউব|হোয়াটসঅ্যাপ|হোয়াটসঅ্যাপ|ইনস্টাগ্রাম|ম্যাপস|ক্রোম)(?: app)?(?: খুলুন| খোলো| চালু করো)?$/i);
  if(appMatch){
