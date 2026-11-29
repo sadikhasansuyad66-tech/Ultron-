@@ -90,11 +90,7 @@ class WakeWordService : Service(), RecognitionListener {
         if (!awaitingCommand && !wakeHandled) {
             updateNotification("শুনেছি: " + text.take(45))
         }
-        val wake = normalized.contains("hey ultron") ||
-            normalized.contains("hey altron") ||
-            normalized.contains("হেই আলট্রন") ||
-            normalized.contains("হে আলট্রন") ||
-            normalized.contains("hi siri") ||
+        val wake = normalized.contains("hi siri") ||
             normalized.contains("hey siri") ||
             normalized.contains("হাই সিরি") ||
             normalized.contains("হেই সিরি")
