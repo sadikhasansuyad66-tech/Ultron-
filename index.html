@@ -242,7 +242,7 @@ footer{display:none}
  </div>
  <div class="task-list-head"><b>ক্যালেন্ডার ও পরিকল্পনা</b><select id="taskPeriod" aria-label="Planning period"><option value="all">সব সময়</option><option value="today">আজ</option><option value="week">এই সপ্তাহ</option><option value="month">এই মাস</option></select></div><div class="task-list-head"><b>আপনার কাজ ও ইভেন্ট</b><select id="taskFilter" aria-label="Filter tasks"><option value="all">সব কাজ</option><option value="pending">বাকি কাজ</option><option value="completed">সম্পন্ন কাজ</option></select></div>
  <div id="taskList" class="task-list"><div class="history-empty">কাজ লোড হচ্ছে...</div></div>
- <div class="reminder-tools"><button id="enableNotifications" class="secondary" type="button">🔔 Reminder Notification চালু</button><small id="notificationStatus">অ্যাপ খোলা থাকলে নির্ধারিত সময়ে রিমাইন্ডার দেখাবে।</small></div>
+ <div class="reminder-tools"><button id="enableTaskNotifications" class="secondary" type="button">🔔 Reminder Notification চালু</button><small id="taskNotificationStatus">অ্যাপ খোলা থাকলে নির্ধারিত সময়ে রিমাইন্ডার দেখাবে।</small></div>
 </section>
 <section id="memorySection" class="panel hidden" style="margin:12px 0;padding:12px"><button class="secondary backSettings" type="button">← Settings</button>
  <div class="history-title">🧠 ULTRON Memory — AI-কে মনে রাখতে বলুন</div>
@@ -594,10 +594,10 @@ async function deleteTask(id){
  if(error){$("taskStatus").textContent="মুছতে সমস্যা: "+error.message;return}
  $("taskStatus").textContent="কাজ মুছে ফেলা হয়েছে।";await loadTasks();
 }
-$("enableNotifications").onclick=async()=>{
- if(!("Notification" in window)){$("notificationStatus").textContent="এই ব্রাউজারে Notification সমর্থিত নয়।";return}
+$("enableTaskNotifications").onclick=async()=>{
+ if(!("Notification" in window)){$("taskNotificationStatus").textContent="এই ব্রাউজারে Notification সমর্থিত নয়।";return}
  const permission=await Notification.requestPermission();
- $("notificationStatus").textContent=permission==="granted"?"Notification চালু হয়েছে। নির্ধারিত রিমাইন্ডার দেখানো হবে।": "Notification অনুমতি দেওয়া হয়নি। ব্রাউজার সেটিংসে অনুমতি দিন।";
+ $("taskNotificationStatus").textContent=permission==="granted"?"Notification চালু হয়েছে। নির্ধারিত রিমাইন্ডার দেখানো হবে।": "Notification অনুমতি দেওয়া হয়নি। ব্রাউজার সেটিংসে অনুমতি দিন।";
  checkTaskReminders();
 };
 function checkTaskReminders(){
@@ -610,7 +610,7 @@ function checkTaskReminders(){
  }
 }
 setInterval(checkTaskReminders,30000);
-setInterval(()=>{if(!$("dashboardSection").classList.contains("hidden"))updateDashboard()},1000);
+
 // Initialize voice reply state before any chat handler can run.
 let lastAssistantReply = "";
 
@@ -743,9 +743,9 @@ function runVoiceCommand(rawText,wakeAlreadyDetected=false){
  // Navigation commands work with or without the wake phrase once activated.
  if(/^(newchat|নতুনচ্যাট)$/.test(compact)){$("newChatTab").click();status("নতুন চ্যাট শুরু হয়েছে।");return;}
  if(/^(open)?(settings|সেটিংস)(খুলুন)?$/.test(compact)){$("settingsTab").click();status("Settings খুলেছি।");return;}
- if(/^(open)?(tasks?|কাজ|টাস্ক)(খুলুন)?$/.test(compact)){$("settingsTab").click();$("openTasks").click();status("Tasks খুলেছি।");return;}
+ if(/^(open)?(tasks?|কাজ|টাস্ক)(খুলুন)?$/.test(compact)){$("settingsTab").click();$("openTaskAssistant").click();status("Tasks খুলেছি।");return;}
  if(/^(open)?(history|হিস্ট্রি|আগেরচ্যাট)(খুলুন)?$/.test(compact)){$("settingsTab").click();$("openHistory").click();status("History খুলেছি।");return;}
- if(/^(open)?(memory|মেমোরি)(খুলুন)?$/.test(compact)){$("settingsTab").click();$("openMemory").click();status("Memory খুলেছি।");return;}if(/^(open)?(productivity|tools|প্রোডাক্টিভিটি|টুলস)(খুলুন)?$/.test(compact)){$("settingsTab").click();$("openProductivity").click();status("Productivity Tools খুলেছি।");return;}
+ if(/^(open)?(memory|মেমোরি)(খুলুন)?$/.test(compact)){$("settingsTab").click();$("openMemory").click();status("Memory খুলেছি।");return;}if(/^(open)?(productivity|tools|প্রোডাক্টিভিটি|টুলস)(খুলুন)?$/.test(compact)){$("settingsTab").click();showSection("productivity");status("Productivity Tools খুলেছি।");return;}
  if(/^(open)?(home|হোম)(খুলুন)?$/.test(compact)){$("dashboardTab").click();status("Home খুলেছি।");return;}
  if(wake){$("prompt").value=command;$("send").click();return;}
  $("prompt").value=wake?command:spoken;$("send").click();status("আপনার কথা স্বয়ংক্রিয়ভাবে পাঠানো হচ্ছে...");
@@ -865,6 +865,7 @@ function speakReply(text, voiceRetry=0) {
 
 let businessProjects=[],businessTransactions=[],businessCustomers=[],businessInventory=[],businessOrders=[],activeBusinessProject="";
 const moneyBD=n=>"৳"+Number(n||0).toLocaleString("en-BD",{maximumFractionDigits:2});
+function escapeDash(value){return String(value??"").replace(/[&<>"']/g,ch=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[ch]));}
 function businessMsg(t){$("businessStatus").textContent=t;}
 async function loadBusinessProjects(){
  const {data:{session}}=await client.auth.getSession();if(!session){businessMsg("আগে লগইন করুন।");return}
