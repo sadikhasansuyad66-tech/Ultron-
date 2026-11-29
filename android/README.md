@@ -11,7 +11,7 @@ This Android Studio project wraps the existing hosted ULTRON AI web app and adds
 
 ## Current implementation notes
 - MainActivity loads the existing GitHub Pages app: https://sadikhasansuyad66-tech.github.io/Ultron-/
-- A native foreground microphone service uses Android SpeechRecognizer, detects “Hey Ultron” (and legacy “Hi Siri”), and forwards a recognized command into the existing page.
+- A native foreground microphone service uses Android SpeechRecognizer, detects “Hi Siri” and “Hey Siri”, and forwards a recognized command into the existing page.
 - This is an initial bridge/prototype, not a dedicated offline hotword engine. Android SpeechRecognizer may depend on network/device speech services and may stop or be throttled on some devices, especially with screen off, battery saver, force-stop, or vendor background restrictions.
 - The service must be started by the user while the app is visible. Android displays a persistent microphone notification. It cannot guarantee wake-up after force-stop or reboot.
 - For reliable offline, low-power hotword detection, replace SpeechRecognizer with a dedicated on-device wake-word engine/model and complete its licensing/configuration. Do not add an API secret to the web page or repository.
@@ -21,7 +21,7 @@ Microphone, foreground service, foreground-service microphone type, and notifica
 
 
 ## Native phone commands
-When ULTRON is installed as the Android APK, say **“Hey Ultron”** followed by:
+When ULTRON is installed as the Android APK, say **“Hi Siri”** or **“Hey Siri”** followed by:
 - “Flashlight on” / “টর্চ জ্বালাও” — requests Camera permission once, then toggles the torch.
 - “Flashlight off” / “টর্চ বন্ধ” — turns the torch off.
 - “Volume up” / “ভলিউম বাড়াও” and “Volume down” / “ভলিউম কমাও” — adjusts media volume with Android's volume UI.
