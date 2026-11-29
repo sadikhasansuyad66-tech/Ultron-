@@ -170,6 +170,48 @@ footer{display:none}
 #chatPanel.page-mode #cameraAssistantSection:not(.hidden){min-height:calc(100dvh - 24px);padding:10px!important}
 #chatPanel.page-mode .backSettings{position:relative;z-index:2}
 @media(max-width:600px){#chatPanel.page-mode{padding:8px 8px calc(14px + env(safe-area-inset-bottom))}#chatPanel.page-mode>.panel:not(.hidden),#chatPanel.page-mode .settings-area>.panel:not(.hidden){min-height:calc(100dvh - 16px);padding:13px;border-radius:15px}}
+
+/* ULTRON full JARVIS terminal theme */
+:root{color-scheme:dark;--bg:#030711;--panel:#071321;--line:#12435a;--cyan:#24e5ff;--muted:#78a8bb}
+html{background:#020610}
+body,body.light-theme{background:radial-gradient(ellipse at 50% 20%,#09233a 0%,#030914 42%,#01040b 100%)!important;background-attachment:fixed!important;color:#d9f8ff!important;font-family:"Roboto Mono","Courier New",monospace!important}
+.wrap{max-width:760px!important;padding:8px 10px 16px!important}
+#chatPanel,#chatPanel.hidden{background:linear-gradient(180deg,#050d19f5,#030914f8)!important;color:#d9f8ff!important;border:1px solid #15506a!important;border-radius:20px!important;box-shadow:0 0 24px #00cfff18,inset 0 0 28px #00cfff08!important}
+.panel,.task-panel,.dashboard-panel,.settings-panel,#memorySection,#historySection,#settingsSection,.voice-tools,.task-form,.dashboard-list,.task-card{background:linear-gradient(145deg,#081827,#050e1a)!important;color:#d9f8ff!important;border:1px solid #16465d!important;box-shadow:inset 0 0 14px #00bfe90a,0 0 12px #00bfe90b!important}
+.app-top{background:linear-gradient(100deg,#020711,#071a2a 55%,#020711)!important;border:1px solid #15506a!important;border-radius:14px!important;box-shadow:0 0 18px #00cfff18!important}
+.robot-logo,.orb{background:radial-gradient(circle,#0c4053,#04101e 72%)!important;border-color:#20dfff!important;color:#45edff!important;box-shadow:0 0 16px #12dfff77,inset 0 0 14px #12dfff22!important}
+.brand-name,.welcome-title,.welcome-line,.welcome-question{color:#dffaff!important;text-shadow:0 0 10px #14dfff55!important}
+.brand-name span,.welcome-line b{color:#36eaff!important;background:none!important}
+.brand-subtitle{color:#48bfd4!important}
+.welcome-card{background:linear-gradient(145deg,#071827,#06111f)!important;color:#d9f8ff!important;border:1px solid #16465d!important;border-radius:15px!important;box-shadow:inset 0 0 20px #00dfff0b!important}
+.welcome-robot{filter:drop-shadow(0 0 8px #16dfff88)!important}
+input,textarea,select,.history-tools input,.task-form input,.task-form textarea,.task-form select,.task-list-head select,.controlCenterSection select,.settings-panel select{background:#030c17!important;color:#dffaff!important;border:1px solid #15506a!important;border-radius:8px!important;box-shadow:inset 0 0 10px #00cfff0a!important}
+input::placeholder,textarea::placeholder{color:#62899c!important}
+button,.productivity-grid button,.settings-shortcuts button,.plus-menu button{background:linear-gradient(145deg,#08243a,#071323)!important;color:#bdf6ff!important;border:1px solid #16708a!important;border-radius:9px!important;box-shadow:0 0 9px #00cfff18!important;text-shadow:0 0 6px #00cfff22!important}
+button:active{background:#0b3449!important;box-shadow:0 0 14px #14dfff55!important}
+button.secondary,.history-item,.chat-actions .action-button{background:#071624!important;color:#9fefff!important;border:1px solid #15506a!important}
+.send-button{background:linear-gradient(145deg,#21e7f5,#0788a5)!important;color:#00121b!important;border:0!important;box-shadow:0 0 18px #15dfff66!important}
+.voice-launch,.plus-menu-button,.stop-speaking{background:radial-gradient(circle at 35% 25%,#10475a,#030a16 70%)!important;border:1px solid #20dfff!important;color:#55efff!important;box-shadow:0 0 12px #12dfff66,inset 0 0 12px #12dfff22!important}
+.section-tabs .tab{background:#030b16!important;color:#8dc8d9!important;border:1px solid #16465d!important;border-radius:10px!important;box-shadow:0 0 8px #00cfff0b!important}
+.section-tabs .tab.active{background:linear-gradient(110deg,#0a3548,#082234)!important;color:#54efff!important;border-color:#20dfff!important;box-shadow:0 0 12px #00dfff33!important}
+.msg{color:#dffaff!important;box-shadow:0 0 10px #00cfff0b!important}
+.user{background:#07354a!important;border:1px solid #16718b!important}
+.bot{background:#081725!important;border:1px solid #16465d!important}
+.history-item.active{background:#0b3446!important;border-color:#20dfff!important}
+.history-title,.task-heading,.task-list-head{color:#58dff2!important}
+.task-stats>div,.dashboard-stat{background:#061522!important;border-color:#16465d!important}
+.task-stats b,.dashboard-stat b{color:#39e8ff!important}
+.task-subtitle,.task-meta,.muted,small{color:#79a9ba!important}
+.task-status,#status{color:#51e6f5!important}
+.dashboard-hero{background:linear-gradient(110deg,#06263b,#0a1830)!important;border:1px solid #15506a!important}
+.dashboard-entry{border-color:#16465d!important;color:#c5eff8!important}
+.arc-core-hud{background:radial-gradient(ellipse at 50% 54%,#092e46 0%,#040d19 58%,#020711 100%)!important;border-color:#16718b!important}
+#messages{scrollbar-color:#17627b #030b14}
+*{scrollbar-width:thin;scrollbar-color:#17627b #030b14}
+.light-theme #chatPanel,.light-theme .panel,.light-theme .task-panel,.light-theme .dashboard-panel,.light-theme .settings-panel,.light-theme .welcome-card,.light-theme .voice-tools,.light-theme .task-form{background:linear-gradient(145deg,#081827,#050e1a)!important;color:#d9f8ff!important;border-color:#16465d!important}
+.light-theme input,.light-theme textarea,.light-theme select{background:#030c17!important;color:#dffaff!important;border-color:#15506a!important}
+@media(max-width:430px){.wrap{padding:5px!important}.app-top{margin-bottom:9px!important}.section-tabs{gap:5px!important}.section-tabs .tab{font-size:11px!important;min-height:43px!important;padding:6px 3px!important}}
+
 </style>
 </head>
 <body><main class="wrap">
