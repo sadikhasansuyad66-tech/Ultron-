@@ -848,6 +848,15 @@ function runVoiceCommand(rawText,wakeAlreadyDetected=false){
   if(window.UltronNative&&window.UltronNative.openSystemSettings)window.UltronNative.openSystemSettings("bluetooth");
   else status("Bluetooth settings খুলতে ULTRON Android APK ব্যবহার করুন।");return;
  }
+ // Launch common Android apps by explicit voice command.
+ const appMatch=command.match(/^(?:open |launch |চালু করো |খোলো |খুলুন )?(chrome|browser|youtube|whatsapp|facebook|instagram|maps|google maps|camera|phone|dialer|messages|sms|clock|alarm|settings|files|file manager|calculator|ক্যামেরা|ফোন|মেসেজ|ঘড়ি|ঘড়ি|ক্যালকুলেটর|ফেসবুক|ইউটিউব|হোয়াটসঅ্যাপ|হোয়াটসঅ্যাপ|ইনস্টাগ্রাম|ম্যাপস|ক্রোম)(?: app)?(?: খুলুন| খোলো| চালু করো)?$/i);
+ if(appMatch){
+  const aliases={"browser":"chrome","google maps":"maps","dialer":"phone","sms":"messages","file manager":"files","ক্যামেরা":"camera","ফোন":"phone","মেসেজ":"messages","ঘড়ি":"clock","ঘড়ি":"clock","ক্যালকুলেটর":"calculator","ফেসবুক":"facebook","ইউটিউব":"youtube","হোয়াটসঅ্যাপ":"whatsapp","হোয়াটসঅ্যাপ":"whatsapp","ইনস্টাগ্রাম":"instagram","ম্যাপস":"maps","ক্রোম":"chrome"};
+  const app=aliases[appMatch[1].toLowerCase()]||appMatch[1].toLowerCase();
+  if(window.UltronNative&&window.UltronNative.launchApp){window.UltronNative.launchApp(app);status(app+" অ্যাপ খোলার চেষ্টা করছি।");}
+  else status("অ্যাপ চালু করতে ULTRON Android APK ব্যবহার করুন।");
+  return;
+ }
  // Read phone battery, network and Android device information.
  if(/^(battery status|battery level|battery temperature|battery health|phone status|device status|ব্যাটারি কত|ব্যাটারির অবস্থা|ব্যাটারির তাপমাত্রা|ব্যাটারির স্বাস্থ্য|ফোনের অবস্থা|ডিভাইসের তথ্য)$/i.test(command)){
   if(window.UltronNative&&window.UltronNative.getDeviceStatus)status(window.UltronNative.getDeviceStatus());
