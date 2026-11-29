@@ -161,7 +161,7 @@ footer{display:none}
   <div class="task-actions"><button id="saveTask" type="button">＋ কাজ যোগ করুন</button><button id="cancelTaskEdit" class="secondary hidden" type="button">বাতিল</button></div>
   <div id="taskStatus" class="task-status" aria-live="polite"></div>
  </div>
- <div class="task-list-head"><b>আপনার কাজগুলো</b><select id="taskFilter" aria-label="Filter tasks"><option value="all">সব কাজ</option><option value="pending">বাকি কাজ</option><option value="completed">সম্পন্ন কাজ</option></select></div>
+ <div class="task-list-head"><b>ক্যালেন্ডার ও পরিকল্পনা</b><select id="taskPeriod" aria-label="Planning period"><option value="all">সব সময়</option><option value="today">আজ</option><option value="week">এই সপ্তাহ</option><option value="month">এই মাস</option></select></div><div class="task-list-head"><b>আপনার কাজ ও ইভেন্ট</b><select id="taskFilter" aria-label="Filter tasks"><option value="all">সব কাজ</option><option value="pending">বাকি কাজ</option><option value="completed">সম্পন্ন কাজ</option></select></div>
  <div id="taskList" class="task-list"><div class="history-empty">কাজ লোড হচ্ছে...</div></div>
  <div class="reminder-tools"><button id="enableNotifications" class="secondary" type="button">🔔 Reminder Notification চালু</button><small id="notificationStatus">অ্যাপ খোলা থাকলে নির্ধারিত সময়ে রিমাইন্ডার দেখাবে।</small></div>
 </section>
@@ -195,7 +195,7 @@ let historyLoadedFor = null;
 let historyItems = [];
 let memoryItems = [];
 const $ = id => document.getElementById(id);
-function showSection(name){const ids={dashboard:"dashboardSection",tasks:"tasksSection",history:"historySection",memory:"memorySection",settings:"settingsSection"};for(const [key,id] of Object.entries(ids))$(id).classList.toggle("hidden",key!==name);$("dashboardTab").classList.toggle("active",name==="dashboard");$("newChatTab").classList.remove("active");$("settingsTab").classList.toggle("active",["settings","tasks","history","memory"].includes(name));}
+function showSection(name){const ids={dashboard:"dashboardSection",tasks:"tasksSection",history:"historySection",memory:"memorySection",settings:"settingsSection"};for(const [key,id] of Object.entries(ids))$(id).classList.toggle("hidden",name==="chat"||key!==name);$("dashboardTab").classList.toggle("active",name==="dashboard");$("newChatTab").classList.toggle("active",name==="chat");$("settingsTab").classList.toggle("active",["settings","tasks","history","memory"].includes(name));}
 $("dashboardTab").onclick=()=>{showSection("dashboard");updateDashboard()};$("newChatTab").onclick=()=>{conversationId=null;$("messages").innerHTML="";$("welcomeCard").classList.remove("hidden");showSection("dashboard");status("নতুন চ্যাট শুরু হয়েছে।");renderHistory();$("prompt").focus()};$("openTasks").onclick=()=>{showSection("tasks");loadTasks()};$("openHistory").onclick=()=>showSection("history");$("openMemory").onclick=()=>showSection("memory");document.querySelectorAll(".backSettings").forEach(b=>b.onclick=()=>showSection("settings"));$("settingsTab").onclick=()=>showSection("settings");
 function authMessage(t){$("authStatus").textContent=t}
 function status(t){$("status").textContent=t}
@@ -234,9 +234,10 @@ function renderMemories(){
   const card=document.createElement("div");card.className="history-item";card.style.whiteSpace="normal";
   const title=document.createElement("b");title.textContent=item.title;
   const body=document.createElement("div");body.textContent=memoryText(item);body.style.cssText="font-size:12px;color:#b9cce0;margin-top:5px;white-space:pre-wrap";
-  const del=document.createElement("button");del.type="button";del.className="secondary";del.textContent="মুছুন";del.style.cssText="width:auto;padding:6px 10px;margin-top:7px";
-  del.onclick=()=>deleteMemory(item.id);
-  card.append(title,body,del);host.appendChild(card);
+  const actions=document.createElement("div");actions.style.cssText="display:flex;gap:6px;flex-wrap:wrap";
+  const edit=document.createElement("button");edit.type="button";edit.className="secondary";edit.textContent="সম্পাদনা";edit.style.cssText="width:auto;padding:6px 10px;margin-top:7px";edit.onclick=()=>editMemory(item);
+  const del=document.createElement("button");del.type="button";del.className="secondary";del.textContent="মুছুন";del.style.cssText="width:auto;padding:6px 10px;margin-top:7px";del.onclick=()=>deleteMemory(item.id);
+  actions.append(edit,del);card.append(title,body,actions);host.appendChild(card);
  }
 }
 async function loadMemories(){
@@ -246,6 +247,14 @@ async function loadMemories(){
  const {data,error}=await client.from("memories").select("id,title,content,created_at").order("updated_at",{ascending:false}).limit(30);
  if(error){$("memoryList").textContent="স্মৃতি লোড হয়নি: "+error.message;return}
  memoryItems=data||[];renderMemories();
+}
+async function editMemory(item){
+ const nextTitle=prompt("স্মৃতির শিরোনাম লিখুন:",item.title||"");if(nextTitle===null)return;
+ const nextContent=prompt("স্মৃতির তথ্য সম্পাদনা করুন:",memoryText(item));if(nextContent===null)return;
+ if(!nextTitle.trim()||!nextContent.trim()){$("memoryStatus").textContent="শিরোনাম ও তথ্য খালি রাখা যাবে না।";return}
+ const {error}=await client.from("memories").update({title:nextTitle.trim(),content:{text:nextContent.trim()}}).eq("id",item.id);
+ if(error){$("memoryStatus").textContent="আপডেট হয়নি: "+error.message;return}
+ $("memoryStatus").textContent="স্মৃতি আপডেট হয়েছে।";await loadMemories();
 }
 async function deleteMemory(id){
  const {error}=await client.from("memories").delete().eq("id",id);
@@ -297,10 +306,11 @@ function taskDateLabel(value){
  const d=new Date(value);return Number.isNaN(d.getTime())?"":d.toLocaleString("bn-BD",{dateStyle:"medium",timeStyle:"short"});
 }
 function renderTasks(){
- const host=$("taskList"),filter=$("taskFilter").value;host.innerHTML="";
+ const host=$("taskList"),filter=$("taskFilter").value,period=$("taskPeriod").value;host.innerHTML="";
  const pending=taskItems.filter(t=>!t.is_completed),done=taskItems.filter(t=>t.is_completed);
  $("taskTotal").textContent=taskItems.length;$("taskPending").textContent=pending.length;$("taskDone").textContent=done.length;
- const visible=taskItems.filter(t=>filter==="all"||(filter==="pending"?!t.is_completed:!!t.is_completed));
+ const now=new Date();const start=new Date(now.getFullYear(),now.getMonth(),now.getDate());const weekEnd=new Date(start);weekEnd.setDate(start.getDate()+7);const monthEnd=new Date(now.getFullYear(),now.getMonth()+1,1);
+ const visible=taskItems.filter(t=>{const statusMatch=filter==="all"||(filter==="pending"?!t.is_completed:!!t.is_completed);if(!statusMatch)return false;if(period==="all")return true;if(!t.due_at)return false;const d=new Date(t.due_at);if(period==="today")return d>=start&&d<new Date(start.getTime()+86400000);if(period==="week")return d>=start&&d<weekEnd;if(period==="month")return d>=start&&d<monthEnd;return true;});
  if(!visible.length){host.innerHTML='<div class="history-empty">'+(taskItems.length?"এই ফিল্টারে কোনো কাজ নেই।":"এখনো কোনো কাজ যোগ করা হয়নি। উপরে কাজের নাম লিখুন।")+'</div>';return}
  for(const task of visible){
   const card=document.createElement("article");card.className="task-card"+(task.is_completed?" completed":"");
@@ -345,7 +355,7 @@ $("saveTask").onclick=async()=>{
  $("taskStatus").textContent=editingTaskId?"কাজ আপডেট হয়েছে।":"নতুন কাজ যোগ হয়েছে।";resetTaskForm();await loadTasks();
 };
 $("cancelTaskEdit").onclick=()=>{resetTaskForm();$("taskStatus").textContent="সম্পাদনা বাতিল হয়েছে।"};
-$("taskFilter").onchange=renderTasks;$("taskRefresh").onclick=loadTasks;
+$("taskFilter").onchange=renderTasks;$("taskPeriod").onchange=renderTasks;$("taskRefresh").onclick=loadTasks;
 async function toggleTask(id,checked){
  const {error}=await client.from("tasks").update({is_completed:checked}).eq("id",id);
  if(error){$("taskStatus").textContent="আপডেট হয়নি: "+error.message;await loadTasks();return}
@@ -404,12 +414,10 @@ $("send").onclick=async()=>{
 };
 $("prompt").addEventListener("keydown",e=>{if(e.key==="Enter"&&!e.shiftKey){e.preventDefault();$("send").click()}});
 $("nativeWakeStart").onclick=()=>{if(window.UltronNative&&window.UltronNative.startWakeWord){window.UltronNative.startWakeWord();$("nativeWakeStatus").textContent="ভয়েস সার্ভিস চালুর অনুরোধ পাঠানো হয়েছে।"}else{$("nativeWakeStatus").textContent="এই সুবিধার জন্য ULTRON AI Android অ্যাপ ইনস্টল করতে হবে।"}};
-$("nativeWakeStop").onclick=()=>{if(window.UltronNative&&window.UltronNative.stopWakeWord){window.UltronNative.stopWakeWord();$("nativeWakeStatus").textContent="Wake Service বন্ধ করার অনুরোধ পাঠানো হয়েছে।"}else{$("nativeWakeStatus").textContent="Native Android অ্যাপে এই নিয়ন্ত্রণ কাজ করবে।"}};
 window.addEventListener("ultron-native-wake",event=>{const command=event.detail?.command||"";if(command){$("prompt").value=command;$("send").click();}});
 
 
 let recognition = null;
-let lastAssistantReply = "";
 const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
 let wakeListening=false;
 let wakeArmed=false;
@@ -417,8 +425,8 @@ let wakeTimer=null;
 function runVoiceCommand(rawText){
  const spoken=String(rawText||"").trim();
  const lower=spoken.toLocaleLowerCase().replace(/[.,!?।]/g," ").replace(/\s+/g," ").trim();
- const wake=/^(hi\\s*siri|hey\\s*siri|হাই\\s*সিরি|হেই\\s*সিরি)/i/i.test(lower);
- let command=wake?lower.replace(/^(hi\\s*siri|hey\\s*siri|হাই\\s*সিরি|হেই\\s*সিরি)\\s*/i,"").trim():lower;
+ const wake=/^(hi\s*siri|hey\s*siri|হাই\s*সিরি|হেই\s*সিরি)/i.test(lower);
+ let command=wake?lower.replace(/^(hi\s*siri|hey\s*siri|হাই\s*সিরি|হেই\s*সিরি)\s*/i,"").trim():lower;
  if(wake){wakeArmed=true;clearTimeout(wakeTimer);wakeTimer=setTimeout(()=>{wakeArmed=false;},10000);}
  else if(!wakeArmed){status("ULTRON শুনছে। “Hi Siri” বলুন।");return;}
  if(wake&& !command){status("জি, বলুন কী করতে হবে।");return;}
