@@ -22,24 +22,40 @@ class AccessibilityControlService : AccessibilityService() {
 
     override fun onInterrupt() = Unit
 
-    /** Executes a single, user-triggered vertical swipe; no screen text or content is read. */
-    fun scrollScreen(direction: String): Boolean {
+    /** Performs a short, explicit user-requested tap at a normalized screen position. */
+    fun tapScreen(xRatio: Float, yRatio: Float): Boolean {
+        if (android.os.Build.VERSION.SDK_INT < android.os.Build.VERSION_CODES.N) return false
+        if (xRatio !in 0.05f..0.95f || yRatio !in 0.08f..0.92f) return false
+        val metrics = resources.displayMetrics
+        val x = metrics.widthPixels * xRatio
+        val y = metrics.heightPixels * yRatio
+        val path = android.graphics.Path().apply { moveTo(x, y) }
+        val gesture = android.accessibilityservice.GestureDescription.Builder()
+            .addStroke(android.accessibilityservice.GestureDescription.StrokeDescription(path, 0, 90))
+            .build()
+        return dispatchGesture(gesture, null, null)
+    }
+
+    /** Directional swipe; only a single bounded gesture is dispatched per explicit command. */
+    fun swipeScreen(direction: String): Boolean {
         if (android.os.Build.VERSION.SDK_INT < android.os.Build.VERSION_CODES.N) return false
         val metrics = resources.displayMetrics
-        val x = metrics.widthPixels * 0.5f
-        val startY: Float
-        val endY: Float
+        val w = metrics.widthPixels.toFloat()
+        val h = metrics.heightPixels.toFloat()
+        val sx: Float
+        val sy: Float
+        val ex: Float
+        val ey: Float
         when (direction) {
-            "up" -> { startY = metrics.heightPixels * 0.72f; endY = metrics.heightPixels * 0.32f }
-            "down" -> { startY = metrics.heightPixels * 0.32f; endY = metrics.heightPixels * 0.72f }
+            "up" -> { sx = w * .5f; sy = h * .72f; ex = w * .5f; ey = h * .30f }
+            "down" -> { sx = w * .5f; sy = h * .30f; ex = w * .5f; ey = h * .72f }
+            "left" -> { sx = w * .82f; sy = h * .5f; ex = w * .18f; ey = h * .5f }
+            "right" -> { sx = w * .18f; sy = h * .5f; ex = w * .82f; ey = h * .5f }
             else -> return false
         }
-        val path = android.graphics.Path().apply {
-            moveTo(x, startY)
-            lineTo(x, endY)
-        }
+        val path = android.graphics.Path().apply { moveTo(sx, sy); lineTo(ex, ey) }
         val gesture = android.accessibilityservice.GestureDescription.Builder()
-            .addStroke(android.accessibilityservice.GestureDescription.StrokeDescription(path, 0, 350))
+            .addStroke(android.accessibilityservice.GestureDescription.StrokeDescription(path, 0, 320))
             .build()
         return dispatchGesture(gesture, null, null)
     }
