@@ -145,25 +145,7 @@ footer{display:none}
 <div class="settings-area"><section id="settingsSection" class="panel hidden settings-panel"><div class="history-title">⚙️ Settings & Account</div><div id="who" class="muted account-email"></div><div class="settings-shortcuts"><button id="openTasks" class="secondary" type="button">✓ Tasks</button><button id="openHistory" class="secondary" type="button">▤ History</button><button id="openMemory" class="secondary" type="button">✿ Memory</button><button id="openProductivity" class="secondary" type="button">⚡ AI Productivity Tools</button><button id="openResearch" class="secondary" type="button">🌐 Internet & Research Assistant</button><button id="openFiles" class="secondary" type="button">📁 File Manager</button><button id="openBusiness" class="secondary" type="button">💼 Business Manager</button></div><div class="voice-tools"><div class="history-title">🎙️ Voice Assistant</div><label class="muted" for="voiceLanguage">Voice input language</label><select id="voiceLanguage"><option value="bn-BD">বাংলা</option><option value="en-US">English</option></select><div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px"><button id="nativeWakeStart" class="secondary" type="button">▶ Start Hi Siri</button></div><small id="nativeWakeStatus" class="muted">Android অ্যাপে ভয়েস স্বয়ংক্রিয়ভাবে চালু থাকবে।</small></div><div class="chat-actions"><button id="logout" class="secondary action-button" type="button">↪ Logout</button></div><p class="muted">ULTRON AI · Personal AI Assistant</p></section></div>
 <section class="welcome-card" id="welcomeCard"><div class="welcome-robot">🤖</div><div><div class="welcome-title">Hello! 👋</div><div class="welcome-line">I’m <b>ULTRON AI.</b></div><div class="welcome-question">How can I help you today?</div></div></section>
 <nav class="section-tabs" aria-label="ULTRON sections"><button id="dashboardTab" class="tab active" type="button">⌂ <span>Home</span></button><button id="newChatTab" class="tab" type="button">＋ <span>New Chat</span></button><button id="settingsTab" class="tab" type="button">⚙ <span>Settings</span></button></nav>
-<section id="dashboardSection" class="panel dashboard-panel">
- <div class="dashboard-hero">
-  <div id="dashboardGreeting" class="dashboard-greeting">স্বাগতম 👋</div>
-  <div id="dashboardDate" class="dashboard-date">📅 তারিখ ও সময় লোড হচ্ছে...</div>
- </div>
- <div class="dashboard-grid">
-  <div class="dashboard-stat"><b id="dashTasks">0</b><small>আজকের কাজ</small></div>
-  <div class="dashboard-stat"><b id="dashDone">0</b><small>সম্পন্ন</small></div>
-  <div class="dashboard-stat"><b id="dashChats">0</b><small>সাম্প্রতিক চ্যাট</small></div>
- </div>
- <div class="dashboard-list"><h4>🌦️ আজকের আবহাওয়া</h4><div id="dashWeather" class="dashboard-entry">অবস্থান অনুমতি দিলে আবহাওয়া দেখা যাবে।</div></div>
- <div class="dashboard-lists">
-  <div class="dashboard-list"><h4>✓ আজকের কাজ</h4><div id="dashToday" class="dashboard-empty">কাজ লোড হচ্ছে...</div></div>
-  <div class="dashboard-list"><h4>⏰ আসন্ন রিমাইন্ডার</h4><div id="dashReminders" class="dashboard-empty">রিমাইন্ডার লোড হচ্ছে...</div></div>
-  <div class="dashboard-list"><h4>💬 সাম্প্রতিক কথোপকথন</h4><div id="dashRecent" class="dashboard-empty">চ্যাট লোড হচ্ছে...</div></div>
-  <div class="dashboard-list"><h4>📈 দৈনিক উৎপাদনশীলতা</h4><div id="dashProductivity" class="dashboard-empty">আজকের সারাংশ তৈরি হচ্ছে...</div></div>
- </div>
- <div class="task-actions"><button id="dashNewChat" type="button">＋ নতুন চ্যাট</button><button id="dashAddTask" class="secondary" type="button">✓ কাজ যোগ করুন</button><button id="dashBusiness" class="secondary" type="button">💼 ব্যবসা</button></div>
-</section>
+<section id="dashboardSection" class="hidden" aria-label="Home"></section>
 <section id="businessSection" class="panel hidden task-panel"><button class="secondary backSettings" type="button">← Settings</button>
  <div class="history-title">💼 Business Manager</div>
  <p class="task-subtitle">একাধিক ব্যবসা/প্রজেক্টের আয়-ব্যয়, বিক্রি, কাস্টমার, স্টক ও অর্ডার হিসাব রাখুন।</p>
@@ -402,37 +384,8 @@ async function openConversation(id){
 }
 
 
-function updateDashboard(){
- const now=new Date();
- const date=now.toLocaleDateString("bn-BD",{weekday:"long",year:"numeric",month:"long",day:"numeric"});
- const time=now.toLocaleTimeString("bn-BD",{hour:"2-digit",minute:"2-digit",second:"2-digit"});
- $("dashboardDate").textContent="📅 "+date+"  ·  🕒 "+time;
- const userLabel=($("who")?.textContent||"").split("@")[0].trim();if($("dashboardGreeting"))$("dashboardGreeting").textContent="স্বাগতম, "+(userLabel||"ULTRON AI ব্যবহারকারী")+" 👋";
- const today=taskItems.filter(t=>{if(!t.due_at)return false;const d=new Date(t.due_at);return d.getFullYear()===now.getFullYear()&&d.getMonth()===now.getMonth()&&d.getDate()===now.getDate()});
- const done=today.filter(t=>t.is_completed).length;
- if($("dashTasks"))$("dashTasks").textContent=today.length;
- if($("dashDone"))$("dashDone").textContent=done;
- if($("dashChats"))$("dashChats").textContent=historyItems.length;
- if($("dashToday"))$("dashToday").innerHTML=today.length?today.slice(0,5).map(t=>'<div class="dashboard-entry">'+(t.is_completed?'✓ ':'• ')+escapeDash(t.title)+'</div>').join(""):'<div class="dashboard-empty">আজকের কোনো নির্ধারিত কাজ নেই।</div>';
- const reminders=taskItems.filter(t=>!t.is_completed&&t.reminder_at&&new Date(t.reminder_at)>=now).sort((a,b)=>new Date(a.reminder_at)-new Date(b.reminder_at)).slice(0,4);
- if($("dashReminders"))$("dashReminders").innerHTML=reminders.length?reminders.map(t=>'<div class="dashboard-entry">'+escapeDash(t.title)+' · '+new Date(t.reminder_at).toLocaleString("bn-BD",{dateStyle:"short",timeStyle:"short"})+'</div>').join(""):'<div class="dashboard-empty">কোনো আসন্ন রিমাইন্ডার নেই।</div>';
- if($("dashRecent"))$("dashRecent").innerHTML=historyItems.length?historyItems.slice(0,4).map(h=>'<div class="dashboard-entry">'+escapeDash(h.title||"নতুন কথোপকথন")+'</div>').join(""):'<div class="dashboard-empty">এখনো কোনো চ্যাট নেই।</div>';
- if($("dashProductivity"))$("dashProductivity").innerHTML='<div class="dashboard-entry">আজকের কাজ: '+today.length+'টি</div><div class="dashboard-entry">সম্পন্ন: '+done+'টি ('+(today.length?Math.round(done/today.length*100):0)+'%)</div><div class="dashboard-entry">বাকি: '+(today.length-done)+'টি</div>';
-}
-function escapeDash(value){return String(value||"").replace(/[&<>"]/g,ch=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[ch]));}
-let weatherLoaded=false;
-async function loadDashboardWeather(){
- const host=$("dashWeather");if(!host||weatherLoaded)return;weatherLoaded=true;
- if(!navigator.geolocation){host.textContent="এই ব্রাউজারে অবস্থান পাওয়া যায়নি।";return}
- host.textContent="আবহাওয়া লোড হচ্ছে (Location permission প্রয়োজন)...";
- navigator.geolocation.getCurrentPosition(async pos=>{
-  try{const lat=pos.coords.latitude,lon=pos.coords.longitude;const res=await fetch("https://api.open-meteo.com/v1/forecast?latitude="+lat+"&longitude="+lon+"&current=temperature_2m,relative_humidity_2m,apparent_temperature,weather_code,wind_speed_10m&timezone=auto");if(!res.ok)throw new Error("Weather service unavailable");const data=await res.json(),w=data.current,labels={0:"পরিষ্কার আকাশ",1:"প্রায় পরিষ্কার",2:"আংশিক মেঘলা",3:"মেঘলা",45:"কুয়াশা",48:"ঘন কুয়াশা",51:"হালকা গুঁড়ি বৃষ্টি",53:"গুঁড়ি বৃষ্টি",55:"ঘন গুঁড়ি বৃষ্টি",61:"হালকা বৃষ্টি",63:"বৃষ্টি",65:"ভারী বৃষ্টি",71:"হালকা তুষার",80:"বৃষ্টির ঝাপটা",81:"বৃষ্টি",82:"ভারী বৃষ্টি",95:"বজ্রঝড়"};host.textContent=(labels[w.weather_code]||"আবহাওয়া") +" · "+w.temperature_2m+"°C · অনুভূত "+w.apparent_temperature+"°C · আর্দ্রতা "+w.relative_humidity_2m+"% · বাতাস "+w.wind_speed_10m+" km/h";}
-  catch(e){host.textContent="আবহাওয়ার তথ্য পাওয়া যায়নি। পরে আবার চেষ্টা করুন।";weatherLoaded=false;}
- },()=>{host.textContent="আবহাওয়া দেখতে Location permission Allow করুন।";weatherLoaded=false;},{timeout:9000});
-}
-$("dashNewChat").onclick=()=>$("newChatTab").click();
-$("dashAddTask").onclick=()=>{showSection("tasks");$("taskTitle").focus()};
-$("dashBusiness").onclick=()=>{$("settingsTab").click();$("openBusiness").click()};
+function updateDashboard(){}
+function loadDashboardWeather(){}
 
 
 let taskItems = [];
