@@ -141,7 +141,7 @@ footer{display:none}
 </section>
 <section id="chatPanel" class="panel hidden">
 
-<div class="settings-area"><section id="settingsSection" class="panel hidden settings-panel"><div class="history-title">⚙️ Settings & Account</div><div id="who" class="muted account-email"></div><div class="settings-shortcuts"><button id="openTasks" class="secondary" type="button">✓ Tasks</button><button id="openHistory" class="secondary" type="button">▤ History</button><button id="openMemory" class="secondary" type="button">✿ Memory</button></div><div class="voice-tools"><div class="history-title">🎙️ Voice Assistant</div><label class="muted" for="voiceLanguage">Voice input language</label><select id="voiceLanguage"><option value="bn-BD">বাংলা</option><option value="en-US">English</option></select><div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px"><button id="nativeWakeStart" class="secondary" type="button">▶ Start Hi Siri</button><button id="nativeWakeStop" class="secondary" type="button">■ Stop</button></div><small id="nativeWakeStatus" class="muted">Android অ্যাপে Native Wake চালু করুন।</small></div><div class="chat-actions"><button id="logout" class="secondary action-button" type="button">↪ Logout</button></div><p class="muted">ULTRON AI · Personal AI Assistant</p></section></div>
+<div class="settings-area"><section id="settingsSection" class="panel hidden settings-panel"><div class="history-title">⚙️ Settings & Account</div><div id="who" class="muted account-email"></div><div class="settings-shortcuts"><button id="openTasks" class="secondary" type="button">✓ Tasks</button><button id="openHistory" class="secondary" type="button">▤ History</button><button id="openMemory" class="secondary" type="button">✿ Memory</button></div><div class="voice-tools"><div class="history-title">🎙️ Voice Assistant</div><label class="muted" for="voiceLanguage">Voice input language</label><select id="voiceLanguage"><option value="bn-BD">বাংলা</option><option value="en-US">English</option></select><div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px"><button id="nativeWakeStart" class="secondary" type="button">▶ Start Hi Siri</button></div><small id="nativeWakeStatus" class="muted">Android অ্যাপে ভয়েস স্বয়ংক্রিয়ভাবে চালু থাকবে।</small></div><div class="chat-actions"><button id="logout" class="secondary action-button" type="button">↪ Logout</button></div><p class="muted">ULTRON AI · Personal AI Assistant</p></section></div>
 <section class="welcome-card" id="welcomeCard"><div class="welcome-robot">🤖</div><div><div class="welcome-title">Hello! 👋</div><div class="welcome-line">I’m <b>ULTRON AI.</b></div><div class="welcome-question">How can I help you today?</div></div></section>
 <nav class="section-tabs" aria-label="ULTRON sections"><button id="dashboardTab" class="tab active" type="button">⌂ <span>Home</span></button><button id="newChatTab" class="tab" type="button">＋ <span>New Chat</span></button><button id="settingsTab" class="tab" type="button">⚙ <span>Settings</span></button></nav>
 <section id="dashboardSection" class="panel dashboard-panel">
@@ -393,7 +393,7 @@ $("send").onclick=async()=>{
  const {data:{session}}=await client.auth.getSession();if(!session){status("আগে লগইন করুন।");return}
  addMessage("user",text);$("prompt").value="";$("send").disabled=true;status("ULTRON উত্তর তৈরি করছে...");
  try{
-  const {data,error}=await client.functions.invoke("gemini-chat",{body:{messages:[{role:"user",content:text}],conversationId}});
+  const {data,error}=await client.functions.invoke("gemini-chat",{body:{messages:[{role:"user",content:text}],conversationId,deviceLocalDate:new Date().toLocaleString("bn-BD",{weekday:"long",year:"numeric",month:"long",day:"numeric",hour:"2-digit",minute:"2-digit",timeZoneName:"short"})}});
   if(error)throw error;
   if(!data||!data.reply)throw new Error(data?.error||"সার্ভার থেকে উত্তর পাওয়া যায়নি।");
   conversationId=data.conversationId||conversationId;lastAssistantReply=data.reply;addMessage("assistant",data.reply);speakReply(data.reply);await loadHistory();
@@ -401,7 +401,7 @@ $("send").onclick=async()=>{
  finally{$("send").disabled=false}
 };
 $("prompt").addEventListener("keydown",e=>{if(e.key==="Enter"&&!e.shiftKey){e.preventDefault();$("send").click()}});
-$("nativeWakeStart").onclick=()=>{if(window.UltronNative&&window.UltronNative.startWakeWord){window.UltronNative.startWakeWord();$("nativeWakeStatus").textContent="Native Wake Service চালুর অনুরোধ পাঠানো হয়েছে।"}else{$("nativeWakeStatus").textContent="এই সুবিধার জন্য ULTRON AI Android অ্যাপ ইনস্টল করতে হবে।"}};
+$("nativeWakeStart").onclick=()=>{if(window.UltronNative&&window.UltronNative.startWakeWord){window.UltronNative.startWakeWord();$("nativeWakeStatus").textContent="ভয়েস সার্ভিস চালুর অনুরোধ পাঠানো হয়েছে।"}else{$("nativeWakeStatus").textContent="এই সুবিধার জন্য ULTRON AI Android অ্যাপ ইনস্টল করতে হবে।"}};
 $("nativeWakeStop").onclick=()=>{if(window.UltronNative&&window.UltronNative.stopWakeWord){window.UltronNative.stopWakeWord();$("nativeWakeStatus").textContent="Wake Service বন্ধ করার অনুরোধ পাঠানো হয়েছে।"}else{$("nativeWakeStatus").textContent="Native Android অ্যাপে এই নিয়ন্ত্রণ কাজ করবে।"}};
 window.addEventListener("ultron-native-wake",event=>{const command=event.detail?.command||"";if(command){$("prompt").value=command;$("send").click();}});
 
