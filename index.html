@@ -147,7 +147,7 @@ footer{display:none}
 <nav class="section-tabs" aria-label="ULTRON sections"><button id="dashboardTab" class="tab active" type="button">⌂ <span>Home</span></button><button id="newChatTab" class="tab" type="button">＋ <span>New Chat</span></button><button id="settingsTab" class="tab" type="button">⚙ <span>Settings</span></button></nav>
 <section id="dashboardSection" class="panel dashboard-panel">
  <div class="dashboard-hero">
-  <div class="dashboard-greeting">স্বাগতম, ULTRON AI ব্যবহারকারী 👋</div>
+  <div id="dashboardGreeting" class="dashboard-greeting">স্বাগতম 👋</div>
   <div id="dashboardDate" class="dashboard-date">📅 তারিখ ও সময় লোড হচ্ছে...</div>
  </div>
  <div class="dashboard-grid">
@@ -167,6 +167,9 @@ footer{display:none}
 <section id="businessSection" class="panel hidden task-panel"><button class="secondary backSettings" type="button">← Settings</button>
  <div class="history-title">💼 Business Manager</div>
  <p class="task-subtitle">একাধিক ব্যবসা/প্রজেক্টের আয়-ব্যয়, বিক্রি, কাস্টমার, স্টক ও অর্ডার হিসাব রাখুন।</p>
+ <div class="task-form">
+  <b>ব্যবসায়িক পরিকল্পনা</b><p class="task-subtitle">AI দিয়ে ব্যবসার লক্ষ্য, বাজার, খরচ, আয় ও মার্কেটিং পরিকল্পনা তৈরি করুন।</p><button id="businessPlanButton" class="secondary" type="button">✦ AI Business Plan তৈরি</button>
+ </div>
  <div class="task-form">
   <b>প্রজেক্ট / ব্যবসা</b>
   <input id="businessProjectName" placeholder="নতুন ব্যবসার নাম">
@@ -404,6 +407,7 @@ function updateDashboard(){
  const date=now.toLocaleDateString("bn-BD",{weekday:"long",year:"numeric",month:"long",day:"numeric"});
  const time=now.toLocaleTimeString("bn-BD",{hour:"2-digit",minute:"2-digit",second:"2-digit"});
  $("dashboardDate").textContent="📅 "+date+"  ·  🕒 "+time;
+ const userLabel=($("who")?.textContent||"").split("@")[0].trim();if($("dashboardGreeting"))$("dashboardGreeting").textContent="স্বাগতম, "+(userLabel||"ULTRON AI ব্যবহারকারী")+" 👋";
  const today=taskItems.filter(t=>{if(!t.due_at)return false;const d=new Date(t.due_at);return d.getFullYear()===now.getFullYear()&&d.getMonth()===now.getMonth()&&d.getDate()===now.getDate()});
  const done=today.filter(t=>t.is_completed).length;
  if($("dashTasks"))$("dashTasks").textContent=today.length;
@@ -684,6 +688,7 @@ async function loadBusinessProjects(){
  if(activeBusinessProject&&businessProjects.some(p=>p.id===activeBusinessProject))sel.value=activeBusinessProject;else if(businessProjects.length){activeBusinessProject=businessProjects[0].id;sel.value=activeBusinessProject;}
  if(activeBusinessProject)await loadBusinessData();else businessMsg("প্রথমে একটি ব্যবসা/প্রজেক্ট তৈরি করুন।");
 }
+$("businessPlanButton").onclick=()=>{showSection("chat");$("welcomeCard").classList.add("hidden");$("prompt").value="আমার জন্য একটি পূর্ণাঙ্গ ব্যবসায়িক পরিকল্পনা তৈরি করো। আমার ব্যবসার ধরন, পণ্য/সেবা, লক্ষ্য গ্রাহক, অবস্থান, প্রাথমিক বাজেট, মাসিক খরচ, সম্ভাব্য আয়, বাজার বিশ্লেষণ, প্রতিযোগী, মার্কেটিং কৌশল, পরিচালনা পরিকল্পনা, ঝুঁকি ও 90 দিনের কর্মপরিকল্পনা অন্তর্ভুক্ত করো। প্রথমে প্রয়োজনীয় তথ্য না থাকলে আমাকে একে একে প্রশ্ন করো।";$("prompt").focus();};
 $("businessCreateProject").onclick=async()=>{const name=$("businessProjectName").value.trim();if(!name){businessMsg("ব্যবসার নাম লিখুন।");return}const {data:{session}}=await client.auth.getSession();if(!session)return businessMsg("আগে লগইন করুন।");const {data,error}=await client.from("business_projects").insert({user_id:session.user.id,name,description:$("businessProjectDescription").value.trim()||null}).select("id").single();if(error){businessMsg("তৈরি হয়নি: "+error.message);return}$("businessProjectName").value="";$("businessProjectDescription").value="";activeBusinessProject=data.id;businessMsg("নতুন ব্যবসা যোগ হয়েছে।");await loadBusinessProjects();};
 $("businessProjectSelect").onchange=async()=>{activeBusinessProject=$("businessProjectSelect").value;await loadBusinessData();};
 async function loadBusinessData(){
