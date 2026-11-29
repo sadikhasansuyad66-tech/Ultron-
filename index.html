@@ -311,6 +311,7 @@ function renderTasks(){
  $("taskTotal").textContent=taskItems.length;$("taskPending").textContent=pending.length;$("taskDone").textContent=done.length;
  const now=new Date();const start=new Date(now.getFullYear(),now.getMonth(),now.getDate());const weekEnd=new Date(start);weekEnd.setDate(start.getDate()+7);const monthEnd=new Date(now.getFullYear(),now.getMonth()+1,1);
  const visible=taskItems.filter(t=>{const statusMatch=filter==="all"||(filter==="pending"?!t.is_completed:!!t.is_completed);if(!statusMatch)return false;if(period==="all")return true;if(!t.due_at)return false;const d=new Date(t.due_at);if(period==="today")return d>=start&&d<new Date(start.getTime()+86400000);if(period==="week")return d>=start&&d<weekEnd;if(period==="month")return d>=start&&d<monthEnd;return true;});
+ const priorityRank={urgent:0,high:1,normal:2,low:3};visible.sort((a,b)=>(priorityRank[a.priority]??2)-(priorityRank[b.priority]??2)||Number(!!a.is_completed)-Number(!!b.is_completed)||((a.due_at?new Date(a.due_at).getTime():Infinity)-(b.due_at?new Date(b.due_at).getTime():Infinity)));
  if(!visible.length){host.innerHTML='<div class="history-empty">'+(taskItems.length?"এই ফিল্টারে কোনো কাজ নেই।":"এখনো কোনো কাজ যোগ করা হয়নি। উপরে কাজের নাম লিখুন।")+'</div>';return}
  for(const task of visible){
   const card=document.createElement("article");card.className="task-card"+(task.is_completed?" completed":"");
