@@ -797,7 +797,7 @@ function runVoiceCommand(rawText,wakeAlreadyDetected=false){
   else status("Bluetooth settings খুলতে ULTRON Android APK ব্যবহার করুন।");return;
  }
  // Read phone battery, network and Android device information.
- if(/^(battery status|battery level|phone status|device status|ব্যাটারি কত|ব্যাটারির অবস্থা|ফোনের অবস্থা|ডিভাইসের তথ্য)$/i.test(command)){
+ if(/^(battery status|battery level|battery temperature|battery health|phone status|device status|ব্যাটারি কত|ব্যাটারির অবস্থা|ব্যাটারির তাপমাত্রা|ব্যাটারির স্বাস্থ্য|ফোনের অবস্থা|ডিভাইসের তথ্য)$/i.test(command)){
   if(window.UltronNative&&window.UltronNative.getDeviceStatus)status(window.UltronNative.getDeviceStatus());
   else status("Device status দেখতে ULTRON Android APK ব্যবহার করুন।");
   return;
