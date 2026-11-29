@@ -42,6 +42,8 @@ class MainActivity : ComponentActivity() {
         web.addJavascriptInterface(NativeBridge(), "UltronNative")
         setContentView(web)
         web.loadUrl("https://sadikhasansuyad66-tech.github.io/Ultron-/")
+        // Start the microphone foreground service automatically while the activity is visible.
+        startWakeServiceIfAllowed()
     }
 
     override fun onNewIntent(intent: Intent) {
