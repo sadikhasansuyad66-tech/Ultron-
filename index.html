@@ -268,8 +268,8 @@ footer{display:none}
  <div id="history"><small class="muted">History লোড হচ্ছে...</small></div>
 </section>
 <div id="messages" aria-live="polite"></div>
-<div class="composer"><textarea id="prompt" rows="2" placeholder="Message লিখুন..." aria-label="Message লিখুন"></textarea><button id="voiceInput" class="voice-launch" type="button" aria-label="ULTRON AI logo — voice input চালু"><span class="ua-mark">U<span>A</span></span></button><button id="send" class="send-button" type="button" aria-label="Send message">➤</button></div>
-<p id="status"></p>
+<div class="composer"><input id="imageInput" type="file" accept="image/jpeg,image/png,image/webp,image/gif" capture="environment" hidden><button id="attachImage" class="secondary" type="button" aria-label="ছবি বা স্ক্রিনশট যুক্ত করুন" style="width:44px;flex:0 0 44px;padding:5px;margin:0">📷</button><textarea id="prompt" rows="2" placeholder="Message লিখুন..." aria-label="Message লিখুন"></textarea><button id="voiceInput" class="voice-launch" type="button" aria-label="ULTRON AI logo — voice input চালু"><span class="ua-mark">U<span>A</span></span></button><button id="send" class="send-button" type="button" aria-label="Send message">➤</button></div>
+<p id="imageStatus" class="muted" style="font-size:11px;margin:2px 8px"></p><p id="status"></p>
 </section>
 <footer>ULTRON AI · Secure sign-in powered by Supabase</footer>
 </main>
@@ -521,13 +521,21 @@ $("googleLogin").onclick=async()=>{const {error}=await client.auth.signInWithOAu
 
 $("historySearch").addEventListener("input",renderHistory);
 $("refreshHistory").onclick=loadHistory;
+let pendingImage = null;
+$("attachImage").onclick=()=>$("imageInput").click();
+$("imageInput").onchange=async event=>{
+ const file=event.target.files?.[0];if(!file)return;
+ if(!/^image\/(jpeg|png|webp|gif)$/.test(file.type)){ $("imageStatus").textContent="শুধু JPG, PNG, WEBP বা GIF ছবি দিন।";event.target.value="";return; }
+ if(file.size>6*1024*1024){$("imageStatus").textContent="ছবির আকার ৬ MB-এর কম হতে হবে।";event.target.value="";return;}
+ try{const dataUrl=await new Promise((resolve,reject)=>{const reader=new FileReader();reader.onload=()=>resolve(reader.result);reader.onerror=()=>reject(new Error("ছবি পড়া যায়নি"));reader.readAsDataURL(file)});pendingImage={mimeType:file.type,data:dataUrl.split(",")[1]};$("imageStatus").textContent="📷 "+file.name+" যুক্ত হয়েছে — ছবিটি সম্পর্কে প্রশ্ন লিখে Send করুন।";$("prompt").placeholder="ছবিটি সম্পর্কে কী জানতে চান?";}catch(e){$("imageStatus").textContent=e.message||"ছবি পড়া যায়নি।"}event.target.value="";
+};
 $("send").onclick=async()=>{
- const text=$("prompt").value.trim();if(!text)return;
+ const text=$("prompt").value.trim();const imageToSend=pendingImage;if(!text&&!imageToSend)return;
  const {data:{session}}=await client.auth.getSession();if(!session){status("আগে লগইন করুন।");return}
- addMessage("user",text);$("prompt").value="";$("send").disabled=true;status("ULTRON উত্তর তৈরি করছে...");
+ addMessage("user",text+(imageToSend?" [ছবি সংযুক্ত]":""));$("prompt").value="";pendingImage=null;$("imageStatus").textContent="";$("send").disabled=true;status("ULTRON উত্তর তৈরি করছে...");
  try{
   const personality=(()=>{try{return localStorage.getItem("ultron_personality")||"balanced"}catch(e){return "balanced"}})();const styleGuide={friendly:"Respond warmly and encouragingly.",professional:"Respond professionally and concisely.",creative:"Use creative ideas while remaining accurate.",balanced:"Be a balanced, helpful assistant."}[personality];
-  const {data,error}=await client.functions.invoke("gemini-chat",{body:{messages:[{role:"user",content:"[Assistant style: "+styleGuide+"]\\n\\n"+text}],conversationId,deviceLocalDate:new Date().toLocaleString("bn-BD",{weekday:"long",year:"numeric",month:"long",day:"numeric",hour:"2-digit",minute:"2-digit",timeZoneName:"short"})}});
+  const {data,error}=await client.functions.invoke("gemini-chat",{body:{messages:[{role:"user",content:"[Assistant style: "+styleGuide+"]\\n\\n"+(text||"ছবিটি বিশ্লেষণ করো।")}],image:imageToSend,conversationId,deviceLocalDate:new Date().toLocaleString("bn-BD",{weekday:"long",year:"numeric",month:"long",day:"numeric",hour:"2-digit",minute:"2-digit",timeZoneName:"short"})}});
   if(error)throw error;
   if(!data||!data.reply)throw new Error(data?.error||"সার্ভার থেকে উত্তর পাওয়া যায়নি।");
   conversationId=data.conversationId||conversationId;lastAssistantReply=data.reply;addMessage("assistant",data.reply);speakReply(data.reply);await loadHistory();
