@@ -83,7 +83,7 @@ class WakeWordService : Service(), RecognitionListener {
             this, batteryReceiver, IntentFilter(Intent.ACTION_BATTERY_CHANGED),
             ContextCompat.RECEIVER_EXPORTED
         )
-        startForeground(NOTIFICATION_ID, notification("“Hi Siri” / “Hey Siri” শোনার জন্য প্রস্তুত"))
+        startForeground(NOTIFICATION_ID, notification("“Hey Ultron” শোনার জন্য প্রস্তুত"))
     }
 
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
@@ -138,15 +138,17 @@ class WakeWordService : Service(), RecognitionListener {
         if (!awaitingCommand && !wakeHandled) {
             updateNotification("শুনেছি: " + text.take(45))
         }
-        val wake = normalized.contains("hi siri") ||
-            normalized.contains("hey siri") ||
-            normalized.contains("হাই সিরি") ||
-            normalized.contains("হেই সিরি")
+        val wake = normalized.contains("hey ultron") ||
+            normalized.contains("hi ultron") ||
+            normalized.contains("hey ultra") ||
+            normalized.contains("হেই আল্ট্রন") ||
+            normalized.contains("হে আল্ট্রন") ||
+            normalized.contains("হে আলট্রন")
 
         if (wake && !wakeHandled) {
             wakeHandled = true
             val command = text.replace(
-                Regex("(?i)hi\\s*siri|hey\\s*siri|হাই\\s*সিরি|হেই\\s*সিরি"),
+                Regex("(?i)hi\\s*ultron|hey\\s*ultron|hey\\s*ultra|হেই\\s*আল্ট্রন|হে\\s*আল্ট্রন|হে\\s*আলট্রন"),
                 ""
             ).trim()
             if (command.isNotBlank()) {
@@ -202,7 +204,7 @@ class WakeWordService : Service(), RecognitionListener {
         scheduleRestart()
     }
     override fun onReadyForSpeech(params: Bundle?) {
-        updateNotification(if (awaitingCommand) "আপনার কমান্ড শুনছে" else "“Hi Siri” / “Hey Siri” শুনছে")
+        updateNotification(if (awaitingCommand) "আপনার কমান্ড শুনছে" else "“Hey Ultron” শুনছে")
     }
     override fun onBeginningOfSpeech() {}
     override fun onRmsChanged(rmsdB: Float) {}
