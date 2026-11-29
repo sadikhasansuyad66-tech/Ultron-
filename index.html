@@ -172,7 +172,7 @@ footer{display:none}
 </section>
 <section id="chatPanel" class="panel hidden">
 
-<div class="settings-area"><section id="settingsSection" class="panel hidden settings-panel"><button id="settingsHomeBack" class="secondary backSettings" type="button">← Home</button><div class="history-title">⚙️ Settings & Account</div><div id="who" class="muted account-email"></div><div class="settings-shortcuts"><button id="openTaskAssistant" class="secondary" type="button">🧩 Task Assistant · Tasks + Planning + Step-by-Step</button><button id="openHistory" class="secondary" type="button">▤ History</button><button id="openMemory" class="secondary" type="button">✿ Memory</button><button id="openAIToolsHub" class="secondary" type="button">🧰 AI Tools & Control Center</button><button id="openResearch" class="secondary" type="button">🌐 Internet & Research Assistant</button><button id="openFiles" class="secondary" type="button">📁 File Manager</button><button id="openBusiness" class="secondary" type="button">💼 Business Manager</button><button id="openDecisionSupport" class="secondary" type="button">🧭 Smart Decision Support</button><button id="openQRScanner" class="secondary" type="button">▦ QR Code Scanner</button><button id="openImageGenerator" class="secondary" type="button">🎨 AI Image Generation</button></div><div class="voice-tools"><div class="history-title">🎙️ Voice Assistant</div><label class="muted" for="voiceLanguage">Voice input language</label><select id="voiceLanguage"><option value="bn-BD">বাংলা</option><option value="en-US">English</option></select><div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px"><button id="nativeWakeStart" class="secondary" type="button">▶ Start Hi Siri</button></div><small id="nativeWakeStatus" class="muted">Android অ্যাপে ভয়েস স্বয়ংক্রিয়ভাবে চালু থাকবে।</small></div><div class="chat-actions"><button id="logout" class="secondary action-button" type="button">↪ Logout</button></div><p class="muted">ULTRON AI · Personal AI Assistant</p></section><section id="controlCenterSection" class="panel hidden settings-panel"><button class="secondary backSettings" type="button">← Settings</button><div class="history-title">🎛️ AI Control Center</div><p class="muted">ULTRON-এর ভয়েস, ভাষা, থিম, ব্যক্তিত্ব ও নোটিফিকেশন নিয়ন্ত্রণ করুন।</p>
+<div class="settings-area"><section id="settingsSection" class="panel hidden settings-panel"><button id="settingsHomeBack" class="secondary backSettings" type="button">← Home</button><div class="history-title">⚙️ Settings & Account</div><div id="who" class="muted account-email"></div><div class="settings-shortcuts"><button id="openTaskAssistant" class="secondary" type="button">🧩 Task Assistant · Tasks + Planning + Step-by-Step</button><button id="openHistory" class="secondary" type="button">▤ History</button><button id="openMemory" class="secondary" type="button">✿ Memory</button><button id="openAIToolsHub" class="secondary" type="button">🧰 AI Tools & Control Center</button><button id="openResearch" class="secondary" type="button">🌐 Internet & Research Assistant</button><button id="openFiles" class="secondary" type="button">📁 File Manager</button><button id="openBusiness" class="secondary" type="button">💼 Business Manager</button><button id="openDecisionSupport" class="secondary" type="button">🧭 Smart Decision Support</button><button id="openQRScanner" class="secondary" type="button">▦ QR Code Scanner</button><button id="openImageGenerator" class="secondary" type="button">🎨 AI Image Generation</button></div><div class="voice-tools"><div class="history-title">🎙️ Voice Assistant</div><label class="muted" for="voiceLanguage">Voice input language</label><select id="voiceLanguage"><option value="bn-BD">বাংলা</option><option value="en-US">English</option></select><div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px"><button id="nativeWakeStart" class="secondary" type="button">▶ Start Hey Ultron</button></div><small id="nativeWakeStatus" class="muted">Android অ্যাপে ভয়েস স্বয়ংক্রিয়ভাবে চালু থাকবে।</small></div><div class="chat-actions"><button id="logout" class="secondary action-button" type="button">↪ Logout</button></div><p class="muted">ULTRON AI · Personal AI Assistant</p></section><section id="controlCenterSection" class="panel hidden settings-panel"><button class="secondary backSettings" type="button">← Settings</button><div class="history-title">🎛️ AI Control Center</div><p class="muted">ULTRON-এর ভয়েস, ভাষা, থিম, ব্যক্তিত্ব ও নোটিফিকেশন নিয়ন্ত্রণ করুন।</p>
 
 <div class="voice-tools"><b>🎨 Theme</b><select id="uiTheme"><option value="dark">Dark</option><option value="light">Light</option></select></div>
 <div class="voice-tools"><b>🧠 AI Personality</b><select id="aiPersonality"><option value="balanced">Balanced Assistant</option><option value="friendly">Friendly & Encouraging</option><option value="professional">Professional & Concise</option><option value="creative">Creative & Imaginative</option></select></div>
@@ -318,6 +318,22 @@ let historyItems = [];
 let memoryItems = [];
 const $ = id => document.getElementById(id);
 let visualCameraStream=null;function stopVisualCamera(){if(visualCameraStream){visualCameraStream.getTracks().forEach(track=>track.stop());visualCameraStream=null;}const video=$("visualCameraVideo");if(video)video.srcObject=null;}function showSection(name){if(name!=="cameraAssistant")stopVisualCamera();const ids={dashboard:"dashboardSection",tasks:"tasksSection",history:"historySection",memory:"memorySection",productivity:"productivitySection",research:"researchSection",files:"filesSection",business:"businessSection",settings:"settingsSection",controlCenter:"controlCenterSection",qrScanner:"qrScannerSection",imageGenerator:"imageGeneratorSection",cameraAssistant:"cameraAssistantSection",decisionSupport:"decisionSupportSection",stepGuidance:"stepGuidanceSection",taskPlanner:"taskPlannerSection"};for(const [key,id] of Object.entries(ids)){const taskHub=name==="taskAssistant"&&["tasks","stepGuidance","taskPlanner"].includes(key);const aiToolsHub=name==="aiToolsHub"&&["productivity","controlCenter"].includes(key);$(id).classList.toggle("hidden",name==="chat"||(!taskHub&&!aiToolsHub&&key!==name));}$("chatPanel").classList.toggle("page-mode",!["dashboard","chat"].includes(name));$("chatPanel").scrollTop=0;window.scrollTo(0,0);$("dashboardTab").classList.toggle("active",name==="dashboard");$("newChatTab").classList.toggle("active",name==="chat");$("settingsTab").classList.toggle("active",["settings","tasks","taskAssistant","aiToolsHub","history","memory","productivity","controlCenter","research","files","business","cameraAssistant","decisionSupport","stepGuidance","taskPlanner"].includes(name));}
+// Keep app sections in browser history so Android/Chrome Back returns to the previous ULTRON page.
+const ultronOriginalShowSection=showSection;
+let ultronActiveHistorySection="dashboard";
+try{history.replaceState({...history.state,ultronSection:"dashboard"},"",location.href);}catch(e){}
+showSection=function(name,options={}){
+ if(!options.fromPopstate&&name!==ultronActiveHistorySection){
+  try{history.pushState({ultronSection:name},"","#"+encodeURIComponent(name));}catch(e){}
+ }
+ ultronActiveHistorySection=name;
+ ultronOriginalShowSection(name);
+};
+window.addEventListener("popstate",event=>{
+ const target=event.state&&event.state.ultronSection;
+ if(target){ultronActiveHistorySection=target;ultronOriginalShowSection(target);}
+ else{ultronActiveHistorySection="dashboard";ultronOriginalShowSection("dashboard");}
+});
 $("settingsHomeBack").onclick=()=>{showSection("dashboard");updateDashboard()};$("dashboardTab").onclick=()=>{showSection("dashboard");updateDashboard()};$("newChatTab").onclick=()=>{conversationId=null;$("messages").innerHTML="";$("welcomeCard").classList.remove("hidden");showSection("dashboard");status("নতুন চ্যাট শুরু হয়েছে।");renderHistory();$("prompt").focus()};$("openTaskAssistant").onclick=()=>{showSection("taskAssistant");loadTasks()};$("openHistory").onclick=()=>showSection("history");$("openMemory").onclick=()=>showSection("memory");$("openAIToolsHub").onclick=()=>{showSection("aiToolsHub");loadControlCenterSettings()};
 $("openResearch").onclick=()=>showSection("research");
 $("openDecisionSupport").onclick=()=>showSection("decisionSupport");
@@ -651,10 +667,10 @@ let wakeTimer=null;
 function runVoiceCommand(rawText){
  const spoken=String(rawText||"").trim();
  const lower=spoken.toLocaleLowerCase().replace(/[.,!?।]/g," ").replace(/\s+/g," ").trim();
- const wake=/^(hi\s*siri|hey\s*siri|হাই\s*সিরি|হেই\s*সিরি)/i.test(lower);
- let command=wake?lower.replace(/^(hi\s*siri|hey\s*siri|হাই\s*সিরি|হেই\s*সিরি)\s*/i,"").trim():lower;
+ const wake=/^(hi\s*siri|hey\s*siri|হাই\s*সিরি|হেই\s*সিরি|hey\s*ultron|হেই\s*আলট্রন|হে\s*আলট্রন)/i.test(lower);
+ let command=wake?lower.replace(/^(hi\s*siri|hey\s*siri|হাই\s*সিরি|হেই\s*সিরি|hey\s*ultron|হেই\s*আলট্রন|হে\s*আলট্রন)\s*/i,"").trim():lower;
  if(wake){wakeArmed=true;clearTimeout(wakeTimer);wakeTimer=setTimeout(()=>{wakeArmed=false;},10000);}
- else if(!wakeArmed){status("ULTRON শুনছে। “Hi Siri” বলুন।");return;}
+ else if(!wakeArmed){status("ULTRON শুনছে। “Hey Ultron” বলুন।");return;}
  if(wake&& !command){status("জি, বলুন কী করতে হবে।");return;}
  if(!command&&wakeArmed){return;}
  wakeArmed=false;clearTimeout(wakeTimer);
@@ -674,7 +690,7 @@ if (SpeechRecognition) {
  recognition.lang = "bn-BD";
  recognition.continuous = true;
  recognition.interimResults = true;
- recognition.onstart = () => { $("voiceInput").classList.add("listening"); status("শুনছি... “Hi Siri” বলে কমান্ড দিন, অথবা প্রশ্ন বলুন।"); };
+ recognition.onstart = () => { $("voiceInput").classList.add("listening"); status("শুনছি... “Hey Ultron” বলে কমান্ড দিন, অথবা প্রশ্ন বলুন।"); };
  recognition.onresult = event => {
   let finalText = "", interimText = "";
   for (let i = event.resultIndex; i < event.results.length; i++) {
@@ -703,12 +719,12 @@ $("voiceInput").onclick = () => {
  if(wakeListening){
   wakeListening=false;wakeArmed=false;clearTimeout(wakeTimer);
   try{recognition.stop();}catch(e){}
-  $("voiceInput").classList.remove("listening");status("Hi Siri Wake-up বন্ধ হয়েছে।");
+  $("voiceInput").classList.remove("listening");status("Hey Ultron Wake-up বন্ধ হয়েছে।");
   return;
  }
  wakeListening=true;wakeArmed=false;
  recognition.continuous=true;
- try { recognition.start();status("Hi Siri Wake-up চালু। এখন “Hi Siri” বলুন।"); }
+ try { recognition.start();status("Hey Ultron Wake-up চালু। এখন “Hey Ultron” বলুন।"); }
  catch (e) { status("মাইক্রোফোন চালু করা যায়নি। আবার চাপুন এবং Microphone permission দিন।"); }
 };
 document.addEventListener("visibilitychange",()=>{
