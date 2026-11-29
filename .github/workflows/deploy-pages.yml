@@ -11,7 +11,7 @@ permissions:
   id-token: write
 
 concurrency:
-  group: pages
+  group: ultron-pages-deploy
   cancel-in-progress: false
 
 jobs:
@@ -26,9 +26,11 @@ jobs:
       - name: Configure GitHub Pages
         uses: actions/configure-pages@v5
       - name: Upload site
-        uses: actions/upload-pages-artifact@v3
+        uses: actions/upload-pages-artifact@v4
         with:
           path: .
+      - name: Wait for Pages artifact indexing
+        run: sleep 15
       - name: Deploy site
         id: deployment
         uses: actions/deploy-pages@v4
