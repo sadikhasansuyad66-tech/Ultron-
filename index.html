@@ -1125,7 +1125,7 @@ function speakReply(text, voiceRetry=0) {
  queue.forEach((utterance,index)=>{
   utterance.onstart=()=>{if(index===0)status(femaleAvailable?"ULTRON Female voice-এ উত্তর পড়ছে...":"Female voice পাওয়া যায়নি, তাই ফোনের স্বাভাবিক বাংলা/English voice-এ উত্তর পড়ছে...");};
   utterance.onerror=event=>status("ভয়েস চালু হয়নি: "+event.error+". Android Text-to-speech সেটিংস পরীক্ষা করুন।");
-  if(index===queue.length-1)utterance.onend=()=>{status("উত্তর শোনা শেষ।");if(liveConversation&&wakeListening&&!document.hidden){voicePausedForReply=false;try{recognition.start()}catch(e){}}};
+  if(index===queue.length-1)utterance.onend=()=>{status("উত্তর শোনা শেষ।");if(liveConversation&&!document.hidden){voicePausedForReply=false;try{recognition.start()}catch(e){}}};
   synth.speak(utterance);
  });
 }
