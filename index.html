@@ -5,6 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>ULTRON AI</title>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="https://unpkg.com/@supabase/supabase-js@2"></script>
 <style>
 :root{color-scheme:dark;--bg:#070b16;--panel:#101a2c;--line:#203550;--cyan:#29d8ff;--muted:#9bb0c8}
 *{box-sizing:border-box}body{margin:0;background:radial-gradient(circle at top,#102544,#070b16 55%);font-family:system-ui,Arial;color:#eef8ff;min-height:100vh}
@@ -387,7 +388,8 @@ window.addEventListener("error",event=>{const el=document.getElementById("authSt
 window.addEventListener("unhandledrejection",event=>{const el=document.getElementById("authStatus");if(el)el.textContent="Connection error: "+(event.reason?.message||String(event.reason||"Unknown error"));});
 const SUPABASE_URL = "https://qzqjspppxiwbladzcmvq.supabase.co";
 const SUPABASE_PUBLISHABLE_KEY = "sb_publishable_QfjB37IeugnW_7ab9ly_yQ_BjQkIJwM";
-const client = window.supabase.createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY);
+const client = window.supabase?.createClient ? window.supabase.createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY) : null;
+if(!client){window.addEventListener("DOMContentLoaded",()=>{const el=document.getElementById("authStatus");if(el)el.textContent="Supabase SDK লোড হয়নি। ইন্টারনেট সংযোগ/Chrome site access পরীক্ষা করে পেজ Reload করুন।";});}
 let conversationId = null;
 let historyLoadedFor = null;
 let historyItems = [];
@@ -761,8 +763,9 @@ async function refreshSession(sessionOverride){
   memoryItems=[];$("memoryList").innerHTML="";taskItems=[];renderTasks();
  }
 }
-$("signup").onclick=async()=>{const email=$("email").value.trim(),password=$("password").value; if(!email||password.length<6)return authMessage("সঠিক ইমেইল ও কমপক্ষে ৬ অক্ষরের পাসওয়ার্ড দিন।");authMessage("অ্যাকাউন্ট তৈরি হচ্ছে...");try{const {error}=await client.auth.signUp({email,password});authMessage(error?error.message:"রেজিস্ট্রেশন অনুরোধ পাঠানো হয়েছে। ইমেইল নিশ্চিত করে লগইন করুন।")}catch(e){authMessage("রেজিস্ট্রেশন সমস্যা: "+(e?.message||String(e)))}};
+$("signup").onclick=async()=>{if(!client?.auth)return authMessage("Supabase সংযোগ তৈরি হয়নি। ইন্টারনেট চালু করে Reload করুন।");const email=$("email").value.trim(),password=$("password").value; if(!email||password.length<6)return authMessage("সঠিক ইমেইল ও কমপক্ষে ৬ অক্ষরের পাসওয়ার্ড দিন।");authMessage("অ্যাকাউন্ট তৈরি হচ্ছে...");try{const {error}=await client.auth.signUp({email,password});authMessage(error?error.message:"রেজিস্ট্রেশন অনুরোধ পাঠানো হয়েছে। ইমেইল নিশ্চিত করে লগইন করুন।")}catch(e){authMessage("রেজিস্ট্রেশন সমস্যা: "+(e?.message||String(e)))}};
 $("login").onclick=async()=>{
+ if(!client?.auth){authMessage("Supabase সংযোগ তৈরি হয়নি। ইন্টারনেট চালু করে Reload করুন।");return;}
  const email=$("email").value.trim(),password=$("password").value;
  if(!email||!password){authMessage("ইমেইল ও পাসওয়ার্ড লিখুন।");return}
  authMessage("লগইন হচ্ছে...");$("login").disabled=true;
@@ -785,8 +788,8 @@ $("login").onclick=async()=>{
  }catch(e){authMessage("লগইন সমস্যা: "+(e?.message||String(e)))}
  finally{if(timeoutId)clearTimeout(timeoutId);$("login").disabled=false}
 };
-$("reset").onclick=async()=>{const email=$("email").value.trim();if(!email)return authMessage("আগে ইমেইল লিখুন।");const {error}=await client.auth.resetPasswordForEmail(email);authMessage(error?error.message:"পাসওয়ার্ড রিসেটের ইমেইল পাঠানো হয়েছে।")};
-$("googleLogin").onclick=async()=>{const {error}=await client.auth.signInWithOAuth({provider:"google",options:{redirectTo:location.href}});if(error)authMessage("Google login failed: "+error.message)};$("logout").onclick=async()=>{await client.auth.signOut();conversationId=null;await refreshSession()};
+$("reset").onclick=async()=>{if(!client?.auth)return authMessage("Supabase সংযোগ তৈরি হয়নি। Reload করুন।");const email=$("email").value.trim();if(!email)return authMessage("আগে ইমেইল লিখুন।");const {error}=await client.auth.resetPasswordForEmail(email);authMessage(error?error.message:"পাসওয়ার্ড রিসেটের ইমেইল পাঠানো হয়েছে।")};
+$("googleLogin").onclick=async()=>{if(!client?.auth)return authMessage("Supabase সংযোগ তৈরি হয়নি। Reload করুন।");const {error}=await client.auth.signInWithOAuth({provider:"google",options:{redirectTo:location.href}});if(error)authMessage("Google login failed: "+error.message)};$("logout").onclick=async()=>{await client.auth.signOut();conversationId=null;await refreshSession()};
 
 $("historySearch").addEventListener("input",renderHistory);
 $("refreshHistory").onclick=loadHistory;
@@ -1176,5 +1179,5 @@ $("businessAddItem").onclick=async()=>{const name=$("businessItemName").value.tr
 $("businessAddOrder").onclick=async()=>{const description=$("businessOrderDescription").value.trim(),amount=Number($("businessOrderAmount").value||0);if(!description||amount<0)return businessMsg("অর্ডারের বিবরণ ও সঠিক মূল্য দিন।");const ok=await insertBusiness("business_orders",{description,amount,customer_id:$("businessOrderCustomer").value||null,status:$("businessOrderStatus").value});if(ok){$("businessOrderDescription").value="";$("businessOrderAmount").value="";}};
 $("businessDownloadReport").onclick=()=>{if(!activeBusinessProject)return businessMsg("ব্যবসা নির্বাচন করুন।");const p=businessProjects.find(x=>x.id===activeBusinessProject),income=businessTransactions.filter(x=>x.kind==="income").reduce((s,x)=>s+Number(x.amount),0),expense=businessTransactions.filter(x=>x.kind==="expense").reduce((s,x)=>s+Number(x.amount),0);const report=["ব্যবসার রিপোর্ট: "+(p?.name||""),"তারিখ: "+new Date().toLocaleString("bn-BD"),"মোট আয়: "+moneyBD(income),"মোট ব্যয়: "+moneyBD(expense),"নিট লাভ/ক্ষতি: "+moneyBD(income-expense),"কাস্টমার: "+businessCustomers.length,"স্টক আইটেম: "+businessInventory.length,"অর্ডার: "+businessOrders.length,"","লেনদেন:",...businessTransactions.map(x=>x.happened_at+" | "+x.kind+" | "+moneyBD(x.amount)+" | "+(x.category||""))].join("\n");const blob=new Blob([report],{type:"text/plain;charset=utf-8"}),url=URL.createObjectURL(blob),a=document.createElement("a");a.href=url;a.download="business-report.txt";a.click();URL.revokeObjectURL(url);};
 
-client.auth.onAuthStateChange((event,session)=>{queueMicrotask(()=>refreshSession(session).catch(error=>console.error("Auth UI refresh failed:",error)))});refreshSession();
+if(client?.auth){client.auth.onAuthStateChange((event,session)=>{queueMicrotask(()=>refreshSession(session).catch(error=>console.error("Auth UI refresh failed:",error)))});refreshSession();}else{const auth=$("auth");if(auth)auth.classList.remove("hidden");const chat=$("chatPanel");if(chat)chat.classList.add("hidden");}
 </script></body></html>
