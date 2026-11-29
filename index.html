@@ -1140,39 +1140,45 @@ function speakReply(text, voiceRetry=0) {
  if (!("speechSynthesis" in window) || !window.SpeechSynthesisUtterance) {
   status("এই ব্রাউজারে Text-to-Speech নেই। Android Chrome ব্যবহার করুন।"); return;
  }
- const cleanText=String(text||"").replace(/[\p{P}\p{S}]/gu," ").replace(/\s+/g," ").trim();
+ // Keep punctuation and sentence rhythm; stripping punctuation and speaking at 1.5x sounded robotic.
+ const cleanText=String(text||"").replace(/\\s+/g," ").trim();
  if(!cleanText){status("শোনানোর মতো কোনো শব্দ নেই।");return;}
  const synth=window.speechSynthesis;
  if((liveConversation||wakeStandby)&&recognition){voicePausedForReply=true;try{recognition.stop()}catch(e){}}
  synth.cancel();
  const voices=synth.getVoices();
- if(!voices.length&&voiceRetry<4){status("ফোনের Voice লোড হচ্ছে...");setTimeout(()=>speakReply(text,voiceRetry+1),500);return;}
+ if(!voices.length&&voiceRetry<6){status("ফোনের Voice লোড হচ্ছে...");setTimeout(()=>speakReply(text,voiceRetry+1),450);return;}
  const isBangla=v=>/^bn([-_]|$)/i.test(v.lang)||/bangla|bengali|বাংলা/i.test(v.name);
  const isEnglish=v=>/^en([-_]|$)/i.test(v.lang);
- const isFemale=v=>String(v.gender||"").toLowerCase()==="female"||/female|woman|girl|zira|samantha|susan|karen|victoria|aria|jenny|natasha|priya|heera|hazel|sara|ava|emma|olivia|moira|tessa|veena|siri.*female/i.test(v.name);
- const hasBangla=/[\u0980-\u09FF]/.test(cleanText),hasEnglish=/[A-Za-z]/.test(cleanText);
- const chooseVoice=(language)=>{
+ const selectedIndex=$("ttsVoice")?.value;
+ const selectedVoice=selectedIndex!==""&&selectedIndex!=null?voices[Number(selectedIndex)]:null;
+ const chooseVoice=language=>{
   const matches=voices.filter(v=>language==="bn"?isBangla(v):isEnglish(v));
-  return matches.find(isFemale)||matches.find(v=>language==="bn"?/^bn[-_]BD$/i.test(v.lang):/^en[-_]IN$/i.test(v.lang))||matches[0]||null;
+  if(selectedVoice&&matches.includes(selectedVoice))return selectedVoice;
+  return matches.find(v=>language==="bn"?/^bn[-_]BD$/i.test(v.lang):/^en[-_]IN$/i.test(v.lang))||matches[0]||null;
  };
- const bnVoice=chooseVoice("bn"),enVoice=chooseVoice("en");
- if((hasBangla&&!bnVoice)||(hasEnglish&&!enVoice)){
-  status("এই ভাষার Voice ফোনে পাওয়া যায়নি। Android Text-to-speech সেটিংসে বাংলা/English voice ইনস্টল করুন।");return;
- }
- const femaleAvailable=(!hasBangla||isFemale(bnVoice))&&(!hasEnglish||isFemale(enVoice));
- const parts=cleanText.match(/[\u0980-\u09FF]+|[A-Za-z0-9]+|\s+/g)||[cleanText];
- let previousLanguage=hasBangla?"bn":"en";
- const queue=parts.filter(part=>part.trim()).map(part=>{
-  if(/[\u0980-\u09FF]/.test(part))previousLanguage="bn";
-  else if(/[A-Za-z]/.test(part))previousLanguage="en";
+ // Split at sentence boundaries, not word-by-word. This lets the TTS engine produce connected, natural phrases.
+ const sentences=cleanText.match(/[^.!?।\\n]+[.!?।\\n]*/g)||[cleanText];
+ const queue=[];
+ for(const sentence of sentences){
+  const part=sentence.trim();
+  if(!part)continue;
+  const banglaCount=(part.match(/[\\u0980-\\u09FF]/g)||[]).length;
+  const latinCount=(part.match(/[A-Za-z]/g)||[]).length;
+  const language=banglaCount>=latinCount?"bn":"en";
+  const voice=chooseVoice(language)||chooseVoice(language==="bn"?"en":"bn");
+  if(!voice){status("ফোনে উপযুক্ত বাংলা/English Voice পাওয়া যায়নি। Android Text-to-speech সেটিংসে Voice ইনস্টল করুন।");return;}
   const utterance=new SpeechSynthesisUtterance(part);
-  const voice=previousLanguage==="bn"?(bnVoice||enVoice):(enVoice||bnVoice);
-  utterance.lang=voice.lang;utterance.voice=voice;utterance.rate=1.5;
-  return utterance;
- });
+  utterance.voice=voice;
+  utterance.lang=voice.lang|| (language==="bn"?"bn-BD":"en-IN");
+  utterance.rate=0.96;
+  utterance.pitch=1.02;
+  utterance.volume=1;
+  queue.push(utterance);
+ }
  if(!queue.length){status("পড়ার মতো শব্দ পাওয়া যায়নি।");return;}
  queue.forEach((utterance,index)=>{
-  utterance.onstart=()=>{if(index===0)status(femaleAvailable?"ULTRON Female voice-এ উত্তর পড়ছে...":"Female voice পাওয়া যায়নি, তাই ফোনের স্বাভাবিক বাংলা/English voice-এ উত্তর পড়ছে...");};
+  utterance.onstart=()=>{if(index===0)status("ULTRON স্বাভাবিক কথার ভঙ্গিতে উত্তর পড়ছে...");};
   utterance.onerror=event=>status("ভয়েস চালু হয়নি: "+event.error+". Android Text-to-speech সেটিংস পরীক্ষা করুন।");
   if(index===queue.length-1)utterance.onend=()=>{status("উত্তর শোনা শেষ।");if((liveConversation||wakeStandby)&&!document.hidden){voicePausedForReply=false;try{recognition.start()}catch(e){}}};
   synth.speak(utterance);
