@@ -145,7 +145,7 @@ footer{display:none}
 <div class="settings-area"><section id="settingsSection" class="panel hidden settings-panel"><div class="history-title">⚙️ Settings & Account</div><div id="who" class="muted account-email"></div><div class="settings-shortcuts"><button id="openTasks" class="secondary" type="button">✓ Tasks</button><button id="openHistory" class="secondary" type="button">▤ History</button><button id="openMemory" class="secondary" type="button">✿ Memory</button><button id="openProductivity" class="secondary" type="button">⚡ AI Productivity Tools</button><button id="openResearch" class="secondary" type="button">🌐 Internet & Research Assistant</button><button id="openFiles" class="secondary" type="button">📁 File Manager</button><button id="openBusiness" class="secondary" type="button">💼 Business Manager</button></div><div class="voice-tools"><div class="history-title">🎙️ Voice Assistant</div><label class="muted" for="voiceLanguage">Voice input language</label><select id="voiceLanguage"><option value="bn-BD">বাংলা</option><option value="en-US">English</option></select><div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px"><button id="nativeWakeStart" class="secondary" type="button">▶ Start Hi Siri</button></div><small id="nativeWakeStatus" class="muted">Android অ্যাপে ভয়েস স্বয়ংক্রিয়ভাবে চালু থাকবে।</small></div><div class="chat-actions"><button id="logout" class="secondary action-button" type="button">↪ Logout</button></div><p class="muted">ULTRON AI · Personal AI Assistant</p></section></div>
 <section class="welcome-card" id="welcomeCard"><div class="welcome-robot">🤖</div><div><div class="welcome-title">Hello! 👋</div><div class="welcome-line">I’m <b>ULTRON AI.</b></div><div class="welcome-question">How can I help you today?</div></div></section>
 <nav class="section-tabs" aria-label="ULTRON sections"><button id="dashboardTab" class="tab active" type="button">⌂ <span>Home</span></button><button id="newChatTab" class="tab" type="button">＋ <span>New Chat</span></button><button id="settingsTab" class="tab" type="button">⚙ <span>Settings</span></button></nav>
-<section id="dashboardSection" class="hidden" aria-label="Home"></section>
+<section id="dashboardSection" class="panel hidden" aria-label="Home"><div class="history-title">🌤️ আবহাওয়া</div><div id="dashWeather" class="dashboard-empty">আবহাওয়ার তথ্য লোড হচ্ছে...</div><button id="refreshWeather" class="secondary" type="button" style="margin-top:12px">↻ আবহাওয়া রিফ্রেশ</button></section>
 <section id="businessSection" class="panel hidden task-panel"><button class="secondary backSettings" type="button">← Settings</button>
  <div class="history-title">💼 Business Manager</div>
  <p class="task-subtitle">একাধিক ব্যবসা/প্রজেক্টের আয়-ব্যয়, বিক্রি, কাস্টমার, স্টক ও অর্ডার হিসাব রাখুন।</p>
@@ -385,7 +385,23 @@ async function openConversation(id){
 
 
 function updateDashboard(){}
-function loadDashboardWeather(){}
+let weatherLoaded=false;
+async function loadDashboardWeather(force=false){
+ const host=$("dashWeather");if(!host||weatherLoaded&&!force)return;weatherLoaded=true;
+ if(!navigator.geolocation){host.textContent="এই ব্রাউজারে অবস্থান পাওয়া যায়নি।";return}
+ host.textContent="আবহাওয়া লোড হচ্ছে (Location permission প্রয়োজন)...";
+ navigator.geolocation.getCurrentPosition(async pos=>{
+  try{
+   const lat=pos.coords.latitude,lon=pos.coords.longitude;
+   const url="https://api.open-meteo.com/v1/forecast?latitude="+lat+"&longitude="+lon+"&current=temperature_2m,relative_humidity_2m,apparent_temperature,weather_code,wind_speed_10m&timezone=auto";
+   const res=await fetch(url);if(!res.ok)throw new Error("Weather service unavailable");
+   const data=await res.json(),w=data.current;
+   const labels={0:"পরিষ্কার আকাশ ☀️",1:"প্রায় পরিষ্কার 🌤️",2:"আংশিক মেঘলা ⛅",3:"মেঘলা ☁️",45:"কুয়াশা 🌫️",48:"ঘন কুয়াশা 🌫️",51:"হালকা গুঁড়ি বৃষ্টি 🌦️",53:"গুঁড়ি বৃষ্টি 🌦️",55:"ঘন গুঁড়ি বৃষ্টি 🌧️",61:"হালকা বৃষ্টি 🌦️",63:"বৃষ্টি 🌧️",65:"ভারী বৃষ্টি 🌧️",71:"হালকা তুষার ❄️",80:"বৃষ্টির ঝাপটা 🌦️",81:"বৃষ্টি 🌧️",82:"ভারী বৃষ্টি 🌧️",95:"বজ্রঝড় ⛈️"};
+   host.innerHTML='<div class="dashboard-entry"><b>'+(labels[w.weather_code]||"বর্তমান আবহাওয়া")+'</b></div><div class="dashboard-entry">🌡️ তাপমাত্রা: '+w.temperature_2m+'°C · অনুভূত: '+w.apparent_temperature+'°C</div><div class="dashboard-entry">💧 আর্দ্রতা: '+w.relative_humidity_2m+'% · 💨 বাতাস: '+w.wind_speed_10m+' km/h</div>';
+  }catch(e){host.textContent="আবহাওয়ার তথ্য পাওয়া যায়নি। পরে আবার চেষ্টা করুন।";weatherLoaded=false;}
+ },()=>{host.textContent="আবহাওয়া দেখতে Location permission Allow করুন।";weatherLoaded=false;},{timeout:9000});
+}
+$("refreshWeather").onclick=()=>loadDashboardWeather(true);
 
 
 let taskItems = [];
