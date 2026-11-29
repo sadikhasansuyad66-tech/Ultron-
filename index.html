@@ -128,6 +128,7 @@ footer{display:none}
 
 .productivity-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:12px 0}.productivity-grid button{margin:0;min-height:58px;padding:10px;text-align:left;font-size:12px;line-height:1.4;border:1px solid #34506f;background:linear-gradient(120deg,#142b47,#20204b);border-radius:11px}.productivity-grid button:active{transform:scale(.98)}@media(max-width:360px){.productivity-grid{grid-template-columns:1fr}}
  .voice-tools{margin:14px 0;padding:12px;border:1px solid #294866;border-radius:12px;background:#101e33}.settings-shortcuts{display:grid;grid-template-columns:1fr;gap:8px;margin:12px 0}.settings-shortcuts button{display:block;width:100%;margin:0;padding:12px 14px;text-align:left;font-size:14px;border:1px solid #34506f;background:#14243a;border-radius:10px}.backSettings{width:auto!important;margin:0 0 10px!important;padding:7px 12px!important;font-size:12px!important}
+.controlCenterSection select,.settings-panel select{width:100%;padding:10px;margin:6px 0;background:#081323;color:#eef8ff;border:1px solid #34506f;border-radius:9px}.voice-tools label{display:block;margin:8px 0;color:#c8d9eb;font-size:13px}.light-theme{background:linear-gradient(145deg,#e8f1ff,#f7f8ff)!important;color:#15213c!important}.light-theme #chatPanel{background:#f7f8ff!important;color:#15213c!important}.light-theme .panel,.light-theme .task-panel{background:#fff!important;color:#15213c!important;border-color:#c7d5ea!important}.light-theme .voice-tools,.light-theme .task-form{background:#eef3fb!important;color:#15213c!important;border-color:#c7d5ea!important}.light-theme input,.light-theme textarea,.light-theme select{background:#fff!important;color:#15213c!important;border-color:#bdcce0!important}.light-theme .muted,.light-theme .task-subtitle{color:#53647e!important}.light-theme .backSettings{color:#fff!important}
 </style>
 </head>
 <body><main class="wrap">
@@ -136,13 +137,20 @@ footer{display:none}
 <h2>লগইন / রেজিস্ট্রেশন</h2>
 <input id="email" type="email" placeholder="ইমেইল" autocomplete="email">
 <input id="password" type="password" placeholder="পাসওয়ার্ড (কমপক্ষে ৬ অক্ষর)" autocomplete="current-password">
-<div class="row"><button id="login">Login</button><button id="signup" class="secondary">Create account</button></div>
+<div class="row"><button id="login">Login</button><button id="signup" class="secondary">Create account</button></div><button id="googleLogin" class="secondary" type="button">Continue with Google</button>
 <button id="reset" class="secondary">পাসওয়ার্ড ভুলে গেছেন?</button>
 <p id="authStatus" class="muted"></p>
 </section>
 <section id="chatPanel" class="panel hidden">
 
-<div class="settings-area"><section id="settingsSection" class="panel hidden settings-panel"><div class="history-title">⚙️ Settings & Account</div><div id="who" class="muted account-email"></div><div class="settings-shortcuts"><button id="openTasks" class="secondary" type="button">✓ Tasks</button><button id="openHistory" class="secondary" type="button">▤ History</button><button id="openMemory" class="secondary" type="button">✿ Memory</button><button id="openProductivity" class="secondary" type="button">⚡ AI Productivity Tools</button><button id="openResearch" class="secondary" type="button">🌐 Internet & Research Assistant</button><button id="openFiles" class="secondary" type="button">📁 File Manager</button><button id="openBusiness" class="secondary" type="button">💼 Business Manager</button></div><div class="voice-tools"><div class="history-title">🎙️ Voice Assistant</div><label class="muted" for="voiceLanguage">Voice input language</label><select id="voiceLanguage"><option value="bn-BD">বাংলা</option><option value="en-US">English</option></select><div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px"><button id="nativeWakeStart" class="secondary" type="button">▶ Start Hi Siri</button></div><small id="nativeWakeStatus" class="muted">Android অ্যাপে ভয়েস স্বয়ংক্রিয়ভাবে চালু থাকবে।</small></div><div class="chat-actions"><button id="logout" class="secondary action-button" type="button">↪ Logout</button></div><p class="muted">ULTRON AI · Personal AI Assistant</p></section></div>
+<div class="settings-area"><section id="settingsSection" class="panel hidden settings-panel"><div class="history-title">⚙️ Settings & Account</div><div id="who" class="muted account-email"></div><div class="settings-shortcuts"><button id="openTasks" class="secondary" type="button">✓ Tasks</button><button id="openHistory" class="secondary" type="button">▤ History</button><button id="openMemory" class="secondary" type="button">✿ Memory</button><button id="openProductivity" class="secondary" type="button">⚡ AI Productivity Tools</button><button id="openResearch" class="secondary" type="button">🌐 Internet & Research Assistant</button><button id="openFiles" class="secondary" type="button">📁 File Manager</button><button id="openBusiness" class="secondary" type="button">💼 Business Manager</button><button id="openControlCenter" class="secondary" type="button">🎛️ AI Control Center</button></div><div class="voice-tools"><div class="history-title">🎙️ Voice Assistant</div><label class="muted" for="voiceLanguage">Voice input language</label><select id="voiceLanguage"><option value="bn-BD">বাংলা</option><option value="en-US">English</option></select><div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px"><button id="nativeWakeStart" class="secondary" type="button">▶ Start Hi Siri</button></div><small id="nativeWakeStatus" class="muted">Android অ্যাপে ভয়েস স্বয়ংক্রিয়ভাবে চালু থাকবে।</small></div><div class="chat-actions"><button id="logout" class="secondary action-button" type="button">↪ Logout</button></div><p class="muted">ULTRON AI · Personal AI Assistant</p></section><section id="controlCenterSection" class="panel hidden settings-panel"><button class="secondary backSettings" type="button">← Settings</button><div class="history-title">🎛️ AI Control Center</div><p class="muted">ULTRON-এর ভয়েস, ভাষা, থিম, ব্যক্তিত্ব ও নোটিফিকেশন নিয়ন্ত্রণ করুন।</p>
+<div class="voice-tools"><b>🌐 ভাষা</b><label class="muted" for="voiceLanguage">Voice recognition language</label><select id="voiceLanguage"><option value="bn-BD">বাংলা</option><option value="en-US">English</option></select></div>
+<div class="voice-tools"><b>🎨 Theme</b><select id="uiTheme"><option value="dark">Dark</option><option value="light">Light</option></select></div>
+<div class="voice-tools"><b>🧠 AI Personality</b><select id="aiPersonality"><option value="balanced">Balanced Assistant</option><option value="friendly">Friendly & Encouraging</option><option value="professional">Professional & Concise</option><option value="creative">Creative & Imaginative</option></select></div>
+<div class="voice-tools"><b>🔊 Voice selection</b><select id="ttsVoice"><option value="">Automatic voice</option></select><button id="testTtsVoice" class="secondary" type="button">▶ Test voice</button><label><input id="spokenReplies" type="checkbox" checked style="width:auto;margin-right:8px">Read AI replies aloud</label></div>
+<div class="voice-tools"><b>🔔 Notifications</b><button id="enableNotifications" class="secondary" type="button">Enable browser notifications</button><small id="notificationStatus" class="muted">Notification permission status is not checked.</small></div>
+<div class="voice-tools"><b>🔐 Privacy & security</b><label><input id="confirmBeforeVoice" type="checkbox" style="width:auto;margin-right:8px">Ask before starting voice recognition</label><p class="muted">API keys remain on the server. Never share your password or private keys. Memory controls are available in Settings → Memory.</p></div>
+<div id="controlCenterStatus" class="task-status" aria-live="polite"></div></section></div>
 <section class="welcome-card" id="welcomeCard"><div class="welcome-robot">🤖</div><div><div class="welcome-title">Hello! 👋</div><div class="welcome-line">I’m <b>ULTRON AI.</b></div><div class="welcome-question">How can I help you today?</div></div></section>
 <nav class="section-tabs" aria-label="ULTRON sections"><button id="dashboardTab" class="tab active" type="button">⌂ <span>Home</span></button><button id="newChatTab" class="tab" type="button">＋ <span>New Chat</span></button><button id="settingsTab" class="tab" type="button">⚙ <span>Settings</span></button></nav>
 <section id="dashboardSection" class="panel hidden" aria-label="Home"><div class="history-title">🌤️ আবহাওয়া</div><div id="dashWeather" class="dashboard-empty">আবহাওয়ার তথ্য লোড হচ্ছে...</div><button id="refreshWeather" class="secondary" type="button" style="margin-top:12px">↻ আবহাওয়া রিফ্রেশ</button></section>
@@ -276,10 +284,10 @@ let historyLoadedFor = null;
 let historyItems = [];
 let memoryItems = [];
 const $ = id => document.getElementById(id);
-function showSection(name){const ids={dashboard:"dashboardSection",tasks:"tasksSection",history:"historySection",memory:"memorySection",productivity:"productivitySection",research:"researchSection",files:"filesSection",business:"businessSection",settings:"settingsSection"};for(const [key,id] of Object.entries(ids))$(id).classList.toggle("hidden",name==="chat"||key!==name);$("dashboardTab").classList.toggle("active",name==="dashboard");$("newChatTab").classList.toggle("active",name==="chat");$("settingsTab").classList.toggle("active",["settings","tasks","history","memory","productivity","research","files","business"].includes(name));}
+function showSection(name){const ids={dashboard:"dashboardSection",tasks:"tasksSection",history:"historySection",memory:"memorySection",productivity:"productivitySection",research:"researchSection",files:"filesSection",business:"businessSection",settings:"settingsSection",controlCenter:"controlCenterSection"};for(const [key,id] of Object.entries(ids))$(id).classList.toggle("hidden",name==="chat"||key!==name);$("dashboardTab").classList.toggle("active",name==="dashboard");$("newChatTab").classList.toggle("active",name==="chat");$("settingsTab").classList.toggle("active",["settings","tasks","history","memory","productivity","research","files","business"].includes(name));}
 $("dashboardTab").onclick=()=>{showSection("dashboard");updateDashboard()};$("newChatTab").onclick=()=>{conversationId=null;$("messages").innerHTML="";$("welcomeCard").classList.remove("hidden");showSection("dashboard");status("নতুন চ্যাট শুরু হয়েছে।");renderHistory();$("prompt").focus()};$("openTasks").onclick=()=>{showSection("tasks");loadTasks()};$("openHistory").onclick=()=>showSection("history");$("openMemory").onclick=()=>showSection("memory");$("openProductivity").onclick=()=>showSection("productivity");
 $("openResearch").onclick=()=>showSection("research");
-$("openFiles").onclick=()=>showSection("files");$("openBusiness").onclick=()=>{showSection("business");loadBusinessProjects()};
+$("openFiles").onclick=()=>showSection("files");$("openBusiness").onclick=()=>{showSection("business");loadBusinessProjects()};$("openControlCenter").onclick=()=>{showSection("controlCenter");loadControlCenterSettings()};document.querySelectorAll(".backSettings").forEach(b=>b.onclick=()=>showSection("settings"));
 function launchSearch(engine){const q=$("researchQuery").value.trim();if(!q){$("researchQuery").focus();status("আগে সার্চের বিষয় লিখুন।");return}const base=engine==="bing"?"https://www.bing.com/search?q=":"https://www.google.com/search?q=";window.open(base+encodeURIComponent(q),"_blank","noopener");}
 $("googleSearch").onclick=()=>launchSearch("google");
 $("bingSearch").onclick=()=>launchSearch("bing");
@@ -509,7 +517,7 @@ async function refreshSession(){
 $("signup").onclick=async()=>{const email=$("email").value.trim(),password=$("password").value; if(!email||password.length<6)return authMessage("সঠিক ইমেইল ও কমপক্ষে ৬ অক্ষরের পাসওয়ার্ড দিন।");authMessage("অ্যাকাউন্ট তৈরি হচ্ছে...");const {error}=await client.auth.signUp({email,password});authMessage(error?error.message:"রেজিস্ট্রেশন অনুরোধ পাঠানো হয়েছে। ইমেইল নিশ্চিত করে লগইন করুন।")};
 $("login").onclick=async()=>{const email=$("email").value.trim(),password=$("password").value;if(!email||!password){authMessage("ইমেইল ও পাসওয়ার্ড লিখুন।");return}authMessage("লগইন হচ্ছে...");$("login").disabled=true;try{const {error}=await client.auth.signInWithPassword({email,password});if(error){authMessage("Login failed: "+error.message);return}authMessage("লগইন সফল হয়েছে।");await refreshSession()}catch(e){authMessage("Login error: "+(e?.message||String(e)))}finally{$("login").disabled=false}};
 $("reset").onclick=async()=>{const email=$("email").value.trim();if(!email)return authMessage("আগে ইমেইল লিখুন।");const {error}=await client.auth.resetPasswordForEmail(email);authMessage(error?error.message:"পাসওয়ার্ড রিসেটের ইমেইল পাঠানো হয়েছে।")};
-$("logout").onclick=async()=>{await client.auth.signOut();conversationId=null;await refreshSession()};
+$("googleLogin").onclick=async()=>{const {error}=await client.auth.signInWithOAuth({provider:"google",options:{redirectTo:location.href}});if(error)authMessage("Google login failed: "+error.message)};$("logout").onclick=async()=>{await client.auth.signOut();conversationId=null;await refreshSession()};
 
 $("historySearch").addEventListener("input",renderHistory);
 $("refreshHistory").onclick=loadHistory;
@@ -518,7 +526,7 @@ $("send").onclick=async()=>{
  const {data:{session}}=await client.auth.getSession();if(!session){status("আগে লগইন করুন।");return}
  addMessage("user",text);$("prompt").value="";$("send").disabled=true;status("ULTRON উত্তর তৈরি করছে...");
  try{
-  const {data,error}=await client.functions.invoke("gemini-chat",{body:{messages:[{role:"user",content:text}],conversationId,deviceLocalDate:new Date().toLocaleString("bn-BD",{weekday:"long",year:"numeric",month:"long",day:"numeric",hour:"2-digit",minute:"2-digit",timeZoneName:"short"})}});
+  const personality=(()=>{try{return localStorage.getItem("ultron_personality")||"balanced"}catch(e){return "balanced"}})();const styleGuide={friendly:"Respond warmly and encouragingly.",professional:"Respond professionally and concisely.",creative:"Use creative ideas while remaining accurate.",balanced:"Be a balanced, helpful assistant."}[personality];\n  const {data,error}=await client.functions.invoke("gemini-chat",{body:{messages:[{role:"user",content:"[Assistant style: "+styleGuide+"]\\n\\n"+text}],conversationId,deviceLocalDate:new Date().toLocaleString("bn-BD",{weekday:"long",year:"numeric",month:"long",day:"numeric",hour:"2-digit",minute:"2-digit",timeZoneName:"short"})}});
   if(error)throw error;
   if(!data||!data.reply)throw new Error(data?.error||"সার্ভার থেকে উত্তর পাওয়া যায়নি।");
   conversationId=data.conversationId||conversationId;lastAssistantReply=data.reply;addMessage("assistant",data.reply);speakReply(data.reply);await loadHistory();
@@ -603,8 +611,29 @@ document.addEventListener("visibilitychange",()=>{
  if(document.hidden){try{recognition.stop();}catch(e){}}
  else{try{recognition.start();}catch(e){}}
 });
+function loadControlCenterSettings(){
+ const get=(k,d)=>{try{return localStorage.getItem("ultron_"+k)??d}catch(e){return d}};
+ $("uiTheme").value=get("theme","dark");document.body.classList.toggle("light-theme",$("uiTheme").value==="light");
+ $("aiPersonality").value=get("personality","balanced");$("spokenReplies").checked=get("spokenReplies","true")==="true";$("confirmBeforeVoice").checked=get("confirmVoice","false")==="true";
+ $("notificationStatus").textContent="Permission: "+("Notification" in window?Notification.permission:"not supported");
+ populateTtsVoices();
+}
+function saveControlSetting(key,value){try{localStorage.setItem("ultron_"+key,String(value));$("controlCenterStatus").textContent="সেটিংস সংরক্ষণ হয়েছে।"}catch(e){$("controlCenterStatus").textContent="সেটিংস সংরক্ষণ করা যায়নি।"}}
+function populateTtsVoices(){
+ const sel=$("ttsVoice"),saved=(()=>{try{return localStorage.getItem("ultron_ttsVoice")||""}catch(e){return ""}})(),voices=("speechSynthesis" in window)?speechSynthesis.getVoices():[];
+ sel.innerHTML='<option value="">Automatic voice</option>'+voices.map((v,i)=>'<option value="'+i+'">'+String(v.name).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]))+' ('+v.lang+')</option>').join("");
+ if(saved&&Number.isInteger(Number(saved))&&voices[Number(saved)])sel.value=saved;
+}
+$("uiTheme").onchange=()=>{document.body.classList.toggle("light-theme",$("uiTheme").value==="light");saveControlSetting("theme",$("uiTheme").value)};
+$("aiPersonality").onchange=()=>saveControlSetting("personality",$("aiPersonality").value);
+$("spokenReplies").onchange=()=>saveControlSetting("spokenReplies",$("spokenReplies").checked);
+$("confirmBeforeVoice").onchange=()=>saveControlSetting("confirmVoice",$("confirmBeforeVoice").checked);
+$("ttsVoice").onchange=()=>saveControlSetting("ttsVoice",$("ttsVoice").value);
+if("speechSynthesis" in window){speechSynthesis.onvoiceschanged=populateTtsVoices;setTimeout(populateTtsVoices,400)}
+$("testTtsVoice").onclick=()=>{if(!("speechSynthesis" in window))return $("controlCenterStatus").textContent="এই ডিভাইসে Text-to-Speech নেই।";const u=new SpeechSynthesisUtterance("Hello, I am ULTRON AI.");const v=speechSynthesis.getVoices()[$("ttsVoice").value];if(v)u.voice=v;speechSynthesis.cancel();speechSynthesis.speak(u)};
+$("enableNotifications").onclick=async()=>{if(!("Notification" in window)){$("notificationStatus").textContent="এই ব্রাউজারে Notification সমর্থিত নয়।";return}try{const p=await Notification.requestPermission();$("notificationStatus").textContent="Permission: "+p;if(p==="granted")new Notification("ULTRON AI",{body:"Notifications enabled."})}catch(e){$("notificationStatus").textContent="Permission request failed: "+e.message}};
 function speakReply(text, voiceRetry=0) {
- if (!("speechSynthesis" in window) || !window.SpeechSynthesisUtterance) {
+ if($("spokenReplies")&&!$("spokenReplies").checked)return;\n if (!("speechSynthesis" in window) || !window.SpeechSynthesisUtterance) {
   status("এই ব্রাউজারে Text-to-Speech নেই। Android Chrome ব্যবহার করুন।"); return;
  }
  const cleanText=String(text||"").replace(/[\p{P}\p{S}]/gu," ").replace(/\s+/g," ").trim();
