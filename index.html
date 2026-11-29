@@ -702,7 +702,7 @@ function runVoiceCommand(rawText,wakeAlreadyDetected=false){
   else status("Bluetooth settings খুলতে ULTRON Android APK ব্যবহার করুন।");return;
  }
  // Android app launcher: supported in the installed ULTRON APK.
- const appMatch=command.match(/^(?:open|launch|চালু করো|খোলো|খুলুন)?\\s*(camera|ক্যামেরা|youtube|ইউটিউব|chrome|ক্রোম|maps|map|ম্যাপ|phone|ফোন|dialer|messages|message|মেসেজ|clock|ঘড়ি|ঘড়ি|settings|সেটিংস)\\s*(?:app)?\\s*(?:open|খুলুন|খোলো)?$/i);
+ const appMatch=command.match(/^(?:open|launch|চালু করো|খোলো|খুলুন)?\s*(camera|ক্যামেরা|youtube|ইউটিউব|chrome|ক্রোম|maps|map|ম্যাপ|phone|ফোন|dialer|messages|message|মেসেজ|clock|ঘড়ি|ঘড়ি|settings|সেটিংস)\s*(?:app)?\s*(?:open|খুলুন|খোলো)?$/i);
  if(appMatch){
   const raw=appMatch[1].toLowerCase();
   const app=({"ক্যামেরা":"camera","youtube":"youtube","ইউটিউব":"youtube","chrome":"chrome","ক্রোম":"chrome","maps":"maps","map":"maps","ম্যাপ":"maps","phone":"phone","ফোন":"phone","dialer":"phone","messages":"messages","message":"messages","মেসেজ":"messages","clock":"clock","ঘড়ি":"clock","ঘড়ি":"clock","settings":"settings","সেটিংস":"settings"})[raw]||raw;
@@ -711,8 +711,8 @@ function runVoiceCommand(rawText,wakeAlreadyDetected=false){
   return;
  }
  // Alarm requests open Android's own alarm confirmation screen.
- const alarmMatch=command.match(/(?:set\\s+)?alarm\\s+(?:at\\s+)?(\\d{1,2})(?::(\\d{1,2}))?\\s*(am|pm)?/i)
-  || command.match(/(\\d{1,2})(?::(\\d{1,2}))?\\s*(am|pm)?\\s*(?:এ|বাজে)?\\s*(?:অ্যালার্ম|alarm)/i);
+ const alarmMatch=command.match(/(?:set\s+)?alarm\s+(?:at\s+)?(\d{1,2})(?::(\d{1,2}))?\s*(am|pm)?/i)
+  || command.match(/(\d{1,2})(?::(\d{1,2}))?\s*(am|pm)?\s*(?:এ|বাজে)?\s*(?:অ্যালার্ম|alarm)/i);
  if(alarmMatch){
   let hour=Number(alarmMatch[1]), minute=Number(alarmMatch[2]||0), meridiem=(alarmMatch[3]||"").toLowerCase();
   if(meridiem==="pm"&&hour<12)hour+=12;
