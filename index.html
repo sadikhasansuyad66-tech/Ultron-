@@ -126,6 +126,7 @@ footer{display:none}
 .dashboard-empty{font-size:11px;color:#9bb0c8;padding:5px 0}
 @media(max-width:430px){.dashboard-lists{grid-template-columns:1fr}.dashboard-stat b{font-size:19px}}
 
+.productivity-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:12px 0}.productivity-grid button{margin:0;min-height:58px;padding:10px;text-align:left;font-size:12px;line-height:1.4;border:1px solid #34506f;background:linear-gradient(120deg,#142b47,#20204b);border-radius:11px}.productivity-grid button:active{transform:scale(.98)}@media(max-width:360px){.productivity-grid{grid-template-columns:1fr}}
  .voice-tools{margin:14px 0;padding:12px;border:1px solid #294866;border-radius:12px;background:#101e33}.settings-shortcuts{display:grid;grid-template-columns:1fr;gap:8px;margin:12px 0}.settings-shortcuts button{display:block;width:100%;margin:0;padding:12px 14px;text-align:left;font-size:14px;border:1px solid #34506f;background:#14243a;border-radius:10px}.backSettings{width:auto!important;margin:0 0 10px!important;padding:7px 12px!important;font-size:12px!important}
 </style>
 </head>
@@ -141,7 +142,7 @@ footer{display:none}
 </section>
 <section id="chatPanel" class="panel hidden">
 
-<div class="settings-area"><section id="settingsSection" class="panel hidden settings-panel"><div class="history-title">⚙️ Settings & Account</div><div id="who" class="muted account-email"></div><div class="settings-shortcuts"><button id="openTasks" class="secondary" type="button">✓ Tasks</button><button id="openHistory" class="secondary" type="button">▤ History</button><button id="openMemory" class="secondary" type="button">✿ Memory</button></div><div class="voice-tools"><div class="history-title">🎙️ Voice Assistant</div><label class="muted" for="voiceLanguage">Voice input language</label><select id="voiceLanguage"><option value="bn-BD">বাংলা</option><option value="en-US">English</option></select><div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px"><button id="nativeWakeStart" class="secondary" type="button">▶ Start Hi Siri</button></div><small id="nativeWakeStatus" class="muted">Android অ্যাপে ভয়েস স্বয়ংক্রিয়ভাবে চালু থাকবে।</small></div><div class="chat-actions"><button id="logout" class="secondary action-button" type="button">↪ Logout</button></div><p class="muted">ULTRON AI · Personal AI Assistant</p></section></div>
+<div class="settings-area"><section id="settingsSection" class="panel hidden settings-panel"><div class="history-title">⚙️ Settings & Account</div><div id="who" class="muted account-email"></div><div class="settings-shortcuts"><button id="openTasks" class="secondary" type="button">✓ Tasks</button><button id="openHistory" class="secondary" type="button">▤ History</button><button id="openMemory" class="secondary" type="button">✿ Memory</button><button id="openProductivity" class="secondary" type="button">⚡ AI Productivity Tools</button></div><div class="voice-tools"><div class="history-title">🎙️ Voice Assistant</div><label class="muted" for="voiceLanguage">Voice input language</label><select id="voiceLanguage"><option value="bn-BD">বাংলা</option><option value="en-US">English</option></select><div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px"><button id="nativeWakeStart" class="secondary" type="button">▶ Start Hi Siri</button></div><small id="nativeWakeStatus" class="muted">Android অ্যাপে ভয়েস স্বয়ংক্রিয়ভাবে চালু থাকবে।</small></div><div class="chat-actions"><button id="logout" class="secondary action-button" type="button">↪ Logout</button></div><p class="muted">ULTRON AI · Personal AI Assistant</p></section></div>
 <section class="welcome-card" id="welcomeCard"><div class="welcome-robot">🤖</div><div><div class="welcome-title">Hello! 👋</div><div class="welcome-line">I’m <b>ULTRON AI.</b></div><div class="welcome-question">How can I help you today?</div></div></section>
 <nav class="section-tabs" aria-label="ULTRON sections"><button id="dashboardTab" class="tab active" type="button">⌂ <span>Home</span></button><button id="newChatTab" class="tab" type="button">＋ <span>New Chat</span></button><button id="settingsTab" class="tab" type="button">⚙ <span>Settings</span></button></nav>
 <section id="dashboardSection" class="panel dashboard-panel">
@@ -173,6 +174,23 @@ footer{display:none}
  <div id="memoryStatus" class="muted" aria-live="polite"></div>
  <div id="memoryList" style="display:grid;gap:6px;margin-top:8px"></div>
 </section>
+<section id="productivitySection" class="panel hidden task-panel"><button class="secondary backSettings" type="button">← Settings</button>
+ <div class="history-title">⚡ AI Productivity Tools</div>
+ <p class="task-subtitle">যে কাজটি করতে চান সেটি নির্বাচন করুন। ULTRON AI চ্যাটে কাজটি সম্পন্ন করতে সাহায্য করবে।</p>
+ <div class="productivity-grid">
+  <button type="button" data-productivity="email">✉️ ইমেইল ও মেসেজ লেখা</button>
+  <button type="button" data-productivity="document">📄 প্রফেশনাল ডকুমেন্ট</button>
+  <button type="button" data-productivity="social">📱 সোশ্যাল মিডিয়া পোস্ট</button>
+  <button type="button" data-productivity="translate">🌐 ভাষা অনুবাদ</button>
+  <button type="button" data-productivity="summarize">📝 বড় ডকুমেন্টের সারাংশ</button>
+  <button type="button" data-productivity="report">📊 রিপোর্ট তৈরি</button>
+  <button type="button" data-productivity="business">💼 ব্যবসায়িক পরিকল্পনা</button>
+  <button type="button" data-productivity="math">➗ গণিত সমাধান</button>
+  <button type="button" data-productivity="code">💻 প্রোগ্রামিং কোড তৈরি</button>
+  <button type="button" data-productivity="debug">🛠️ কোড ব্যাখ্যা ও Error Fix</button>
+ </div>
+ <p class="task-subtitle">টুল বেছে নিলে চ্যাটে একটি নির্দেশনা আসবে। প্রয়োজনীয় তথ্য যোগ করে Send চাপুন।</p>
+</section>
 <section id="historySection" class="panel hidden history-panel"><button class="secondary backSettings" type="button">← Settings</button>
  <div class="history-title">📚 আগের কথোপকথন</div>
  <div class="history-tools"><input id="historySearch" type="search" placeholder="চ্যাট খুঁজুন..." aria-label="চ্যাট খুঁজুন"><button id="refreshHistory" class="secondary" type="button">↻</button></div>
@@ -195,8 +213,8 @@ let historyLoadedFor = null;
 let historyItems = [];
 let memoryItems = [];
 const $ = id => document.getElementById(id);
-function showSection(name){const ids={dashboard:"dashboardSection",tasks:"tasksSection",history:"historySection",memory:"memorySection",settings:"settingsSection"};for(const [key,id] of Object.entries(ids))$(id).classList.toggle("hidden",name==="chat"||key!==name);$("dashboardTab").classList.toggle("active",name==="dashboard");$("newChatTab").classList.toggle("active",name==="chat");$("settingsTab").classList.toggle("active",["settings","tasks","history","memory"].includes(name));}
-$("dashboardTab").onclick=()=>{showSection("dashboard");updateDashboard()};$("newChatTab").onclick=()=>{conversationId=null;$("messages").innerHTML="";$("welcomeCard").classList.remove("hidden");showSection("dashboard");status("নতুন চ্যাট শুরু হয়েছে।");renderHistory();$("prompt").focus()};$("openTasks").onclick=()=>{showSection("tasks");loadTasks()};$("openHistory").onclick=()=>showSection("history");$("openMemory").onclick=()=>showSection("memory");document.querySelectorAll(".backSettings").forEach(b=>b.onclick=()=>showSection("settings"));$("settingsTab").onclick=()=>showSection("settings");
+function showSection(name){const ids={dashboard:"dashboardSection",tasks:"tasksSection",history:"historySection",memory:"memorySection",productivity:"productivitySection",settings:"settingsSection"};for(const [key,id] of Object.entries(ids))$(id).classList.toggle("hidden",name==="chat"||key!==name);$("dashboardTab").classList.toggle("active",name==="dashboard");$("newChatTab").classList.toggle("active",name==="chat");$("settingsTab").classList.toggle("active",["settings","tasks","history","memory","productivity"].includes(name));}
+$("dashboardTab").onclick=()=>{showSection("dashboard");updateDashboard()};$("newChatTab").onclick=()=>{conversationId=null;$("messages").innerHTML="";$("welcomeCard").classList.remove("hidden");showSection("dashboard");status("নতুন চ্যাট শুরু হয়েছে।");renderHistory();$("prompt").focus()};$("openTasks").onclick=()=>{showSection("tasks");loadTasks()};$("openHistory").onclick=()=>showSection("history");$("openMemory").onclick=()=>showSection("memory");$("openProductivity").onclick=()=>showSection("productivity");const productivityPrompts={email:"তুমি একজন পেশাদার লেখার সহকারী। আমার জন্য একটি সুন্দর, স্পষ্ট ও উপযুক্ত ইমেইল বা মেসেজ লিখে দাও। প্রাপক, উদ্দেশ্য, বিষয় ও টোন অনুযায়ী লিখবে।",document:"আমার দেওয়া তথ্য দিয়ে একটি প্রফেশনাল ডকুমেন্ট তৈরি করো। শিরোনাম, বিভাগ, পরিষ্কার বিন্যাস এবং প্রয়োজনমতো তালিকা ব্যবহার করো।",social:"আমার জন্য একটি আকর্ষণীয় সোশ্যাল মিডিয়া পোস্ট তৈরি করো। প্ল্যাটফর্ম, বিষয়, লক্ষ্য দর্শক ও টোন অনুযায়ী ক্যাপশন, হ্যাশট্যাগ এবং Call to Action দাও।",translate:"নিচের লেখাটি নির্দিষ্ট লক্ষ্য ভাষায় স্বাভাবিক ও নির্ভুলভাবে অনুবাদ করো। মূল অর্থ ও টোন বজায় রাখবে।",summarize:"আমি যে ডকুমেন্ট বা লেখা দেব, সেটির মূল বিষয়, গুরুত্বপূর্ণ তথ্য, সিদ্ধান্ত ও করণীয় পয়েন্ট আকারে সংক্ষেপ করো।",report:"আমার দেওয়া তথ্যের ভিত্তিতে একটি প্রফেশনাল রিপোর্ট তৈরি করো। Executive Summary, মূল বিশ্লেষণ, ফলাফল এবং সুপারিশ রাখো।",business:"আমার ব্যবসার জন্য বাস্তবসম্মত ব্যবসায়িক পরিকল্পনা তৈরি করো। লক্ষ্য, বাজার, গ্রাহক, পণ্য/সেবা, মার্কেটিং, পরিচালনা, খরচ, আয় ও ঝুঁকি অন্তর্ভুক্ত করো।",math:"আমার গণিতের সমস্যাটি ধাপে ধাপে সমাধান করো। প্রতিটি ধাপ সহজ ভাষায় ব্যাখ্যা করে শেষে উত্তর যাচাই করো।",code:"আমার প্রয়োজন অনুযায়ী পরিষ্কার, নিরাপদ ও কাজের প্রোগ্রামিং কোড তৈরি করো। ব্যবহৃত ভাষা, প্রয়োজনীয় ফাইল এবং চালানোর নির্দেশনাও দাও।",debug:"আমার দেওয়া কোড ব্যাখ্যা করো, Error-এর কারণ শনাক্ত করো এবং সংশোধিত সম্পূর্ণ কোড দাও। কী পরিবর্তন করেছ তাও বুঝিয়ে বলো।"};document.querySelectorAll("[data-productivity]").forEach(button=>button.onclick=()=>{showSection("chat");$("welcomeCard").classList.add("hidden");$("prompt").value=productivityPrompts[button.dataset.productivity]||"";$("prompt").focus();status("টুলের নির্দেশনা প্রস্তুত। প্রয়োজনীয় তথ্য যোগ করে Send চাপুন।");});document.querySelectorAll(".backSettings").forEach(b=>b.onclick=()=>showSection("settings"));$("settingsTab").onclick=()=>showSection("settings");
 function authMessage(t){$("authStatus").textContent=t}
 function status(t){$("status").textContent=t}
 function addMessage(role,text){$("welcomeCard").classList.add("hidden");const d=document.createElement("div");d.className="msg "+(role==="user"?"user":"bot");d.textContent=text;$("messages").appendChild(d);$("messages").scrollTop=$("messages").scrollHeight}
@@ -439,7 +457,7 @@ function runVoiceCommand(rawText){
  if(/^(open)?(settings|সেটিংস)(খুলুন)?$/.test(compact)){$("settingsTab").click();status("Settings খুলেছি।");return;}
  if(/^(open)?(tasks?|কাজ|টাস্ক)(খুলুন)?$/.test(compact)){$("settingsTab").click();$("openTasks").click();status("Tasks খুলেছি।");return;}
  if(/^(open)?(history|হিস্ট্রি|আগেরচ্যাট)(খুলুন)?$/.test(compact)){$("settingsTab").click();$("openHistory").click();status("History খুলেছি।");return;}
- if(/^(open)?(memory|মেমোরি)(খুলুন)?$/.test(compact)){$("settingsTab").click();$("openMemory").click();status("Memory খুলেছি।");return;}
+ if(/^(open)?(memory|মেমোরি)(খুলুন)?$/.test(compact)){$("settingsTab").click();$("openMemory").click();status("Memory খুলেছি।");return;}if(/^(open)?(productivity|tools|প্রোডাক্টিভিটি|টুলস)(খুলুন)?$/.test(compact)){$("settingsTab").click();$("openProductivity").click();status("Productivity Tools খুলেছি।");return;}
  if(/^(open)?(home|হোম)(খুলুন)?$/.test(compact)){$("dashboardTab").click();status("Home খুলেছি।");return;}
  if(wake){$("prompt").value=command;$("send").click();return;}
  $("prompt").value=wake?command:spoken;$("send").click();status("আপনার কথা স্বয়ংক্রিয়ভাবে পাঠানো হচ্ছে...");
