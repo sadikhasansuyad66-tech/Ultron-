@@ -35,7 +35,7 @@ class WakeWordService : Service(), RecognitionListener {
     override fun onCreate() {
         super.onCreate()
         createChannel()
-        startForeground(NOTIFICATION_ID, notification("“Hi Emma” শোনার জন্য প্রস্তুত"))
+        startForeground(NOTIFICATION_ID, notification("“Hima” শোনার জন্য প্রস্তুত"))
     }
 
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
@@ -90,10 +90,10 @@ class WakeWordService : Service(), RecognitionListener {
         if (!awaitingCommand && !wakeHandled) {
             updateNotification("শুনেছি: " + text.take(45))
         }
-        val wake = normalized.contains("hi emma") ||
-            normalized.contains("hi emma") ||
-            normalized.contains("হাই এমা") ||
-            normalized.contains("হাই এমা") ||
+        val wake = normalized.contains("hima") ||
+            normalized.contains("hima") ||
+            normalized.contains("হিমা") ||
+            normalized.contains("হিমা") ||
             normalized.contains("হেই আল্ট্রন") ||
             normalized.contains("হে আল্ট্রন")
 
@@ -156,7 +156,7 @@ class WakeWordService : Service(), RecognitionListener {
         scheduleRestart()
     }
     override fun onReadyForSpeech(params: Bundle?) {
-        updateNotification(if (awaitingCommand) "আপনার কমান্ড শুনছে" else "“Hi Emma” শুনছে")
+        updateNotification(if (awaitingCommand) "আপনার কমান্ড শুনছে" else "“Hima” শুনছে")
     }
     override fun onBeginningOfSpeech() {}
     override fun onRmsChanged(rmsdB: Float) {}
