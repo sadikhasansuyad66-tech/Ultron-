@@ -90,7 +90,11 @@ class WakeWordService : Service(), RecognitionListener {
         if (!awaitingCommand && !wakeHandled) {
             updateNotification("শুনেছি: " + text.take(45))
         }
-        val wake = normalized.contains("hi siri") ||
+        val wake = normalized.contains("hey ultron") ||
+            normalized.contains("hey altron") ||
+            normalized.contains("হেই আলট্রন") ||
+            normalized.contains("হে আলট্রন") ||
+            normalized.contains("hi siri") ||
             normalized.contains("hey siri") ||
             normalized.contains("হাই সিরি") ||
             normalized.contains("হেই সিরি")
@@ -98,7 +102,7 @@ class WakeWordService : Service(), RecognitionListener {
         if (wake && !wakeHandled) {
             wakeHandled = true
             val command = text.replace(
-                Regex("(?i)hi\\s*siri|hey\\s*siri|হাই\\s*সিরি|হেই\\s*সিরি"),
+                Regex("(?i)hey\\s*ultron|hey\\s*altron|হেই\\s*আলট্রন|হে\\s*আলট্রন|hi\\s*siri|hey\\s*siri|হাই\\s*সিরি|হেই\\s*সিরি"),
                 ""
             ).trim()
             if (command.isNotBlank()) {
