@@ -165,6 +165,11 @@ class MainActivity : ComponentActivity() {
                                 "chrome" -> listOf("com.android.chrome", "com.chrome.beta")
                                 "youtube" -> listOf("com.google.android.youtube")
                                 "maps" -> listOf("com.google.android.apps.maps")
+                                "whatsapp" -> listOf("com.whatsapp", "com.whatsapp.w4b")
+                                "facebook" -> listOf("com.facebook.katana", "com.facebook.lite")
+                                "instagram" -> listOf("com.instagram.android")
+                                "files" -> listOf("com.google.android.documentsui", "com.google.android.apps.nbu.files")
+                                "calculator" -> listOf("com.google.android.calculator", "com.android.calculator2")
                                 else -> emptyList()
                             }
                             packages.firstNotNullOfOrNull { packageName ->
@@ -181,6 +186,17 @@ class MainActivity : ComponentActivity() {
                 } catch (_: Exception) {
                     notifyWeb("অ্যাপটি খোলা যায়নি।")
                 }
+            }
+            return true
+        }
+
+        @JavascriptInterface fun openAlarm(): Boolean {
+            runOnUiThread {
+                try {
+                    val intent = Intent(AlarmClock.ACTION_SHOW_ALARMS)
+                    if (intent.resolveActivity(packageManager) != null) startActivity(intent)
+                    else notifyWeb("এই ফোনে Alarm app পাওয়া যায়নি।")
+                } catch (_: Exception) { notifyWeb("Alarm app খোলা যায়নি।") }
             }
             return true
         }
@@ -229,6 +245,11 @@ class MainActivity : ComponentActivity() {
                 "wifi" -> Settings.ACTION_WIFI_SETTINGS
                 "bluetooth" -> Settings.ACTION_BLUETOOTH_SETTINGS
                 "app" -> Settings.ACTION_APPLICATION_DETAILS_SETTINGS
+                "location" -> Settings.ACTION_LOCATION_SOURCE_SETTINGS
+                "display" -> Settings.ACTION_DISPLAY_SETTINGS
+                "sound" -> Settings.ACTION_SOUND_SETTINGS
+                "battery" -> Settings.ACTION_BATTERY_SAVER_SETTINGS
+                "accessibility" -> Settings.ACTION_ACCESSIBILITY_SETTINGS
                 else -> return false
             }
             runOnUiThread {
