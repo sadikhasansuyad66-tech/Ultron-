@@ -763,7 +763,7 @@ async function refreshSession(sessionOverride){
   memoryItems=[];$("memoryList").innerHTML="";taskItems=[];renderTasks();
  }
 }
-$("signup").onclick=async()=>{if(!client?.auth)return authMessage("Supabase সংযোগ তৈরি হয়নি। ইন্টারনেট চালু করে Reload করুন।");const email=$("email").value.trim(),password=$("password").value; if(!email||password.length<6)return authMessage("সঠিক ইমেইল ও কমপক্ষে ৬ অক্ষরের পাসওয়ার্ড দিন।");authMessage("অ্যাকাউন্ট তৈরি হচ্ছে...");try{const {error}=await client.auth.signUp({email,password});authMessage(error?error.message:"রেজিস্ট্রেশন অনুরোধ পাঠানো হয়েছে। ইমেইল নিশ্চিত করে লগইন করুন।")}catch(e){authMessage("রেজিস্ট্রেশন সমস্যা: "+(e?.message||String(e)))}};
+$("signup").onclick=async()=>{if(!client?.auth)return authMessage("Supabase সংযোগ তৈরি হয়নি। ইন্টারনেট চালু করে Reload করুন।");const email=$("email").value.trim(),password=$("password").value; if(!email||password.length<6)return authMessage("সঠিক ইমেইল ও কমপক্ষে ৬ অক্ষরের পাসওয়ার্ড দিন।");authMessage("অ্যাকাউন্ট তৈরি হচ্ছে...");try{const {error}=await client.auth.signUp({email,password,options:{emailRedirectTo:location.href}});authMessage(error?error.message:"রেজিস্ট্রেশন অনুরোধ পাঠানো হয়েছে। ইমেইল নিশ্চিত করে লগইন করুন।")}catch(e){authMessage("রেজিস্ট্রেশন সমস্যা: "+(e?.message||String(e)))}};
 $("login").onclick=async()=>{
  if(!client?.auth){authMessage("Supabase সংযোগ তৈরি হয়নি। ইন্টারনেট চালু করে Reload করুন।");return;}
  const email=$("email").value.trim(),password=$("password").value;
@@ -788,7 +788,7 @@ $("login").onclick=async()=>{
  }catch(e){authMessage("লগইন সমস্যা: "+(e?.message||String(e)))}
  finally{if(timeoutId)clearTimeout(timeoutId);$("login").disabled=false}
 };
-$("reset").onclick=async()=>{if(!client?.auth)return authMessage("Supabase সংযোগ তৈরি হয়নি। Reload করুন।");const email=$("email").value.trim();if(!email)return authMessage("আগে ইমেইল লিখুন।");const {error}=await client.auth.resetPasswordForEmail(email);authMessage(error?error.message:"পাসওয়ার্ড রিসেটের ইমেইল পাঠানো হয়েছে।")};
+$("reset").onclick=async()=>{if(!client?.auth)return authMessage("Supabase সংযোগ তৈরি হয়নি। Reload করুন।");const email=$("email").value.trim();if(!email)return authMessage("আগে ইমেইল লিখুন।");const {error}=await client.auth.resetPasswordForEmail(email,{redirectTo:location.href});authMessage(error?error.message:"পাসওয়ার্ড রিসেটের ইমেইল পাঠানো হয়েছে।")};
 $("googleLogin").onclick=async()=>{if(!client?.auth)return authMessage("Supabase সংযোগ তৈরি হয়নি। Reload করুন।");const {error}=await client.auth.signInWithOAuth({provider:"google",options:{redirectTo:location.href}});if(error)authMessage("Google login failed: "+error.message)};$("logout").onclick=async()=>{await client.auth.signOut();conversationId=null;await refreshSession()};
 
 $("historySearch").addEventListener("input",renderHistory);
