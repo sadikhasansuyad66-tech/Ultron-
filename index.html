@@ -848,6 +848,23 @@ function runVoiceCommand(rawText,wakeAlreadyDetected=false){
   if(window.UltronNative&&window.UltronNative.openSystemSettings)window.UltronNative.openSystemSettings("bluetooth");
   else status("Bluetooth settings খুলতে ULTRON Android APK ব্যবহার করুন।");return;
  }
+ // Voice shortcuts for additional Android system settings. These open Android's own settings screens; protected toggles remain under user control.
+ const systemVoiceShortcuts=[
+  [/^(locationsettings|gpssettings|লোকেশনসেটিংস|জিপিএসসেটিংস|অবস্থানসেটিংস)$/,"location","Location"],
+  [/^(displaysettings|screensettings|ডিসপ্লেসেটিংস|স্ক্রিনসেটিংস)$/,"display","Display"],
+  [/^(soundsettings|audiosettings|সাউন্ডসেটিংস|শব্দসেটিংস|অডিওসেটিংস)$/,"sound","Sound"],
+  [/^(batterysettings|ব্যাটারিসেটিংস|ব্যাটারিসেভার)$/,"battery","Battery"],
+  [/^(accessibilitysettings|অ্যাক্সেসিবিলিটিসেটিংস)$/,"accessibility","Accessibility"]
+ ];
+ const systemShortcut=systemVoiceShortcuts.find(([pattern])=>pattern.test(compact));
+ if(systemShortcut){
+  const [,section,label]=systemShortcut;
+  if(window.UltronNative&&window.UltronNative.openSystemSettings){
+   const opened=window.UltronNative.openSystemSettings(section);
+   status(opened?label+" settings খোলার চেষ্টা করছি।":"Settings খোলা যায়নি।");
+  }else status(label+" settings খুলতে ULTRON Android APK ব্যবহার করুন।");
+  return;
+ }
  // Launch common Android apps by explicit voice command.
  const appMatch=command.match(/^(?:open |launch |চালু করো |খোলো |খুলুন )?(chrome|browser|youtube|whatsapp|facebook|instagram|maps|google maps|camera|phone|dialer|messages|sms|clock|alarm|settings|files|file manager|calculator|ক্যামেরা|ফোন|মেসেজ|ঘড়ি|ঘড়ি|ক্যালকুলেটর|ফেসবুক|ইউটিউব|হোয়াটসঅ্যাপ|হোয়াটসঅ্যাপ|ইনস্টাগ্রাম|ম্যাপস|ক্রোম)(?: app)?(?: খুলুন| খোলো| চালু করো)?$/i);
  if(appMatch){
