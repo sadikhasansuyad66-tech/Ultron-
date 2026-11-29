@@ -102,7 +102,7 @@ class WakeWordService : Service(), RecognitionListener {
         if (wake && !wakeHandled) {
             wakeHandled = true
             val command = text.replace(
-                Regex("(?i)hey\\s*ultron|hey\\s*altron|হেই\\s*আলট্রন|হে\\s*আলট্রন|hi\\s*siri|hey\\s*siri|হাই\\s*সিরি|হেই\\s*সিরি"),
+                Regex("(?i)hi\\s*siri|hey\\s*siri|হাই\\s*সিরি|হেই\\s*সিরি"),
                 ""
             ).trim()
             if (command.isNotBlank()) {
