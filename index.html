@@ -845,7 +845,10 @@ function runVoiceCommand(rawText,wakeAlreadyDetected=false){
  if(/^(open)?(settings|সেটিংস)(খুলুন)?$/.test(compact)){$("settingsTab").click();status("Settings খুলেছি।");return;}
  if(/^(open)?(tasks?|কাজ|টাস্ক)(খুলুন)?$/.test(compact)){$("settingsTab").click();$("openTaskAssistant").click();status("Tasks খুলেছি।");return;}
  if(/^(open)?(history|হিস্ট্রি|আগেরচ্যাট)(খুলুন)?$/.test(compact)){$("settingsTab").click();$("openHistory").click();status("History খুলেছি।");return;}
- if(/^(open)?(memory|মেমোরি)(খুলুন)?$/.test(compact)){$("settingsTab").click();$("openMemory").click();status("Memory খুলেছি।");return;}if(/^(open)?(productivity|tools|প্রোডাক্টিভিটি|টুলস)(খুলুন)?$/.test(compact)){$("settingsTab").click();showSection("productivity");status("Productivity Tools খুলেছি।");return;}
+ if(/^(open)?(memory|মেমোরি)(খুলুন)?$/.test(compact)){$("settingsTab").click();$("openMemory").click();status("Memory খুলেছি।");return;}
+ if(/^(open)?(androidcontrol|androiddevicecontrol|devicecontrol|অ্যান্ড্রয়েডকন্ট্রোল|ডিভাইসকন্ট্রোল|ফোনকন্ট্রোল)(খুলুন)?$/.test(compact)){showSection("androidControl");status("Android Device Control খুলেছি।");return;}
+ if(/^(open)?(decision|smartdecision|decisionsupport|স্মার্টসিদ্ধান্ত|সিদ্ধান্তবিশ্লেষণ|সিদ্ধান্তসহায়তা)(খুলুন)?$/.test(compact)){showSection("decisionSupport");status("Smart Decision Support খুলেছি।");return;}
+ if(/^(open)?(productivity|tools|প্রোডাক্টিভিটি|টুলস)(খুলুন)?$/.test(compact)){$("settingsTab").click();showSection("productivity");status("Productivity Tools খুলেছি।");return;}
  if(/^(open)?(home|হোম)(খুলুন)?$/.test(compact)){$("dashboardTab").click();status("Home খুলেছি।");return;}
  if(wake){$("prompt").value=command;$("send").click();return;}
  $("prompt").value=wake?command:spoken;$("send").click();status("আপনার কথা স্বয়ংক্রিয়ভাবে পাঠানো হচ্ছে...");
