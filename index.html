@@ -129,6 +129,7 @@ footer{display:none}
 .productivity-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:12px 0}.productivity-grid button{margin:0;min-height:58px;padding:10px;text-align:left;font-size:12px;line-height:1.4;border:1px solid #34506f;background:linear-gradient(120deg,#142b47,#20204b);border-radius:11px}.productivity-grid button:active{transform:scale(.98)}@media(max-width:360px){.productivity-grid{grid-template-columns:1fr}}
  .voice-tools{margin:14px 0;padding:12px;border:1px solid #294866;border-radius:12px;background:#101e33}.settings-shortcuts{display:grid;grid-template-columns:1fr;gap:8px;margin:12px 0}.settings-shortcuts button{display:block;width:100%;margin:0;padding:12px 14px;text-align:left;font-size:14px;border:1px solid #34506f;background:#14243a;border-radius:10px}.backSettings{width:auto!important;margin:0 0 10px!important;padding:7px 12px!important;font-size:12px!important}
 .controlCenterSection select,.settings-panel select{width:100%;padding:10px;margin:6px 0;background:#081323;color:#eef8ff;border:1px solid #34506f;border-radius:9px}.voice-tools label{display:block;margin:8px 0;color:#c8d9eb;font-size:13px}.light-theme{background:linear-gradient(145deg,#e8f1ff,#f7f8ff)!important;color:#15213c!important}.light-theme #chatPanel{background:#f7f8ff!important;color:#15213c!important}.light-theme .panel,.light-theme .task-panel{background:#fff!important;color:#15213c!important;border-color:#c7d5ea!important}.light-theme .voice-tools,.light-theme .task-form{background:#eef3fb!important;color:#15213c!important;border-color:#c7d5ea!important}.light-theme input,.light-theme textarea,.light-theme select{background:#fff!important;color:#15213c!important;border-color:#bdcce0!important}.light-theme .muted,.light-theme .task-subtitle{color:#53647e!important}.light-theme .backSettings{color:#fff!important}
+.plus-menu-button{width:44px!important;flex:0 0 44px;height:44px;padding:0!important;margin:0!important;border:1px solid #29d8ff!important;border-radius:50%!important;background:linear-gradient(145deg,#123d61,#101b38)!important;color:#50e5ff!important;font-size:30px!important;line-height:1;box-shadow:0 0 12px #19cfff44}.composer{position:relative}.plus-menu{position:absolute;z-index:30;left:0;bottom:58px;width:min(245px,78vw);padding:8px;background:#0b1728;border:1px solid #2b668b;border-radius:14px;box-shadow:0 12px 35px #000b}.plus-menu button{display:block;width:100%;margin:3px 0;padding:11px 12px;text-align:left;background:#142b43;border:1px solid #294866;border-radius:9px;font-size:14px}.plus-menu button:active{background:#174b69}.plus-menu.hidden{display:none!important}
 </style>
 </head>
 <body><main class="wrap">
@@ -270,7 +271,7 @@ footer{display:none}
  <div id="history"><small class="muted">History লোড হচ্ছে...</small></div>
 </section>
 <div id="messages" aria-live="polite"></div>
-<div class="composer"><input id="imageInput" type="file" accept="image/jpeg,image/png,image/webp,image/gif" capture="environment" hidden><button id="attachImage" class="secondary" type="button" aria-label="ছবি বা স্ক্রিনশট যুক্ত করুন" style="width:44px;flex:0 0 44px;padding:5px;margin:0">📷</button><textarea id="prompt" rows="2" placeholder="Message লিখুন..." aria-label="Message লিখুন"></textarea><button id="voiceInput" class="voice-launch" type="button" aria-label="ULTRON AI logo — voice input চালু"><span class="ua-mark">U<span>A</span></span></button><button id="send" class="send-button" type="button" aria-label="Send message">➤</button></div>
+<div class="composer"><input id="imageInput" type="file" accept="image/jpeg,image/png,image/webp,image/gif" hidden><input id="cameraInput" type="file" accept="image/*" capture="environment" hidden><input id="photoInput" type="file" accept="image/*" capture="user" hidden><button id="plusMenuButton" class="secondary plus-menu-button" type="button" aria-label="Open attachment options" aria-expanded="false">＋</button><div id="plusMenu" class="plus-menu hidden" role="menu" aria-label="Attachment options"><button type="button" data-action="qr" role="menuitem">▦ QR Code Scanner</button><button type="button" data-action="imagegen" role="menuitem">🎨 Image Generation</button><button type="button" data-action="gallery" role="menuitem">🖼️ Gallery</button><button type="button" data-action="camera" role="menuitem">📷 Camera</button><button type="button" data-action="file" role="menuitem">📁 File</button><button type="button" data-action="photo" role="menuitem">🌄 Photo</button></div><textarea id="prompt" rows="2" placeholder="Message লিখুন..." aria-label="Message লিখুন"></textarea><button id="voiceInput" class="voice-launch" type="button" aria-label="ULTRON AI logo — voice input চালু"><span class="ua-mark">U<span>A</span></span></button><button id="send" class="send-button" type="button" aria-label="Send message">➤</button></div>
 <p id="imageStatus" class="muted" style="font-size:11px;margin:2px 8px"></p><p id="status"></p>
 </section>
 <footer>ULTRON AI · Secure sign-in powered by Supabase</footer>
@@ -548,13 +549,26 @@ $("googleLogin").onclick=async()=>{const {error}=await client.auth.signInWithOAu
 $("historySearch").addEventListener("input",renderHistory);
 $("refreshHistory").onclick=loadHistory;
 let pendingImage = null;
-$("attachImage").onclick=()=>$("imageInput").click();
-$("imageInput").onchange=async event=>{
+const plusMenu=$("plusMenu"),plusMenuButton=$("plusMenuButton");
+plusMenuButton.onclick=()=>{const open=plusMenu.classList.toggle("hidden")===false;plusMenuButton.setAttribute("aria-expanded",String(open));};
+document.addEventListener("click",event=>{if(!plusMenu.contains(event.target)&&event.target!==plusMenuButton){plusMenu.classList.add("hidden");plusMenuButton.setAttribute("aria-expanded","false");}});
+plusMenu.querySelectorAll("button[data-action]").forEach(button=>button.onclick=()=>{
+ const action=button.dataset.action;plusMenu.classList.add("hidden");plusMenuButton.setAttribute("aria-expanded","false");
+ if(action==="qr")showSection("qrScanner");
+ else if(action==="imagegen")showSection("imageGenerator");
+ else if(action==="gallery")$("imageInput").click();
+ else if(action==="camera")$("cameraInput").click();
+ else if(action==="photo")$("photoInput").click();
+ else if(action==="file")showSection("files");
+});
+async function handleSelectedImage(event){
  const file=event.target.files?.[0];if(!file)return;
  if(!/^image\/(jpeg|png|webp|gif)$/.test(file.type)){ $("imageStatus").textContent="শুধু JPG, PNG, WEBP বা GIF ছবি দিন।";event.target.value="";return; }
  if(file.size>6*1024*1024){$("imageStatus").textContent="ছবির আকার ৬ MB-এর কম হতে হবে।";event.target.value="";return;}
- try{const dataUrl=await new Promise((resolve,reject)=>{const reader=new FileReader();reader.onload=()=>resolve(reader.result);reader.onerror=()=>reject(new Error("ছবি পড়া যায়নি"));reader.readAsDataURL(file)});pendingImage={mimeType:file.type,data:dataUrl.split(",")[1]};$("imageStatus").textContent="📷 "+file.name+" যুক্ত হয়েছে — ছবিটি সম্পর্কে প্রশ্ন লিখে Send করুন।";$("prompt").placeholder="ছবিটি সম্পর্কে কী জানতে চান?";}catch(e){$("imageStatus").textContent=e.message||"ছবি পড়া যায়নি।"}event.target.value="";
-};
+ try{const dataUrl=await new Promise((resolve,reject)=>{const reader=new FileReader();reader.onload=()=>resolve(reader.result);reader.onerror=()=>reject(new Error("ছবি পড়া যায়নি"));reader.readAsDataURL(file)});pendingImage={mimeType:file.type,data:dataUrl.split(",")[1]};$("imageStatus").textContent="🖼️ "+file.name+" যুক্ত হয়েছে — ছবিটি সম্পর্কে প্রশ্ন লিখে Send করুন।";$("prompt").placeholder="ছবিটি সম্পর্কে কী জানতে চান?";}catch(e){$("imageStatus").textContent=e.message||"ছবি পড়া যায়নি।"}
+ event.target.value="";
+}
+["imageInput","cameraInput","photoInput"].forEach(id=>$(id).onchange=handleSelectedImage);
 $("send").onclick=async()=>{
  const text=$("prompt").value.trim();const imageToSend=pendingImage;if(!text&&!imageToSend)return;
  const {data:{session}}=await client.auth.getSession();if(!session){status("আগে লগইন করুন।");return}
