@@ -28,7 +28,7 @@ class WakeWordService : Service(), RecognitionListener {
 
     companion object {
         const val EXTRA_COMMAND = "ultron_command"
-        private const val CHANNEL = "ultron_wake"
+        private const val CHANNEL = "ultron_wake_silent_v2"
         private const val NOTIFICATION_ID = 7101
     }
 
