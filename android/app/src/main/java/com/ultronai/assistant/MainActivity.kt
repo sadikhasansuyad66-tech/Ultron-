@@ -240,6 +240,32 @@ class MainActivity : ComponentActivity() {
             return true
         }
 
+        @JavascriptInterface fun openAccessibilitySettings(): Boolean {
+            runOnUiThread {
+                try { startActivity(Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS)) }
+                catch (_: Exception) { notifyWeb("Accessibility Settings খোলা যায়নি।") }
+            }
+            return true
+        }
+
+        @JavascriptInterface fun isAccessibilityEnabled(): Boolean =
+            AccessibilityControlService.isEnabled(this@MainActivity)
+
+        @JavascriptInterface fun performDeviceAction(action: String): Boolean {
+            val allowed = setOf("back", "home", "recents", "notifications", "quick_settings")
+            if (!allowed.contains(action.lowercase())) return false
+            val service = AccessibilityControlService.instance ?: return false
+            val globalAction = when (action.lowercase()) {
+                "back" -> android.accessibilityservice.AccessibilityService.GLOBAL_ACTION_BACK
+                "home" -> android.accessibilityservice.AccessibilityService.GLOBAL_ACTION_HOME
+                "recents" -> android.accessibilityservice.AccessibilityService.GLOBAL_ACTION_RECENTS
+                "notifications" -> android.accessibilityservice.AccessibilityService.GLOBAL_ACTION_NOTIFICATIONS
+                "quick_settings" -> android.accessibilityservice.AccessibilityService.GLOBAL_ACTION_QUICK_SETTINGS
+                else -> return false
+            }
+            return service.performGlobalAction(globalAction)
+        }
+
         @JavascriptInterface fun openSystemSettings(section: String): Boolean {
             val action = when (section.lowercase()) {
                 "wifi" -> Settings.ACTION_WIFI_SETTINGS
