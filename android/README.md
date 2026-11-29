@@ -7,7 +7,7 @@ This Android Studio project wraps the existing hosted ULTRON AI web app and adds
 2. Use JDK 17 and allow Gradle sync.
 3. Build > Build APK(s), then install the debug APK on the phone.
 4. Open ULTRON AI, grant microphone permission, and allow notifications.
-5. In the web app Settings > Voice Assistant, tap **Start Hey Ultron**. The ongoing notification indicates the microphone service is active. Tap **Stop** to end it.
+5. In the web app Settings > Voice Assistant, tap **Start Siri Wake Word**. The ongoing notification indicates the microphone service is active. Tap **Stop** to end it.
 
 ## Current implementation notes
 - MainActivity loads the existing GitHub Pages app: https://sadikhasansuyad66-tech.github.io/Ultron-/
