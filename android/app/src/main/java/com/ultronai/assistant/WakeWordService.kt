@@ -164,7 +164,11 @@ class WakeWordService : Service(), RecognitionListener {
 
     private fun createChannel() {
         if (Build.VERSION.SDK_INT >= 26) {
-            val channel = NotificationChannel(CHANNEL, "ULTRON AI Wake Word", NotificationManager.IMPORTANCE_LOW)
+            val channel = NotificationChannel(CHANNEL, "ULTRON AI Wake Word", NotificationManager.IMPORTANCE_LOW).apply {
+                setSound(null, null)
+                enableVibration(false)
+                setShowBadge(false)
+            }
             getSystemService(NotificationManager::class.java).createNotificationChannel(channel)
         }
     }
