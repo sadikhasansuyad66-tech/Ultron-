@@ -739,8 +739,13 @@ setInterval(checkTaskReminders,30000);
 // Initialize voice reply state before any chat handler can run.
 let lastAssistantReply = "";
 
-async function refreshSession(){
- const {data:{session}}=await client.auth.getSession();
+async function refreshSession(sessionOverride){
+ let session=sessionOverride;
+ if(session===undefined){
+  const {data,error}=await client.auth.getSession();
+  if(error){authMessage("Session check failed: "+error.message);return}
+  session=data.session;
+ }
  $("auth").classList.toggle("hidden",!!session);$("chatPanel").classList.toggle("hidden",!session);
  if(session){$("who").textContent=session.user.email||"Signed in";showSection("dashboard");updateDashboard();if(historyLoadedFor!==session.user.id){historyLoadedFor=session.user.id;await loadHistory();await loadMemories();await loadTasks();loadDashboardWeather();}}
  else{historyLoadedFor=null;$("history").innerHTML="";$("messages").innerHTML="";memoryItems=[];$("memoryList").innerHTML="";taskItems=[];renderTasks()}
@@ -1138,5 +1143,5 @@ $("businessAddItem").onclick=async()=>{const name=$("businessItemName").value.tr
 $("businessAddOrder").onclick=async()=>{const description=$("businessOrderDescription").value.trim(),amount=Number($("businessOrderAmount").value||0);if(!description||amount<0)return businessMsg("অর্ডারের বিবরণ ও সঠিক মূল্য দিন।");const ok=await insertBusiness("business_orders",{description,amount,customer_id:$("businessOrderCustomer").value||null,status:$("businessOrderStatus").value});if(ok){$("businessOrderDescription").value="";$("businessOrderAmount").value="";}};
 $("businessDownloadReport").onclick=()=>{if(!activeBusinessProject)return businessMsg("ব্যবসা নির্বাচন করুন।");const p=businessProjects.find(x=>x.id===activeBusinessProject),income=businessTransactions.filter(x=>x.kind==="income").reduce((s,x)=>s+Number(x.amount),0),expense=businessTransactions.filter(x=>x.kind==="expense").reduce((s,x)=>s+Number(x.amount),0);const report=["ব্যবসার রিপোর্ট: "+(p?.name||""),"তারিখ: "+new Date().toLocaleString("bn-BD"),"মোট আয়: "+moneyBD(income),"মোট ব্যয়: "+moneyBD(expense),"নিট লাভ/ক্ষতি: "+moneyBD(income-expense),"কাস্টমার: "+businessCustomers.length,"স্টক আইটেম: "+businessInventory.length,"অর্ডার: "+businessOrders.length,"","লেনদেন:",...businessTransactions.map(x=>x.happened_at+" | "+x.kind+" | "+moneyBD(x.amount)+" | "+(x.category||""))].join("\n");const blob=new Blob([report],{type:"text/plain;charset=utf-8"}),url=URL.createObjectURL(blob),a=document.createElement("a");a.href=url;a.download="business-report.txt";a.click();URL.revokeObjectURL(url);};
 
-client.auth.onAuthStateChange((event,session)=>{setTimeout(()=>{refreshSession().catch(error=>console.error("Auth UI refresh failed:",error))},0)});refreshSession();
+client.auth.onAuthStateChange((event,session)=>{queueMicrotask(()=>refreshSession(session).catch(error=>console.error("Auth UI refresh failed:",error)))});refreshSession();
 </script></body></html>
