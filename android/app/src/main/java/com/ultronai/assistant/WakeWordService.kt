@@ -35,7 +35,7 @@ class WakeWordService : Service(), RecognitionListener {
     override fun onCreate() {
         super.onCreate()
         createChannel()
-        startForeground(NOTIFICATION_ID, notification("“Hi Siri” শোনার জন্য প্রস্তুত"))
+        startForeground(NOTIFICATION_ID, notification("“Hi Siri” / “Hey Siri” শোনার জন্য প্রস্তুত"))
     }
 
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
@@ -154,7 +154,7 @@ class WakeWordService : Service(), RecognitionListener {
         scheduleRestart()
     }
     override fun onReadyForSpeech(params: Bundle?) {
-        updateNotification(if (awaitingCommand) "আপনার কমান্ড শুনছে" else "“Hi Siri” শুনছে")
+        updateNotification(if (awaitingCommand) "আপনার কমান্ড শুনছে" else "“Hi Siri” / “Hey Siri” শুনছে")
     }
     override fun onBeginningOfSpeech() {}
     override fun onRmsChanged(rmsdB: Float) {}
