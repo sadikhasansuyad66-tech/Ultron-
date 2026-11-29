@@ -16,6 +16,7 @@ import androidx.core.content.ContextCompat
 class MainActivity : ComponentActivity() {
     private lateinit var web: WebView
     private var pendingCommand: String? = null
+    private var pageLoaded = false
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -25,6 +26,7 @@ class MainActivity : ComponentActivity() {
         web.settings.domStorageEnabled = true
         web.webViewClient = object : WebViewClient() {
             override fun onPageFinished(view: WebView?, url: String?) {
+                pageLoaded = true
                 deliverPendingCommand()
             }
         }
@@ -32,7 +34,6 @@ class MainActivity : ComponentActivity() {
         web.addJavascriptInterface(NativeBridge(), "UltronNative")
         setContentView(web)
         web.loadUrl("https://sadikhasansuyad66-tech.github.io/Ultron-/")
-        handleIntent(intent)
     }
 
     override fun onNewIntent(intent: Intent) {
@@ -48,7 +49,7 @@ class MainActivity : ComponentActivity() {
 
     private fun deliverPendingCommand() {
         val command = pendingCommand ?: return
-        if (!::web.isInitialized) return
+        if (!::web.isInitialized || !pageLoaded) return
         val safe = org.json.JSONObject.quote(command)
         web.evaluateJavascript(
             "window.dispatchEvent(new CustomEvent('ultron-native-wake',{detail:{command:$safe}}));",
@@ -57,10 +58,12 @@ class MainActivity : ComponentActivity() {
         pendingCommand = null
     }
 
-    private fun requestMicAndStart() {
+    private fun startWakeServiceIfAllowed() {
         val permissions = mutableListOf(Manifest.permission.RECORD_AUDIO)
         if (Build.VERSION.SDK_INT >= 33) permissions.add(Manifest.permission.POST_NOTIFICATIONS)
-        val missing = permissions.filter { ContextCompat.checkSelfPermission(this, it) != PackageManager.PERMISSION_GRANTED }
+        val missing = permissions.filter {
+            ContextCompat.checkSelfPermission(this, it) != PackageManager.PERMISSION_GRANTED
+        }
         if (missing.isNotEmpty()) {
             ActivityCompat.requestPermissions(this, missing.toTypedArray(), 44)
             return
@@ -68,13 +71,29 @@ class MainActivity : ComponentActivity() {
         ContextCompat.startForegroundService(this, Intent(this, WakeWordService::class.java))
     }
 
+    override fun onRequestPermissionsResult(
+        requestCode: Int,
+        permissions: Array<out String>,
+        grantResults: IntArray
+    ) {
+        super.onRequestPermissionsResult(requestCode, permissions, grantResults)
+        if (requestCode == 44 && grantResults.isNotEmpty() &&
+            grantResults.all { it == PackageManager.PERMISSION_GRANTED }) {
+            ContextCompat.startForegroundService(this, Intent(this, WakeWordService::class.java))
+        }
+    }
+
     private fun stopWakeService() {
         stopService(Intent(this, WakeWordService::class.java))
     }
 
     inner class NativeBridge {
-        @JavascriptInterface fun startWakeWord() { runOnUiThread { requestMicAndStart() } }
-        @JavascriptInterface fun stopWakeWord() { runOnUiThread { stopWakeService() } }
+        @JavascriptInterface fun startWakeWord() {
+            runOnUiThread { startWakeServiceIfAllowed() }
+        }
+        @JavascriptInterface fun stopWakeWord() {
+            runOnUiThread { stopWakeService() }
+        }
         @JavascriptInterface fun isNativeApp(): Boolean = true
     }
 }
