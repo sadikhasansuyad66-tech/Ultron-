@@ -81,6 +81,15 @@ class MainActivity : ComponentActivity() {
         ContextCompat.startForegroundService(this, Intent(this, WakeWordService::class.java))
     }
 
+    @Deprecated("Deprecated in Java")
+    override fun onBackPressed() {
+        if (::web.isInitialized && web.canGoBack()) {
+            web.goBack()
+        } else {
+            super.onBackPressed()
+        }
+    }
+
     private fun stopWakeService() {
         stopService(Intent(this, WakeWordService::class.java))
     }
