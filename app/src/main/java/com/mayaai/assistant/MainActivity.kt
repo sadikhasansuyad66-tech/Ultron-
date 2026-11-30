@@ -9,6 +9,7 @@ import android.speech.RecognitionListener
 import android.speech.RecognizerIntent
 import android.speech.SpeechRecognizer
 import android.speech.tts.TextToSpeech
+import android.speech.tts.UtteranceProgressListener
 import android.webkit.JavascriptInterface
 import android.webkit.WebChromeClient
 import android.webkit.WebView
@@ -41,7 +42,15 @@ class MainActivity : Activity(), TextToSpeech.OnInitListener {
 
     override fun onInit(status: Int) {
         ttsReady = status == TextToSpeech.SUCCESS
-        if (ttsReady) tts?.language = Locale("bn", "BD")
+        if (ttsReady) {
+            tts?.language = Locale("bn", "BD")
+            tts?.setOnUtteranceProgressListener(object : UtteranceProgressListener() {
+                override fun onStart(utteranceId: String?) { sendToPage("mayaVoiceState", "speaking") }
+                override fun onDone(utteranceId: String?) { sendToPage("mayaVoiceState", "idle") }
+                @Deprecated("Deprecated in Java")
+                override fun onError(utteranceId: String?) { sendToPage("mayaVoiceState", "idle") }
+            })
+        }
     }
 
     private fun sendToPage(method: String, value: String) {
@@ -58,9 +67,12 @@ class MainActivity : Activity(), TextToSpeech.OnInitListener {
                 if (!SpeechRecognizer.isRecognitionAvailable(this@MainActivity)) {
                     sendToPage("mayaVoiceError", "এই ফোনে Speech Recognition service পাওয়া যায়নি। Google app বা speech service আপডেট করুন।"); return@runOnUiThread
                 }
-                // Stop Maya's current speech before opening the microphone (barge-in).
+                // Stop TTS before opening the microphone; user can interrupt Maya.
                 tts?.stop()
+                sendToPage("mayaVoiceState", "idle")
+                speech?.cancel()
                 speech?.destroy()
+                speech = null
                 speech = SpeechRecognizer.createSpeechRecognizer(this@MainActivity)
                 speech?.setRecognitionListener(object : RecognitionListener {
                     override fun onReadyForSpeech(params: Bundle?) { sendToPage("mayaVoiceState", "listening") }
@@ -102,6 +114,10 @@ class MainActivity : Activity(), TextToSpeech.OnInitListener {
         @JavascriptInterface fun speak(text: String, language: String) {
             runOnUiThread {
                 if (ttsReady) {
+                    // Never let the recognizer listen to Maya's synthesized voice.
+                    speech?.cancel()
+                    speech?.destroy()
+                    speech = null
                     tts?.language = when (language) {
                         "en" -> Locale.US
                         "hi" -> Locale("hi", "IN")
@@ -111,7 +127,7 @@ class MainActivity : Activity(), TextToSpeech.OnInitListener {
                 } else Toast.makeText(this@MainActivity, "Text-to-Speech প্রস্তুত নয়", Toast.LENGTH_SHORT).show()
             }
         }
-        @JavascriptInterface fun stopSpeaking() { runOnUiThread { tts?.stop() } }
+        @JavascriptInterface fun stopSpeaking() { runOnUiThread { tts?.stop(); sendToPage("mayaVoiceState", "idle") } }
         @JavascriptInterface fun deviceInfo(): String = "Android"
     }
 
