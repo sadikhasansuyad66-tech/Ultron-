@@ -12,6 +12,7 @@ import android.content.BroadcastReceiver
 import android.content.Context
 import android.content.IntentFilter
 import android.content.pm.PackageManager
+import android.media.AudioManager
 import android.os.BatteryManager
 import android.os.Build
 import android.os.Bundle
@@ -28,6 +29,7 @@ import java.util.Locale
 
 class WakeWordService : Service(), RecognitionListener {
     private var recognizer: SpeechRecognizer? = null
+    private var beepMuteRestore: Runnable? = null
     private val handler = Handler(Looper.getMainLooper())
     private val commandTimeoutHandler = Handler(Looper.getMainLooper())
     private var wakeLock: PowerManager.WakeLock? = null
@@ -133,11 +135,38 @@ class WakeWordService : Service(), RecognitionListener {
                     putExtra(RecognizerIntent.EXTRA_PARTIAL_RESULTS, true)
                     putExtra(RecognizerIntent.EXTRA_MAX_RESULTS, 5)
                 }
+                suppressRecognitionStartBeep()
                 recognizer?.startListening(i)
             } catch (_: Exception) {
                 scheduleRestart()
             }
         }, 500)
+    }
+
+    // Briefly silence system/media output while Android's speech service starts listening.
+    // Original stream levels are restored automatically; microphone capture is unaffected.
+    private fun suppressRecognitionStartBeep() {
+        val audio = getSystemService(Context.AUDIO_SERVICE) as AudioManager
+        beepMuteRestore?.let { handler.removeCallbacks(it) }
+        val systemVolume = audio.getStreamVolume(AudioManager.STREAM_SYSTEM)
+        val musicVolume = audio.getStreamVolume(AudioManager.STREAM_MUSIC)
+        try {
+            audio.setStreamVolume(AudioManager.STREAM_SYSTEM, 0, 0)
+            audio.setStreamVolume(AudioManager.STREAM_MUSIC, 0, 0)
+        } catch (_: SecurityException) {
+            return
+        } catch (_: Exception) {
+            return
+        }
+        val restore = Runnable {
+            try {
+                audio.setStreamVolume(AudioManager.STREAM_SYSTEM, systemVolume, 0)
+                audio.setStreamVolume(AudioManager.STREAM_MUSIC, musicVolume, 0)
+            } catch (_: Exception) { }
+            beepMuteRestore = null
+        }
+        beepMuteRestore = restore
+        handler.postDelayed(restore, 700)
     }
 
     override fun onPartialResults(results: Bundle?) { inspect(results, false) }
@@ -355,6 +384,8 @@ class WakeWordService : Service(), RecognitionListener {
         liveConversationActive = false
         try { unregisterReceiver(batteryReceiver) } catch (_: Exception) {}
         handler.removeCallbacksAndMessages(null)
+        beepMuteRestore?.let { handler.removeCallbacks(it) }
+        beepMuteRestore = null
         commandTimeoutHandler.removeCallbacksAndMessages(null)
         recognizer?.destroy()
         recognizer = null
