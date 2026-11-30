@@ -1270,7 +1270,7 @@ $("testTtsVoice").onclick=()=>{
  const u=new SpeechSynthesisUtterance(sample);const v=speechSynthesis.getVoices()[$("ttsVoice").value];if(v)u.voice=v;speechSynthesis.cancel();speechSynthesis.speak(u)
 };
 $("enableNotifications").onclick=async()=>{if(!("Notification" in window)){$("notificationStatus").textContent="এই ব্রাউজারে Notification সমর্থিত নয়।";return}try{const p=await Notification.requestPermission();$("notificationStatus").textContent="Permission: "+p;if(p==="granted")new Notification("ULTRON AI",{body:"Notifications enabled."})}catch(e){$("notificationStatus").textContent="Permission request failed: "+e.message}};
-$("stopSpeaking").onclick=()=>{if("speechSynthesis" in window){speechSynthesis.cancel();status("ভয়েস পড়া বন্ধ করা হয়েছে।");}else{status("এই ব্রাউজারে ভয়েস বন্ধ করার সুবিধা নেই।")}};
+$("stopSpeaking").onclick=()=>{if("speechSynthesis" in window)speechSynthesis.cancel();try{window.UltronNative?.stopSpeaking?.()}catch(e){}window.dispatchEvent(new Event("ultron-native-tts-done"));status("ভয়েস পড়া বন্ধ করা হয়েছে।");};
 function speakReply(text, voiceRetry=0) {
  if($("spokenReplies")&&!$("spokenReplies").checked)return;
  const cleanText=String(text||"")
