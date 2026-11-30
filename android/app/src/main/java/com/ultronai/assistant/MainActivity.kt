@@ -67,7 +67,41 @@ class MainActivity : ComponentActivity() {
         web.settings.javaScriptEnabled = true
         web.settings.domStorageEnabled = true
         web.webViewClient = object : WebViewClient() {
+            private fun isTrustedUltronUrl(uri: Uri): Boolean {
+                return uri.scheme == "https" &&
+                    uri.host == "sadikhasansuyad66-tech.github.io" &&
+                    (uri.path == "/Ultron-" || uri.path?.startsWith("/Ultron-/") == true)
+            }
+
+            override fun shouldOverrideUrlLoading(view: WebView?, request: android.webkit.WebResourceRequest): Boolean {
+                val uri = request.url
+                if (isTrustedUltronUrl(uri)) return false
+
+                // Never expose the JavaScript bridge to arbitrary websites inside this WebView.
+                // Open ordinary external web links in the user's browser instead.
+                if (uri.scheme == "https" || uri.scheme == "http") {
+                    try {
+                        startActivity(Intent(Intent.ACTION_VIEW, uri))
+                    } catch (_: Exception) {
+                        notifyWeb("লিংকটি খোলা যায়নি।")
+                    }
+                }
+                return true
+            }
+
+            override fun shouldOverrideUrlLoading(view: WebView?, url: String?): Boolean {
+                val uri = try { Uri.parse(url ?: "") } catch (_: Exception) { return true }
+                if (isTrustedUltronUrl(uri)) return false
+                if (uri.scheme == "https" || uri.scheme == "http") {
+                    try { startActivity(Intent(Intent.ACTION_VIEW, uri)) }
+                    catch (_: Exception) { notifyWeb("লিংকটি খোলা যায়নি।") }
+                }
+                return true
+            }
+
             override fun onPageFinished(view: WebView?, url: String?) {
+                val uri = try { Uri.parse(url ?: "") } catch (_: Exception) { return }
+                if (!isTrustedUltronUrl(uri)) return
                 pageLoaded = true
                 deliverPendingCommand()
             }
