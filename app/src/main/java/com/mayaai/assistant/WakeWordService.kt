@@ -14,7 +14,6 @@ import android.os.Looper
 import android.speech.RecognitionListener
 import android.speech.RecognizerIntent
 import android.speech.SpeechRecognizer
-import androidx.core.app.NotificationCompat
 import java.util.Locale
 
 class WakeWordService : Service() {
@@ -29,13 +28,15 @@ class WakeWordService : Service() {
         createChannel()
         val stopIntent = Intent(this, WakeWordService::class.java).setAction(ACTION_STOP)
         val stopPending = PendingIntent.getService(this, 2, stopIntent, PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE)
-        val notification: Notification = NotificationCompat.Builder(this, channelId)
+        val openPending = PendingIntent.getActivity(this, 1, Intent(this, MainActivity::class.java), PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE)
+        val builder = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) Notification.Builder(this, channelId) else Notification.Builder(this)
+        val notification = builder
             .setSmallIcon(android.R.drawable.ic_lock_silent_mode_off)
             .setContentTitle("Maya AI — Hey Maya standby")
             .setContentText("Wake-word listening is active. Tap Stop to turn off the microphone.")
             .setOngoing(true)
-            .addAction(android.R.drawable.ic_media_pause, "Stop", stopPending)
-            .setContentIntent(PendingIntent.getActivity(this, 1, Intent(this, MainActivity::class.java), PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE))
+            .setContentIntent(openPending)
+            .addAction(Notification.Action.Builder(android.R.drawable.ic_media_pause, "Stop", stopPending).build())
             .build()
         if (Build.VERSION.SDK_INT >= 29) startForeground(NOTIFICATION_ID, notification, android.content.pm.ServiceInfo.FOREGROUND_SERVICE_TYPE_MICROPHONE)
         else startForeground(NOTIFICATION_ID, notification)
@@ -101,7 +102,7 @@ class WakeWordService : Service() {
     }
 
     private fun scheduleRestart() {
-        if (!stopped && !launching) handler.postDelayed({ startRecognition() }, 900)
+        if (!stopped && !launching) handler.postDelayed({ startRecognition() }, 1200)
     }
 
     override fun onDestroy() {
