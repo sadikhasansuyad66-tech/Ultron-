@@ -379,6 +379,10 @@ class MainActivity : ComponentActivity() {
             return AccessibilityControlService.instance?.readVisibleScreenText()
                 ?: "স্ক্রিন পড়তে ULTRON-এর Accessibility permission চালু করুন।"
         }
+        @JavascriptInterface fun clickVisibleText(label: String): Boolean =
+            AccessibilityControlService.instance?.clickVisibleText(label) ?: false
+        @JavascriptInterface fun typeIntoFocusedField(value: String): Boolean =
+            AccessibilityControlService.instance?.typeIntoFocusedField(value) ?: false
         @JavascriptInterface fun launchApp(appName: String): Boolean {
             val key = appName.lowercase().trim()
             runOnUiThread {
