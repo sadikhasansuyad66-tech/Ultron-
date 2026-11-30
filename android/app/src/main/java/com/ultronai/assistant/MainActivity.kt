@@ -311,6 +311,18 @@ class MainActivity : ComponentActivity() {
                 })
             }
         }
+        @JavascriptInterface fun setRecognitionLanguage(language: String): Boolean {
+            if (language != "bn-BD" && language != "en-US") return false
+            runOnUiThread {
+                ContextCompat.startForegroundService(
+                    this@MainActivity,
+                    Intent(this@MainActivity, WakeWordService::class.java).putExtra(
+                        WakeWordService.EXTRA_LANGUAGE, language
+                    )
+                )
+            }
+            return true
+        }
         @JavascriptInterface fun isNativeApp(): Boolean = true
         @JavascriptInterface fun speakText(text: String): Boolean = speakNative(text)
         @JavascriptInterface fun stopSpeaking() { runOnUiThread { nativeTts?.stop() } }
