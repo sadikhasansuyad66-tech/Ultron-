@@ -136,22 +136,15 @@ class WakeWordService : Service(), RecognitionListener {
 
     private fun inspect(bundle: Bundle?, finalResult: Boolean) {
         val texts = bundle?.getStringArrayList(SpeechRecognizer.RESULTS_RECOGNITION) ?: return
-        val text = texts.firstOrNull()?.trim().orEmpty()
+        if (texts.isEmpty()) return
+        val text = (texts.firstOrNull { containsWakePhrase(it) } ?: texts.firstOrNull())
+            ?.trim().orEmpty()
         if (text.isBlank()) return
-        val normalized = text.lowercase(Locale.ROOT)
+        val normalized = normalizeSpeech(text)
         if (!awaitingCommand && !wakeHandled) {
             updateNotification("শুনেছি: " + text.take(45))
         }
-        val wake = normalized.contains("hey ultron") ||
-            normalized.contains("hi ultron") ||
-            normalized.contains("hey ultra") ||
-            normalized.contains("hey siri") ||
-            normalized.contains("hi siri") ||
-            normalized.contains("হেই আল্ট্রন") ||
-            normalized.contains("হে আল্ট্রন") ||
-            normalized.contains("হে আলট্রন") ||
-            normalized.contains("হে সিরি") ||
-            normalized.contains("হাই সিরি")
+        val wake = containsWakePhrase(normalized)
 
         if (wake) {
             val command = text.replace(
@@ -193,6 +186,26 @@ class WakeWordService : Service(), RecognitionListener {
         }
     }
 
+    private fun normalizeSpeech(value: String): String =
+        value.lowercase(Locale.ROOT)
+            .replace(Regex("[\\p{Punct}।,!?]+"), " ")
+            .replace(Regex("\\s+"), " ")
+            .trim()
+
+    private fun containsWakePhrase(value: String): Boolean {
+        val normalized = normalizeSpeech(value)
+        return normalized.contains("hey ultron") ||
+            normalized.contains("hi ultron") ||
+            normalized.contains("hey ultra") ||
+            normalized.contains("hey siri") ||
+            normalized.contains("hi siri") ||
+            normalized.contains("হেই আল্ট্রন") ||
+            normalized.contains("হে আল্ট্রন") ||
+            normalized.contains("হে আলট্রন") ||
+            normalized.contains("হে সিরি") ||
+            normalized.contains("হাই সিরি")
+    }
+
     private fun sendCommand(command: String) {
         val launch = Intent(this, MainActivity::class.java).apply {
             addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_SINGLE_TOP)
@@ -214,7 +227,11 @@ class WakeWordService : Service(), RecognitionListener {
     }
 
     override fun onError(error: Int) {
+        // Drop stale command state after recognizer failures.
         wakeHandled = false
+        awaitingCommand = false
+        activeLocale = "en-US"
+        commandTimeoutHandler.removeCallbacksAndMessages(null)
         val reason = when (error) {
             SpeechRecognizer.ERROR_AUDIO -> "মাইক্রোফোন অডিও সমস্যা"
             SpeechRecognizer.ERROR_CLIENT -> "Speech client বন্ধ হয়েছে"
