@@ -76,6 +76,56 @@ class AccessibilityControlService : AccessibilityService() {
         return dispatchGesture(gesture, null, null)
     }
 
+    /** Click a visible control by its label after an explicit user command. */
+    fun clickVisibleText(label: String): Boolean {
+        val query = label.trim().take(100)
+        if (query.isBlank()) return false
+        val root = rootInActiveWindow ?: return false
+        val queue = java.util.ArrayDeque<android.view.accessibility.AccessibilityNodeInfo>()
+        queue.add(root)
+        var visited = 0
+        var exactMatch: android.view.accessibility.AccessibilityNodeInfo? = null
+        var partialMatch: android.view.accessibility.AccessibilityNodeInfo? = null
+        try {
+            while (queue.isNotEmpty() && visited < 180) {
+                val node = queue.removeFirst()
+                visited++
+                if (node.isVisibleToUser && !node.isPassword) {
+                    val value = (node.text?.toString() ?: node.contentDescription?.toString() ?: "").trim()
+                    if (value.equals(query, ignoreCase = true)) { exactMatch = node; break }
+                    if (partialMatch == null && value.contains(query, ignoreCase = true)) partialMatch = node
+                }
+                for (index in 0 until node.childCount) {
+                    val child = node.getChild(index)
+                    if (child != null && queue.size < 200) queue.add(child)
+                }
+            }
+            val target = exactMatch ?: partialMatch ?: return false
+            var clickable: android.view.accessibility.AccessibilityNodeInfo? = target
+            var depth = 0
+            while (clickable != null && depth < 6) {
+                if (clickable.isClickable && clickable.isEnabled) return clickable.performAction(android.view.accessibility.AccessibilityNodeInfo.ACTION_CLICK)
+                clickable = clickable.parent
+                depth++
+            }
+            return target.performAction(android.view.accessibility.AccessibilityNodeInfo.ACTION_CLICK)
+        } catch (_: Exception) { return false }
+    }
+
+    /** Type only into the currently focused, editable, non-password field. */
+    fun typeIntoFocusedField(value: String): Boolean {
+        val safeText = value.take(500)
+        if (safeText.isBlank()) return false
+        val root = rootInActiveWindow ?: return false
+        return try {
+            val focused = root.findFocus(android.view.accessibility.AccessibilityNodeInfo.FOCUS_INPUT) ?: return false
+            if (!focused.isVisibleToUser || focused.isPassword || !focused.isEditable || !focused.isEnabled) return false
+            val args = android.os.Bundle().apply {
+                putCharSequence(android.view.accessibility.AccessibilityNodeInfo.ACTION_ARGUMENT_SET_TEXT_CHARSEQUENCE, safeText)
+            }
+            focused.performAction(android.view.accessibility.AccessibilityNodeInfo.ACTION_SET_TEXT, args)
+        } catch (_: Exception) { false }
+    }
     /** Directional swipe; only a single bounded gesture is dispatched per explicit command. */
     fun swipeScreen(direction: String): Boolean {
         if (android.os.Build.VERSION.SDK_INT < android.os.Build.VERSION_CODES.N) return false
