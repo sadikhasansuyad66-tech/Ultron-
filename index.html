@@ -950,6 +950,17 @@ function runVoiceCommand(rawText,wakeAlreadyDetected=false){
   }else status(label+" settings খুলতে ULTRON Android APK ব্যবহার করুন।");
   return;
  }
+ // Screen reading is performed only after a direct user voice/text request.
+ if(/^(?:read screen|read this screen|what is on screen|স্ক্রিন পড়ো|স্ক্রিন পড়ো|স্ক্রিনে কী আছে|স্ক্রিনের লেখা পড়ো|স্ক্রিনের লেখা পড়ো|এখানে কী লেখা আছে)$/i.test(command.trim())){
+  if(window.UltronNative&&window.UltronNative.readVisibleScreenText){
+   const screenText=window.UltronNative.readVisibleScreenText();
+   status("স্ক্রিনে পাওয়া লেখা:\\n"+screenText);
+   if($("spokenReplies")?.checked&&typeof speakReply==="function"){
+    speakReply(screenText.length>700?screenText.slice(0,700):screenText);
+   }
+  }else status("স্ক্রিন পড়ার জন্য ULTRON Android APK এবং Accessibility permission প্রয়োজন।");
+  return;
+ }
  // Explicit screen gestures. ULTRON never reads screen contents or taps sensitive UI automatically.
  const gestureCommands=[
   [/^(?:swipe left|swipeleft|বামে সোয়াইপ|বামে সোয়াইপ|বামে টানো)$/,"swipe_left","বামে swipe"],
