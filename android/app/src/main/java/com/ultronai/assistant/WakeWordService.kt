@@ -249,6 +249,7 @@ class WakeWordService : Service(), RecognitionListener {
         }
     }
 
+    @SuppressLint("NotificationPermission")
     private fun sendBatteryAlert(title: String, message: String) {
         // Battery alerts are optional; do not post them when Android 13+ notification
         // permission has not been granted.
@@ -299,7 +300,7 @@ class WakeWordService : Service(), RecognitionListener {
             .build()
     }
 
-    @SuppressLint("MissingPermission")
+    @SuppressLint("NotificationPermission")
     private fun updateNotification(message: String) {
         // This is the ongoing foreground-service notification. Android keeps foreground
         // service visibility in system task management even when drawer notifications are denied.
