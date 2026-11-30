@@ -273,6 +273,71 @@ body{background:radial-gradient(ellipse at 50% -10%,#123b7a 0%,#050b1d 48%,#0204
 #chatPanel .arc-core-hud{border:1px solid #168dff;box-shadow:0 0 25px #067dff30;background:linear-gradient(155deg,#07152b,#050b1d 65%,#100d31)}
 #chatPanel .tab.active{color:#39e6ff;text-shadow:0 0 12px #19bfff}
 @media(prefers-reduced-motion:reduce){#mayaSplash *{animation-duration:.01ms!important}}
+</style>
+<style id="mayaExactDashboard">
+:root{--bg:#030817;--panel:#0a1430;--line:#174b91;--cyan:#20dfff;--muted:#a9c9eb}
+html,body{background:#030817!important;color:#f5f8ff!important}
+body{background:radial-gradient(ellipse at 50% 0%,#10265b 0%,#05091a 42%,#02040b 100%)!important}
+.wrap{max-width:520px!important;padding:12px 12px 28px!important}
+#chatPanel{background:transparent!important;border:0!important;box-shadow:none!important;padding:8px 0!important;margin:0!important}
+#auth{background:linear-gradient(145deg,#0a1531,#080b1c)!important;border:1px solid #176dca!important;box-shadow:0 0 25px #087bff33!important}
+#mayaSplash{background:radial-gradient(ellipse at 50% 34%,#102e68 0%,#050817 53%,#02040b 100%)!important}
+#mayaSplash .halo{width:min(88vw,390px)!important;border:1px solid #1caaff88!important;box-shadow:0 0 0 12px #137eff12,0 0 0 28px #137eff0b,0 0 42px #168fff55!important}
+#mayaSplash .portrait{width:min(76vw,320px)!important;height:min(88vw,350px)!important;max-height:44vh!important}
+#mayaSplash .brandmark{font-size:clamp(42px,12vw,62px)!important}
+#mayaSplash h1{letter-spacing:0!important}
+#mayaSplash .subtitle{color:#5eeaff!important}
+#mayaSplash .tag{color:#b3dfff!important}
+#mayaSplash .wave i{background:linear-gradient(#13eaff,#8a4dff)!important;box-shadow:0 0 9px #1bcfff!important}
+#chatPanel .welcome-card{position:relative;overflow:hidden;display:flex!important;align-items:center;gap:14px;padding:14px 15px!important;margin:2px 0 14px!important;border-radius:22px!important;background:linear-gradient(120deg,#07152d,#0b1740 55%,#120d35)!important;border:1px solid #168eff!important;box-shadow:0 0 24px #087dff35,inset 0 0 20px #0c64bf18!important;color:#f5fbff!important}
+#chatPanel .welcome-card:after{content:"";position:absolute;right:-54px;top:-75px;width:190px;height:190px;border:1px solid #1bbdff66;border-radius:50%;box-shadow:0 0 0 12px #168cff12,0 0 0 28px #168cff0c;pointer-events:none}
+#chatPanel .welcome-robot{position:relative;width:88px!important;height:100px!important;flex:0 0 88px!important;border-radius:20px!important;display:grid;place-items:center;background:radial-gradient(circle at 50% 35%,#225aa7,#08152d 72%)!important;border:1px solid #26cfff!important;box-shadow:0 0 18px #078cff66!important;overflow:hidden;font-size:0!important;filter:none!important}
+#chatPanel .welcome-robot:before{content:"";width:76px;height:96px;background:radial-gradient(ellipse at 50% 35%,#ffcfca 0 17%,transparent 18%),radial-gradient(ellipse at 50% 25%,#18265d 0 30%,transparent 31%),linear-gradient(155deg,transparent 47%,#1262a7 48% 70%,#07152d 71%);border-radius:45% 45% 18% 18%;filter:drop-shadow(0 0 9px #1acfff)}
+#chatPanel .welcome-title{font-size:19px!important;font-weight:850!important;color:#f6fbff!important}
+#chatPanel .welcome-line{font-size:16px!important;color:#77eaff!important}
+#chatPanel .welcome-line b{color:#35dfff!important}
+#chatPanel .welcome-question{font-size:12px!important;color:#c7ddf7!important}
+#chatPanel .arc-core-hud{margin:0 0 13px!important;padding:14px 10px 12px!important;border:1px solid #176dca!important;border-radius:24px!important;background:radial-gradient(ellipse at 50% 50%,#092b65 0%,#07132d 55%,#050918 100%)!important;box-shadow:0 0 25px #067dff30,inset 0 0 25px #0c62bf14!important;color:#c8f7ff!important}
+#chatPanel .arc-core-top{color:#54e7ff!important}
+#chatPanel .arc-core-top b{font-size:14px!important;letter-spacing:1px!important}
+#chatPanel .arc-core-status span{border-color:#15528d!important;color:#9ceeff!important}
+#chatPanel .arc-mic-button{width:190px!important;height:190px!important;margin:10px auto 5px!important;background:radial-gradient(circle,#132b88 0 35%,#081536 62%,transparent 68%)!important}
+#chatPanel .arc-ring-one{border-top-color:#25e6ff!important;border-right-color:#25e6ff!important;filter:drop-shadow(0 0 9px #14dfff)!important}
+#chatPanel .arc-ring-two{border:2px solid #20baff99!important;border-left-color:#9c55ff!important;border-right-color:#20eaff!important}
+#chatPanel .arc-ring-three{border:2px solid #22d8f5aa!important;box-shadow:0 0 20px #18dfff55,inset 0 0 18px #18dfff33!important}
+#chatPanel .arc-mic-center{width:78px!important;height:78px!important;border:2px solid #1adcf2!important;background:radial-gradient(circle,#1434a0,#06172c)!important;box-shadow:0 0 25px #19dfff88!important}
+#chatPanel .arc-mic-center svg{width:48px!important;height:48px!important;stroke:#fff!important}
+#chatPanel .arc-core-hint{color:#fff!important;font-size:14px!important;letter-spacing:1px!important}
+#chatPanel .arc-live-wave i{background:linear-gradient(180deg,#16eaff,#a23bff)!important;box-shadow:0 0 9px #1acfff!important}
+#mayaFeatureGrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:12px 0}
+#mayaFeatureGrid button{min-height:105px;margin:0;border-radius:19px;border:1px solid #ffffff35;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:7px;color:#fff;font-weight:800;font-size:14px;line-height:1.2;box-shadow:0 7px 18px #0005,inset 0 1px 12px #ffffff20}
+#mayaFeatureGrid button .mf-icon{font-size:29px;line-height:1}
+#mayaFeatureGrid .mf-voice{background:linear-gradient(145deg,#9b20ff,#3500b5)}
+#mayaFeatureGrid .mf-lock{background:linear-gradient(145deg,#00cda5,#006c70)}
+#mayaFeatureGrid .mf-phone{background:linear-gradient(145deg,#08baff,#0644d8)}
+#mayaFeatureGrid .mf-memory{background:linear-gradient(145deg,#ff4eaa,#a00079)}
+#mayaFeatureGrid .mf-vision{background:linear-gradient(145deg,#ffb000,#ed5700)}
+#mayaFeatureGrid .mf-auto{background:linear-gradient(145deg,#00d989,#00894d)}
+#mayaQuick{border:1px solid #172b62;border-radius:18px;background:linear-gradient(145deg,#080f26,#060a19);padding:12px;margin:10px 0 12px}
+#mayaQuick .mq-title{display:flex;justify-content:space-between;align-items:center;font-size:13px;font-weight:800;margin-bottom:9px}
+#mayaQuick .mq-actions{display:grid;grid-template-columns:repeat(4,1fr);gap:5px}
+#mayaQuick button{margin:0;padding:8px 2px;background:transparent;border:0;box-shadow:none;font-size:11px;display:flex;flex-direction:column;align-items:center;gap:5px}
+#mayaQuick .mq-icon{width:38px;height:38px;border-radius:50%;display:grid;place-items:center;font-size:18px;background:linear-gradient(145deg,#087fff,#172c96);box-shadow:0 0 12px #137dff55}
+#chatPanel .section-tabs{position:sticky;bottom:0;z-index:30;display:grid!important;grid-template-columns:repeat(4,1fr)!important;gap:5px!important;margin:14px -2px 0!important;padding:8px 4px calc(8px + env(safe-area-inset-bottom))!important;background:#050a1bea!important;backdrop-filter:blur(14px);border:1px solid #183c75!important;border-radius:18px!important}
+#chatPanel .section-tabs .tab{min-height:48px!important;padding:5px 2px!important;flex-direction:column!important;gap:2px!important;border:0!important;border-radius:12px!important;background:transparent!important;color:#9db7dd!important;font-size:11px!important;box-shadow:none!important}
+#chatPanel .section-tabs .tab.active{background:linear-gradient(145deg,#092c65,#101a55)!important;color:#20eaff!important;box-shadow:0 0 14px #087dff33!important}
+#chatPanel .panel{background:linear-gradient(145deg,#0a1530,#070d20)!important;border-color:#183e78!important;color:#f3f7ff!important}
+#chatPanel #messages{color:#fff!important;min-height:160px!important}
+#chatPanel .msg{color:#f5f8ff!important;border:1px solid #243a68!important;box-shadow:0 4px 14px #0004!important}
+#chatPanel .user{background:linear-gradient(110deg,#075ce5,#073bba)!important}
+#chatPanel .bot{background:linear-gradient(110deg,#18264a,#111a36)!important}
+#chatPanel .composer{background:#111b3b!important;border-color:#176bdf!important;box-shadow:0 0 18px #116dff25!important}
+#chatPanel .composer textarea{color:#fff!important}
+#chatPanel .composer textarea::placeholder{color:#9fb4d8!important}
+#chatPanel .section-tabs~section{scroll-margin-top:12px}
+#chatPanel .history-title{color:#f6f8ff!important}
+#chatPanel .muted,#chatPanel small{color:#a9c9eb!important}
+@media(max-width:370px){#chatPanel .arc-mic-button{width:164px!important;height:164px!important}#mayaFeatureGrid button{min-height:94px;font-size:12px}}
 </style></head>
 <body><div id="mayaSplash" aria-label="Maya AI loading"><div class="halo"></div><div class="portrait" aria-hidden="true"><svg viewBox="0 0 300 360"><defs><linearGradient id="mh" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#07122e"/><stop offset=".5" stop-color="#344b9e"/><stop offset="1" stop-color="#071021"/></linearGradient><linearGradient id="ms" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#ffe0d5"/><stop offset="1" stop-color="#d98f9e"/></linearGradient><linearGradient id="mj" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#174b9a"/><stop offset="1" stop-color="#07152f"/></linearGradient></defs><path d="M49 344Q34 250 55 126Q63 30 151 23Q245 29 254 128L269 344Q230 305 214 245L80 245Q69 316 49 344Z" fill="url(#mh)" stroke="#278dff" stroke-width="3"/><path d="M79 216Q66 269 73 350H227Q233 267 215 210Q198 169 150 170Q101 173 79 216Z" fill="url(#mj)" stroke="#167bd2" stroke-width="2"/><path d="M101 101Q105 52 151 47Q202 48 209 106L202 177Q191 215 151 222Q111 213 99 173Z" fill="url(#ms)"/><path d="M94 119Q83 47 145 37Q215 31 222 111Q204 91 190 79Q154 104 105 91Z" fill="url(#mh)"/><path d="M102 116Q85 167 100 221Q73 201 70 149Q65 78 109 51Z" fill="url(#mh)"/><path d="M201 99Q229 147 214 222Q246 192 237 119Q231 66 199 48Z" fill="url(#mh)"/><path d="M116 133Q131 123 143 133M161 133Q175 123 188 132" fill="none" stroke="#45283d" stroke-width="3"/><ellipse cx="131" cy="145" rx="7" ry="5" fill="#192b53"/><ellipse cx="176" cy="145" rx="7" ry="5" fill="#192b53"/><circle cx="133" cy="144" r="2" fill="white"/><circle cx="178" cy="144" r="2" fill="white"/><path d="M150 146L145 164Q151 168 157 164M136 181Q151 194 168 180" fill="none" stroke="#b96d83" stroke-width="2"/><path d="M94 116Q75 126 79 164M207 113Q227 124 222 165" fill="none" stroke="#19dfff" stroke-width="7"/><rect x="67" y="132" width="22" height="65" rx="11" fill="#0b1a3a" stroke="#20dfff" stroke-width="4"/><rect x="211" y="132" width="22" height="65" rx="11" fill="#0b1a3a" stroke="#20dfff" stroke-width="4"/><path d="M110 268L150 291L190 268M125 295L150 316L175 295" fill="none" stroke="#20dfff" stroke-width="3"/></svg></div><div class="brandmark">MΛ</div><h1>Maya AI</h1><div class="subtitle">Your Personal AI Assistant</div><div class="wave"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div><div class="tag">TALK · THINK · ASSIST</div><div class="progress"><span></span></div></div><main class="wrap">
 
@@ -296,17 +361,35 @@ body{background:radial-gradient(ellipse at 50% -10%,#123b7a 0%,#050b1d 48%,#0204
 <div class="voice-tools"><b>🔔 Notifications</b><button id="enableNotifications" class="secondary" type="button">Enable browser notifications</button><small id="notificationStatus" class="muted">Notification permission status is not checked.</small></div>
 <div class="voice-tools"><b>🔐 Privacy & security</b><label><input id="confirmBeforeVoice" type="checkbox" style="width:auto;margin-right:8px">Ask before starting voice recognition</label><p class="muted">API keys remain on the server. Never share your password or private keys. Memory controls are available in Settings → Memory.</p></div>
 <div id="controlCenterStatus" class="task-status" aria-live="polite"></div></section></div>
-<section class="welcome-card" id="welcomeCard"><div class="welcome-robot" role="img" aria-label="Maya AI futuristic female assistant avatar"></div><div><div class="welcome-title">Hello, Sadik! ✨</div><div class="welcome-line">I’m <b>Maya AI.</b></div><div class="welcome-question">Your personal AI companion · বাংলা ও English</div></div></section>
+<section class="welcome-card" id="welcomeCard"><div class="welcome-robot" role="img" aria-label="Maya AI futuristic female assistant avatar"></div><div><div class="welcome-title">Maya AI <span style="color:#21dfff">✦</span></div><div class="welcome-line">Hello, Sadik!</div><div class="welcome-question">● Online · Ready to assist you</div></div></section>
 <section id="arcCoreHud" class="arc-core-hud" aria-label="ULTRON live voice core">
- <div class="arc-core-top"><div><b>ULTRON // ARC CORE</b><small>ELEVENLABS NEURAL INTERFACE</small></div><span class="arc-battery">▣ 100%</span></div>
+ <div class="arc-core-top"><div><b>MAYA AI // VOICE CORE</b><small>ELEVENLABS NEURAL INTERFACE</small></div><span class="arc-battery">▣ 100%</span></div>
  <div class="arc-core-status"><span id="arcRam">RAM 38%</span><span id="arcLink">LINK WIFI</span><span id="arcState">CORE IDLE</span><span class="arc-brief">BRIEF ME</span></div>
  <button id="arcCoreMic" class="arc-mic-button" type="button" aria-label="Start live microphone">
   <span class="arc-ring arc-ring-one"></span><span class="arc-ring arc-ring-two"></span><span class="arc-ring arc-ring-three"></span>
   <span class="arc-ticks"></span><span class="arc-mic-center"><svg viewBox="0 0 48 48" aria-hidden="true"><rect x="18" y="5" width="12" height="24" rx="6"></rect><path d="M12 22v2a12 12 0 0 0 24 0v-2M24 36v7M17 43h14"></path></svg></span>
  </button>
- <div id="arcCoreHint" class="arc-core-hint">MARK IX · STANDBY · TAP TO SPEAK</div>
+ <div id="arcCoreHint" class="arc-core-hint">ONLINE · READY · TAP TO TALK</div>
  <div class="arc-live-wave" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
 </section>
+
+<div id="mayaFeatureGrid" aria-label="Maya AI features">
+ <button class="mf-voice" type="button" data-maya-action="voice"><span class="mf-icon">🎙️</span><span>Voice Assistant</span></button>
+ <button class="mf-lock" type="button" data-maya-action="lock"><span class="mf-icon">🛡️</span><span>Voice Lock<br>(Secure)</span></button>
+ <button class="mf-phone" type="button" data-maya-action="phone"><span class="mf-icon">☎️</span><span>Phone Control</span></button>
+ <button class="mf-memory" type="button" data-maya-action="memory"><span class="mf-icon">🧠</span><span>Memory System</span></button>
+ <button class="mf-vision" type="button" data-maya-action="vision"><span class="mf-icon">📷</span><span>Vision Intelligence</span></button>
+ <button class="mf-auto" type="button" data-maya-action="auto"><span class="mf-icon">⚙️</span><span>Smart Automation</span></button>
+</div>
+<div id="mayaQuick">
+ <div class="mq-title"><span>⚡ Quick Actions</span><span style="color:#35eaff">See All →</span></div>
+ <div class="mq-actions">
+  <button type="button" data-maya-action="phone"><span class="mq-icon">☎</span>Call</button>
+  <button type="button" data-maya-action="chat"><span class="mq-icon">▤</span>Message</button>
+  <button type="button" data-maya-action="vision"><span class="mq-icon">📷</span>Camera</button>
+  <button type="button" data-maya-action="tools"><span class="mq-icon">▦</span>Apps</button>
+ </div>
+</div>
 <nav class="section-tabs" aria-label="ULTRON sections"><button id="dashboardTab" class="tab active" type="button">⌂ <span>Home</span></button><button id="newChatTab" class="tab" type="button">＋ <span>New Chat</span></button><button id="settingsTab" class="tab" type="button" onclick="(function(){var p=document.getElementById('chatPanel'),s=document.getElementById('settingsSection');if(!p||!s)return;p.classList.add('page-mode');document.querySelectorAll('#chatPanel section[id]').forEach(function(x){x.classList.add('hidden')});s.classList.remove('hidden');document.getElementById('dashboardTab').classList.remove('active');document.getElementById('newChatTab').classList.remove('active');document.getElementById('settingsTab').classList.add('active');window.scrollTo(0,0);})()">⚙ <span>Settings</span></button></nav>
 <section id="androidControlSection" class="panel hidden settings-panel"><button class="secondary backSettings" type="button">← Settings</button><div class="history-title">📱 Android Device Control</div><p class="muted">ULTRON Android APK থেকে ফোনের অনুমোদিত কাজগুলো নিয়ন্ত্রণ করুন। প্রয়োজন হলে Android নিজস্ব confirmation বা Settings খুলবে।</p><div class="voice-tools"><b>📊 Phone Status & Battery Alerts</b><p class="muted">Battery, charging, network ও device information দেখুন। ULTRON চালু থাকা অবস্থায় ২০%, ১০% এবং ১০০% চার্জে সতর্ক করবে।</p><button id="refreshDeviceStatus" class="secondary" type="button">↻ Refresh Device Status</button><p id="deviceStatusInfo" class="task-status">Status দেখতে Refresh চাপুন।</p><p id="batteryAlertInfo" class="task-status" aria-live="polite">Battery alert monitor প্রস্তুত হচ্ছে…</p><button id="wakeBatterySetup" class="secondary" type="button">🔋 Keep Wake Word active in background</button><small class="muted">Screen off অবস্থায় Wake Word বন্ধ হয়ে যাওয়া কমাতে Android-এর battery restriction থেকে ULTRON-কে Allow করুন।</small></div><div class="voice-tools"><b>⚡ Quick controls</b><div class="productivity-grid"><button type="button" data-native="flash_on">🔦 Flashlight ON</button><button type="button" data-native="flash_off">🌑 Flashlight OFF</button><button type="button" data-native="volume_up">🔊 Volume +</button><button type="button" data-native="volume_down">🔉 Volume −</button><button type="button" data-native="alarm">⏰ Alarm</button><button type="button" data-native="camera">📷 Camera</button></div></div><div class="voice-tools"><b>🚀 Open apps</b><div class="productivity-grid"><button type="button" data-app="chrome">🌐 Chrome</button><button type="button" data-app="youtube">▶ YouTube</button><button type="button" data-app="whatsapp">💬 WhatsApp</button><button type="button" data-app="facebook">ⓕ Facebook</button><button type="button" data-app="instagram">📸 Instagram</button><button type="button" data-app="maps">📍 Google Maps</button><button type="button" data-app="phone">📞 Phone</button><button type="button" data-app="messages">✉ Messages</button><button type="button" data-app="camera">📷 Camera</button><button type="button" data-app="settings">⚙ Settings</button><button type="button" data-app="files">📁 Files</button><button type="button" data-app="calculator">🧮 Calculator</button></div></div><div class="voice-tools"><b>⚙️ System settings</b><div class="productivity-grid"><button type="button" data-system="wifi">Wi-Fi settings</button><button type="button" data-system="bluetooth">Bluetooth settings</button><button type="button" data-system="location">Location settings</button><button type="button" data-system="display">Display settings</button><button type="button" data-system="sound">Sound settings</button><button type="button" data-system="battery">Battery settings</button><button type="button" data-system="app">ULTRON app info</button></div></div><div class="voice-tools"><b>🧭 Accessibility Device Actions</b><p class="muted">এই সুবিধার জন্য Android Accessibility permission নিজে Settings থেকে চালু করতে হবে।</p><button id="enableUltronAccessibility" class="secondary" type="button">🔐 Enable ULTRON Accessibility</button><div class="productivity-grid"><button type="button" data-device-action="back">← Back</button><button type="button" data-device-action="home">⌂ Home</button><button type="button" data-device-action="recents">▣ Recent apps</button><button type="button" data-device-action="notifications">🔔 Notifications</button><button type="button" data-device-action="quick_settings">⚙ Quick settings</button><button type="button" data-device-action="scroll_up">⬆ Scroll up</button><button type="button" data-device-action="scroll_down">⬇ Scroll down</button><button type="button" data-device-action="swipe_left">← Swipe left</button><button type="button" data-device-action="swipe_right">→ Swipe right</button></div><small id="accessibilityControlStatus" class="muted">Permission status যাচাই করা হয়নি।</small></div><div class="voice-tools"><b>🎙️ Voice commands</b><p class="muted">“Hey Ultron, flashlight on”, “volume up”, “open WhatsApp”, “open Gmail”, “open Play Store”, “open Contacts”, “open Calendar”, “Wi-Fi settings”, “Bluetooth settings”, “open camera” বলুন।</p><p id="androidControlStatus" class="task-status">Android app bridge পরীক্ষা করা হচ্ছে...</p></div><p class="muted">Android নিরাপত্তার কারণে Wi-Fi/Bluetooth সরাসরি চালু-বন্ধ, অন্য অ্যাপের ভেতরে ট্যাপ, স্ক্রিন লক/আনলক বা সব সেটিংস পরিবর্তন অনুমতি ছাড়া করা যায় না। ULTRON প্রয়োজনীয় Settings বা অ্যাপ খুলে দেবে।</p></section>
 
@@ -441,7 +524,7 @@ body{background:radial-gradient(ellipse at 50% -10%,#123b7a 0%,#050b1d 48%,#0204
 <div class="composer"><input id="imageInput" type="file" accept="image/jpeg,image/png,image/webp,image/gif" hidden><input id="cameraInput" type="file" accept="image/*" capture="environment" hidden><input id="photoInput" type="file" accept="image/*" capture="user" hidden><button id="plusMenuButton" class="secondary plus-menu-button" type="button" aria-label="Open attachment options" aria-expanded="false">＋</button><div id="plusMenu" class="plus-menu hidden" role="menu" aria-label="Attachment options"><button type="button" data-action="qr" role="menuitem">▦ QR Code Scanner</button><button type="button" data-action="visualcamera" role="menuitem">👁️ Live Camera AI</button><button type="button" data-action="imagegen" role="menuitem">🎨 Image Generation</button><button type="button" data-action="gallery" role="menuitem">🖼️ Gallery</button><button type="button" data-action="camera" role="menuitem">📷 Camera</button><button type="button" data-action="file" role="menuitem">📁 File</button><button type="button" data-action="photo" role="menuitem">🌄 Photo</button></div><textarea id="prompt" rows="2" placeholder="Message লিখুন..." aria-label="Message লিখুন"></textarea><button id="voiceInput" class="voice-launch" type="button" aria-label="ULTRON AI logo — voice input চালু"><span class="ua-mark">U<span>A</span></span></button><button id="stopSpeaking" class="stop-speaking" type="button" aria-label="Stop voice playback" title="ভয়েস পড়া বন্ধ করুন">■</button><button id="send" class="send-button" type="button" aria-label="Send message">➤</button></div>
 <p id="imageStatus" class="muted" style="font-size:11px;margin:2px 8px"></p><p id="status"></p>
 </section>
-<footer>ULTRON AI · Secure sign-in powered by Supabase</footer>
+<footer>Maya AI · Your Personal AI Assistant</footer>
 </main>
 <script>
 window.addEventListener("error",event=>{const el=document.getElementById("authStatus");if(el)el.textContent="App error: "+(event.message||"JavaScript error");});
@@ -1514,4 +1597,18 @@ $("businessAddOrder").onclick=async()=>{const description=$("businessOrderDescri
 $("businessDownloadReport").onclick=()=>{if(!activeBusinessProject)return businessMsg("ব্যবসা নির্বাচন করুন।");const p=businessProjects.find(x=>x.id===activeBusinessProject),income=businessTransactions.filter(x=>x.kind==="income").reduce((s,x)=>s+Number(x.amount),0),expense=businessTransactions.filter(x=>x.kind==="expense").reduce((s,x)=>s+Number(x.amount),0);const report=["ব্যবসার রিপোর্ট: "+(p?.name||""),"তারিখ: "+new Date().toLocaleString("bn-BD"),"মোট আয়: "+moneyBD(income),"মোট ব্যয়: "+moneyBD(expense),"নিট লাভ/ক্ষতি: "+moneyBD(income-expense),"কাস্টমার: "+businessCustomers.length,"স্টক আইটেম: "+businessInventory.length,"অর্ডার: "+businessOrders.length,"","লেনদেন:",...businessTransactions.map(x=>x.happened_at+" | "+x.kind+" | "+moneyBD(x.amount)+" | "+(x.category||""))].join("\n");const blob=new Blob([report],{type:"text/plain;charset=utf-8"}),url=URL.createObjectURL(blob),a=document.createElement("a");a.href=url;a.download="business-report.txt";a.click();URL.revokeObjectURL(url);};
 
 if(client?.auth){client.auth.onAuthStateChange((event,session)=>{queueMicrotask(()=>refreshSession(session).catch(error=>console.error("Auth UI refresh failed:",error)))});refreshSession();}else{const auth=$("auth");if(auth)auth.classList.remove("hidden");const chat=$("chatPanel");if(chat)chat.classList.add("hidden");}
-</script><script id="mayaSplashBoot">(()=>{const s=document.getElementById('mayaSplash');if(!s)return;const finish=()=>{s.classList.add('hide');setTimeout(()=>s.remove(),750)};window.addEventListener('load',()=>setTimeout(finish,2450),{once:true});setTimeout(finish,6500)})();</script></body></html>
+</script><script id="mayaSplashBoot">(()=>{const s=document.getElementById('mayaSplash');if(!s)return;const finish=()=>{s.classList.add('hide');setTimeout(()=>s.remove(),750)};window.addEventListener('load',()=>setTimeout(finish,2450),{once:true});setTimeout(finish,6500)})();</script><script id="mayaDashboardActions">
+(()=>{const byId=id=>document.getElementById(id);function click(id){const el=byId(id);if(el)el.click()}
+document.querySelectorAll('[data-maya-action]').forEach(btn=>btn.addEventListener('click',()=>{const a=btn.dataset.mayaAction;
+if(a==='voice'){click('arcCoreMic');return}
+if(a==='lock'){click('openOwnerVoiceLock');return}
+if(a==='phone'){click('openAndroidControl');return}
+if(a==='memory'){click('openMemory');return}
+if(a==='vision'){click('openImageGenerator');return}
+if(a==='auto'){click('openTaskAssistant');return}
+if(a==='tools'){click('openAIToolsHub');return}
+if(a==='chat'){const p=byId('prompt');if(p){p.focus();window.scrollTo({top:document.body.scrollHeight,behavior:'smooth'})}}
+}));
+const nav=byId('settingsTab');if(nav){nav.innerHTML='♙ <span>Profile</span>'}
+})();
+</script></body></html>
