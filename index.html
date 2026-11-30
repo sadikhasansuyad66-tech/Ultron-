@@ -1148,10 +1148,16 @@ $("stopSpeaking").onclick=()=>{if("speechSynthesis" in window){speechSynthesis.c
 function speakReply(text, voiceRetry=0) {
  if($("spokenReplies")&&!$("spokenReplies").checked)return;
  const cleanText=String(text||"")
+  // Keep readable text from Markdown links; remove URLs, HTML tags and formatting marks.
   .replace(/\[([^\]]+)\]\([^)]*\)/g,"$1")
   .replace(/https?:\/\/\S+/gi," ")
-  .replace(/[\`*_~>#|{}\[\]<>\\/"'“”‘’():;?!@#$%^&+=\-–—•…。，、！？：；（）【】《》「」『』]/g," ")
-  .replace(/[^\p{L}\p{N}\p{M},.।\s]/gu," ")
+  .replace(/<[^>]*>/g," ")
+  .replace(/\u0060+/g," ")
+  // Apostrophes inside words are silent; sentence marks become natural pauses.
+  .replace(/(?<=\p{L})['’](?=\p{L})/gu,"")
+  .replace(/[.!?。！？।]+/g,". ")
+  // Unicode-aware allowlist removes all other punctuation, emoji and special symbols.
+  .replace(/[^\p{L}\p{N}\p{M},.\s]/gu," ")
   .replace(/\s+/g," ").trim();
  if(!cleanText){status("শোনানোর মতো কোনো শব্দ নেই।");return;}
  if ((!("speechSynthesis" in window) || !window.SpeechSynthesisUtterance) && window.UltronNative?.speakText) {
