@@ -84,7 +84,7 @@ class WakeWordService : Service(), RecognitionListener {
             this, batteryReceiver, IntentFilter(Intent.ACTION_BATTERY_CHANGED),
             ContextCompat.RECEIVER_EXPORTED
         )
-        startForeground(NOTIFICATION_ID, notification("“Hey Ultron” শোনার জন্য প্রস্তুত"))
+        startForeground(NOTIFICATION_ID, notification("“Hey Siri” / “Hi Siri” / “Hey Ultron” শোনার জন্য প্রস্তুত"))
     }
 
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
@@ -142,13 +142,17 @@ class WakeWordService : Service(), RecognitionListener {
         val wake = normalized.contains("hey ultron") ||
             normalized.contains("hi ultron") ||
             normalized.contains("hey ultra") ||
+            normalized.contains("hey siri") ||
+            normalized.contains("hi siri") ||
             normalized.contains("হেই আল্ট্রন") ||
             normalized.contains("হে আল্ট্রন") ||
-            normalized.contains("হে আলট্রন")
+            normalized.contains("হে আলট্রন") ||
+            normalized.contains("হে সিরি") ||
+            normalized.contains("হাই সিরি")
 
         if (wake) {
             val command = text.replace(
-                Regex("(?i)hi\\s*ultron|hey\\s*ultron|hey\\s*ultra|হেই\\s*আল্ট্রন|হে\\s*আল্ট্রন|হে\\s*আলট্রন"),
+                Regex("(?i)hi\\s*ultron|hey\\s*ultron|hey\\s*ultra|hey\\s*siri|hi\\s*siri|হেই\\s*আল্ট্রন|হে\\s*আল্ট্রন|হে\\s*আলট্রন|হে\\s*সিরি|হাই\\s*সিরি"),
                 ""
             ).trim()
 
@@ -169,7 +173,7 @@ class WakeWordService : Service(), RecognitionListener {
                         awaitingCommand = false
                         wakeHandled = false
                         activeLocale = "en-US"
-                        updateNotification("কমান্ড পাওয়া যায়নি। আবার “Hey Ultron” বলুন।")
+                        updateNotification("কমান্ড পাওয়া যায়নি। আবার “Hey Siri” বা “Hi Siri” বলুন।")
                         startRecognition()
                     }
                 }, 10000)
@@ -222,7 +226,7 @@ class WakeWordService : Service(), RecognitionListener {
         scheduleRestart()
     }
     override fun onReadyForSpeech(params: Bundle?) {
-        updateNotification(if (awaitingCommand) "আপনার কমান্ড শুনছে" else "“Hey Ultron” শুনছে")
+        updateNotification(if (awaitingCommand) "আপনার কমান্ড শুনছে" else "“Hey Siri” / “Hi Siri” / “Hey Ultron” শুনছে")
     }
     override fun onBeginningOfSpeech() {}
     override fun onRmsChanged(rmsdB: Float) {}
