@@ -66,6 +66,8 @@ class MainActivity : ComponentActivity() {
         pendingCommand = intent.getStringExtra(WakeWordService.EXTRA_COMMAND)
         pendingWakeActivation = if (intent.hasExtra(WakeWordService.EXTRA_WAKE_ACTIVATED)) intent.getBooleanExtra(WakeWordService.EXTRA_WAKE_ACTIVATED, false) else null
         web = WebView(this)
+        // Do not trigger touch haptics when the microphone UI is tapped.
+        web.isHapticFeedbackEnabled = false
         web.settings.javaScriptEnabled = true
         web.settings.domStorageEnabled = true
         web.webViewClient = object : WebViewClient() {
