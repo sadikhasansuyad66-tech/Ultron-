@@ -252,11 +252,10 @@ class WakeWordService : Service(), RecognitionListener {
         // Drop stale command state after recognizer failures.
         if (!liveConversationActive) wakeHandled = false
         awaitingCommand = false
-        activeLocale = "en-US"
         commandTimeoutHandler.removeCallbacksAndMessages(null)
         if (error == SpeechRecognizer.ERROR_NO_MATCH || error == SpeechRecognizer.ERROR_SPEECH_TIMEOUT) {
-            // Alternate Bangla and English recognition after silence/no-match so both
-            // Bengali and English commands can be used after the wake phrase.
+            // Keep the current locale before switching. Resetting to en-US first made
+            // every retry choose bn-BD, so English recognition never got a fair retry.
             activeLocale = if (activeLocale == "en-US") "bn-BD" else "en-US"
         }
         val reason = when (error) {
