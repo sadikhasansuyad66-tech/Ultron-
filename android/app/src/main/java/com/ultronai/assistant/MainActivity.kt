@@ -304,6 +304,13 @@ class MainActivity : ComponentActivity() {
         @JavascriptInterface fun stopWakeWord() {
             runOnUiThread { stopWakeService() }
         }
+        @JavascriptInterface fun stopLiveConversation() {
+            runOnUiThread {
+                startService(Intent(this@MainActivity, WakeWordService::class.java).apply {
+                    action = WakeWordService.ACTION_STOP_LIVE
+                })
+            }
+        }
         @JavascriptInterface fun isNativeApp(): Boolean = true
         @JavascriptInterface fun speakText(text: String): Boolean = speakNative(text)
         @JavascriptInterface fun stopSpeaking() { runOnUiThread { nativeTts?.stop() } }
