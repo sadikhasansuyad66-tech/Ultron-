@@ -1115,7 +1115,7 @@ if(SpeechRecognition){
   }else if(!liveConversation){updateMicState(false);}
  };
 }
-$("voiceLanguage").onchange=()=>{if(recognition){recognition.lang=$("voiceLanguage").value;status("Microphone language: "+$("voiceLanguage").selectedOptions[0].textContent)}};
+$("voiceLanguage").onchange=()=>{const language=$("voiceLanguage").value;if(recognition){recognition.lang=language;status("Microphone language: "+$("voiceLanguage").selectedOptions[0].textContent)}if(window.UltronNative?.setRecognitionLanguage){window.UltronNative.setRecognitionLanguage(language);}};
 const toggleUltronMic=()=>{if(window.ultronVoiceLockEnabled&&!window.ultronVoiceUnlocked){$("voiceVerifyStatus").textContent="🔒 আগে নিজের কণ্ঠ যাচাই করে আনলক করুন।";showSection("ownerVoiceLock");return;}if(liveConversation){stopLiveMic();return;}if(wakeStandby){disableWakeStandby();return;}wakeStandby=true;liveConversation=false;voicePausedForReply=false;updateMicState(false);if(window.UltronNative&&window.UltronNative.startWakeWord){window.UltronNative.startWakeWord();status("Wake Word standby চালু। আগে “হাই সিরি” বা “হে সিরি” বলুন।");}else if(recognition&&!document.hidden){try{recognition.start();status("Wake Word standby চালু। আগে “হাই সিরি” বা “হে সিরি” বলুন।");}catch(e){wakeStandby=false;status("Wake Word চালু হয়নি। Microphone permission পরীক্ষা করুন।");}}else{wakeStandby=false;status("মাইক্রোফোন পাওয়া যায়নি।")}};
 $("arcCoreMic").addEventListener("click",toggleUltronMic);
 $("voiceInput").onclick=toggleUltronMic;
