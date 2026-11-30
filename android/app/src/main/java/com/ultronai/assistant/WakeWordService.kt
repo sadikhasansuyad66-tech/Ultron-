@@ -74,6 +74,7 @@ class WakeWordService : Service(), RecognitionListener {
     companion object {
         const val EXTRA_COMMAND = "ultron_command"
         const val EXTRA_WAKE_ACTIVATED = "ultron_wake_activated"
+        const val EXTRA_LANGUAGE = "ultron_recognition_language"
         const val ACTION_STOP_LIVE = "com.ultronai.assistant.STOP_LIVE_CONVERSATION"
         private const val CHANNEL = "ultron_wake_silent_v2"
         private const val BATTERY_CHANNEL = "ultron_battery_alerts_v1"
@@ -102,6 +103,16 @@ class WakeWordService : Service(), RecognitionListener {
             wakeHandled = false
             updateNotification("Wake Word standby চালু। “হাই সিরি” বা “হে সিরি” বলুন।")
             return START_STICKY
+        }
+        val requestedLanguage = intent?.getStringExtra(EXTRA_LANGUAGE)
+        if (requestedLanguage == "bn-BD" || requestedLanguage == "en-US") {
+            activeLocale = requestedLanguage
+            if (listening) {
+                recognizer?.cancel()
+                scheduleRestart()
+                updateNotification(if (activeLocale == "bn-BD") "বাংলা ভয়েস রিকগনিশন চালু" else "English voice recognition enabled")
+                return START_STICKY
+            }
         }
         if (!SpeechRecognizer.isRecognitionAvailable(this)) {
             updateNotification("এই ফোনে Speech Recognition পাওয়া যায়নি")
@@ -172,10 +183,9 @@ class WakeWordService : Service(), RecognitionListener {
 
     override fun onPartialResults(results: Bundle?) { inspect(results, false) }
     override fun onResults(results: Bundle?) {
+        // Keep the selected language across successful utterances. Switching on
+        // every result caused consecutive commands in the same language to fail.
         inspect(results, true)
-        // Alternate recognition locales after each completed utterance so Bangla
-        // and English both get a listening turn during a continuous session.
-        activeLocale = if (activeLocale == "en-US") "bn-BD" else "en-US"
         scheduleRestart()
     }
 
