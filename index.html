@@ -1126,6 +1126,20 @@ document.addEventListener("visibilitychange",()=>{
 });
 // Local-only owner voice enrollment recorder. Raw audio never leaves this device.
 let voiceEnrollRecorder=null,voiceEnrollStream=null,voiceEnrollChunks=[],voiceEnrollDb=null,voiceEnrollCount=0,voiceEnrollTimer=null,voiceEnrollStartedAt=0;
+// The native wake-word foreground service also captures the microphone.
+ // Pause it before browser MediaRecorder starts, otherwise Android may grant
+ // getUserMedia but deliver silent/empty chunks to the enrollment recorder.
+let ultronMicPausedForRecording=false;
+async function pauseUltronMicForRecording(){
+ if(window.UltronNative&&typeof window.UltronNative.stopWakeWord==="function"){
+  try{window.UltronNative.stopWakeWord();ultronMicPausedForRecording=true;await new Promise(r=>setTimeout(r,450));}catch(e){}
+ }
+}
+function resumeUltronMicAfterRecording(){
+ if(!ultronMicPausedForRecording)return;
+ ultronMicPausedForRecording=false;
+ setTimeout(()=>{try{if(window.UltronNative&&typeof window.UltronNative.startWakeWord==="function")window.UltronNative.startWakeWord();}catch(e){}},350);
+}
 function openVoiceEnrollDb(){
  return new Promise((resolve,reject)=>{
   if(!("indexedDB" in window))return reject(new Error("এই ব্রাউজারে local voice storage নেই।"));
@@ -1146,6 +1160,7 @@ $("voiceEnrollStart")?.addEventListener("click",async()=>{
   if(voiceEnrollCount>=3){$("voiceLockStatus").textContent="৩টি নমুনা সংরক্ষিত। নতুন করে নিতে আগে Delete saved voice samples চাপুন।";return;}
   if(!navigator.mediaDevices?.getUserMedia||!window.MediaRecorder)throw new Error("এই ব্রাউজারে অডিও রেকর্ডিং সমর্থিত নয়। Android Chrome ব্যবহার করে Microphone permission Allow করুন।");
   $("voiceEnrollMeter").textContent="🟡 মাইক্রোফোনের অনুমতি অপেক্ষা করছে…";
+  await pauseUltronMicForRecording();
   voiceEnrollStream=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true,noiseSuppression:true,autoGainControl:true}});
   voiceEnrollChunks=[];
   voiceEnrollRecorder=new MediaRecorder(voiceEnrollStream);
@@ -1167,6 +1182,7 @@ $("voiceEnrollStart")?.addEventListener("click",async()=>{
    if(voiceEnrollStream)voiceEnrollStream.getTracks().forEach(t=>t.stop());
    voiceEnrollStream=null;voiceEnrollRecorder=null;
    $("voiceEnrollStart").disabled=false;$("voiceEnrollStop").disabled=true;
+   resumeUltronMicAfterRecording();
   };
   voiceEnrollRecorder.start(250);
   voiceEnrollStartedAt=Date.now();
@@ -1178,7 +1194,7 @@ $("voiceEnrollStart")?.addEventListener("click",async()=>{
    $("voiceEnrollMeter").textContent="🔴 REC · "+String(Math.floor(sec/60)).padStart(2,"0")+":"+String(sec%60).padStart(2,"0")+" · মাইক্রোফোন অডিও নিচ্ছে";
   },500);
   $("voiceLockStatus").textContent="রেকর্ডিং চলছে। বাক্যটি সম্পূর্ণ বলুন; ৫–১০ সেকেন্ড পর Stop & Save চাপুন।";
- }catch(e){$("voiceEnrollMeter").textContent="🔴 রেকর্ডিং শুরু হয়নি";$("voiceLockStatus").textContent="রেকর্ড শুরু হয়নি: "+e.message;if(voiceEnrollStream)voiceEnrollStream.getTracks().forEach(t=>t.stop());voiceEnrollStream=null;}
+ }catch(e){$("voiceEnrollMeter").textContent="🔴 রেকর্ডিং শুরু হয়নি";$("voiceLockStatus").textContent="রেকর্ড শুরু হয়নি: "+e.message;if(voiceEnrollStream)voiceEnrollStream.getTracks().forEach(t=>t.stop());voiceEnrollStream=null;resumeUltronMicAfterRecording();}
 });
 $("voiceEnrollStop")?.addEventListener("click",()=>{if(voiceEnrollRecorder&&voiceEnrollRecorder.state==="recording")voiceEnrollRecorder.stop()});
 $("voiceEnrollClear")?.addEventListener("click",async()=>{
@@ -1202,7 +1218,7 @@ function voiceCosine(a,b){return a.reduce((z,x,i)=>z+x*b[i],0)/(Math.sqrt(a.redu
 async function verifyOwnerVoice(blob){const db=await openVoiceEnrollDb(),samples=await new Promise((resolve,reject)=>{const q=db.transaction("samples","readonly").objectStore("samples").getAll();q.onsuccess=()=>resolve(q.result||[]);q.onerror=()=>reject(q.error)});if(samples.length<3)throw new Error("আগে নিজের ৩টি Voice Sample রেকর্ড করুন।");const refs=await Promise.all(samples.slice(0,3).map(x=>voiceSpectrum(x.audio))),test=await voiceSpectrum(blob),score=refs.reduce((z,v)=>z+voiceCosine(v,test),0)/refs.length;if(score<.88)throw new Error("কণ্ঠের মিল পাওয়া যায়নি ("+Math.round(score*100)+"%)। আবার চেষ্টা করুন।");window.ultronVoiceUnlocked=true;$("voiceVerifyStatus").textContent="🟢 কণ্ঠের মিল পাওয়া গেছে ("+Math.round(score*100)+"%) · এই সেশনে আনলক হয়েছে।";}
 $("voiceLockEnabled").checked=(()=>{try{return localStorage.getItem(VOICE_LOCK_KEY)==="1"}catch(e){return false}})();window.ultronVoiceLockEnabled=$("voiceLockEnabled").checked;window.ultronVoiceUnlocked=!window.ultronVoiceLockEnabled;if(window.ultronVoiceLockEnabled)$("voiceVerifyStatus").textContent="🔒 Voice Lock চালু। নিজের কণ্ঠ যাচাই করুন।";
 $("voiceLockEnabled").addEventListener("change",async e=>{if(e.target.checked){await refreshVoiceEnrollCount();if(voiceEnrollCount<3){e.target.checked=false;setVoiceLockEnabled(false);$("voiceVerifyStatus").textContent="Lock চালু করতে আগে ৩টি Voice Sample সংরক্ষণ করুন।";return;}}setVoiceLockEnabled(e.target.checked);});
-$("voiceVerifyStart").addEventListener("click",async()=>{try{await refreshVoiceEnrollCount();if(voiceEnrollCount<3)throw new Error("আগে ৩টি Voice Sample সংরক্ষণ করুন।");if(!navigator.mediaDevices?.getUserMedia||!window.MediaRecorder)throw new Error("Android Chrome-এ Microphone permission Allow করুন।");$("voiceVerifyStart").disabled=true;$("voiceVerifyStatus").textContent="🟡 মাইক্রোফোনের অনুমতি অপেক্ষা করছে…";voiceVerifyStream=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true,noiseSuppression:true,autoGainControl:true}});voiceVerifyChunks=[];voiceVerifyRecorder=new MediaRecorder(voiceVerifyStream);voiceVerifyRecorder.ondataavailable=e=>{if(e.data?.size)voiceVerifyChunks.push(e.data)};voiceVerifyRecorder.onstop=async()=>{clearTimeout(voiceVerifyTimer);$("voiceVerifyStop").disabled=true;try{const blob=new Blob(voiceVerifyChunks,{type:voiceVerifyRecorder.mimeType||"audio/webm"});if(blob.size<5000)throw new Error("রেকর্ডিং ছোট হয়েছে। ৪–৬ সেকেন্ড কথা বলুন।");await verifyOwnerVoice(blob);}catch(e){window.ultronVoiceUnlocked=false;$("voiceVerifyStatus").textContent="🔴 যাচাই ব্যর্থ: "+e.message;}if(voiceVerifyStream)voiceVerifyStream.getTracks().forEach(t=>t.stop());voiceVerifyStream=null;voiceVerifyRecorder=null;$("voiceVerifyStart").disabled=false;};voiceVerifyRecorder.start(200);$("voiceVerifyStop").disabled=false;$("voiceVerifyStatus").textContent="🔴 যাচাই চলছে · ৪–৬ সেকেন্ড স্বাভাবিক কণ্ঠে কথা বলুন…";voiceVerifyTimer=setTimeout(()=>{if(voiceVerifyRecorder?.state==="recording")voiceVerifyRecorder.stop()},6000);}catch(e){$("voiceVerifyStatus").textContent="যাচাই শুরু হয়নি: "+e.message;$("voiceVerifyStart").disabled=false;if(voiceVerifyStream)voiceVerifyStream.getTracks().forEach(t=>t.stop());voiceVerifyStream=null;}});
+$("voiceVerifyStart").addEventListener("click",async()=>{try{await refreshVoiceEnrollCount();if(voiceEnrollCount<3)throw new Error("আগে ৩টি Voice Sample সংরক্ষণ করুন।");if(!navigator.mediaDevices?.getUserMedia||!window.MediaRecorder)throw new Error("Android Chrome-এ Microphone permission Allow করুন।");$("voiceVerifyStart").disabled=true;$("voiceVerifyStatus").textContent="🟡 মাইক্রোফোনের অনুমতি অপেক্ষা করছে…";await pauseUltronMicForRecording();voiceVerifyStream=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true,noiseSuppression:true,autoGainControl:true}});voiceVerifyChunks=[];voiceVerifyRecorder=new MediaRecorder(voiceVerifyStream);voiceVerifyRecorder.ondataavailable=e=>{if(e.data?.size)voiceVerifyChunks.push(e.data)};voiceVerifyRecorder.onstop=async()=>{clearTimeout(voiceVerifyTimer);$("voiceVerifyStop").disabled=true;try{const blob=new Blob(voiceVerifyChunks,{type:voiceVerifyRecorder.mimeType||"audio/webm"});if(blob.size<5000)throw new Error("রেকর্ডিং ছোট হয়েছে। ৪–৬ সেকেন্ড কথা বলুন।");await verifyOwnerVoice(blob);}catch(e){window.ultronVoiceUnlocked=false;$("voiceVerifyStatus").textContent="🔴 যাচাই ব্যর্থ: "+e.message;}if(voiceVerifyStream)voiceVerifyStream.getTracks().forEach(t=>t.stop());voiceVerifyStream=null;voiceVerifyRecorder=null;$("voiceVerifyStart").disabled=false;resumeUltronMicAfterRecording();};voiceVerifyRecorder.start(200);$("voiceVerifyStop").disabled=false;$("voiceVerifyStatus").textContent="🔴 যাচাই চলছে · ৪–৬ সেকেন্ড স্বাভাবিক কণ্ঠে কথা বলুন…";voiceVerifyTimer=setTimeout(()=>{if(voiceVerifyRecorder?.state==="recording")voiceVerifyRecorder.stop()},6000);}catch(e){$("voiceVerifyStatus").textContent="যাচাই শুরু হয়নি: "+e.message;$("voiceVerifyStart").disabled=false;if(voiceVerifyStream)voiceVerifyStream.getTracks().forEach(t=>t.stop());voiceVerifyStream=null;resumeUltronMicAfterRecording();}});
 $("voiceVerifyStop").addEventListener("click",()=>{if(voiceVerifyRecorder?.state==="recording")voiceVerifyRecorder.stop()});
 
 function loadControlCenterSettings(){
