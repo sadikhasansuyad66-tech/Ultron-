@@ -33,6 +33,7 @@ class WakeWordService : Service(), RecognitionListener {
     private var wakeLock: PowerManager.WakeLock? = null
     private var listening = false
     private var awaitingCommand = false
+    private var liveConversationActive = false
     private var restarting = false
     private var activeLocale = "en-US"
     private var wakeHandled = false
@@ -97,9 +98,12 @@ class WakeWordService : Service(), RecognitionListener {
             stopSelf()
             return START_NOT_STICKY
         }
+        if (listening) return START_STICKY
         listening = true
         activeLocale = "en-US"
         awaitingCommand = false
+        liveConversationActive = false
+        wakeHandled = false
         startRecognition()
         return START_STICKY
     }
@@ -151,27 +155,29 @@ class WakeWordService : Service(), RecognitionListener {
             val command = text.replace(
                 Regex("(?i)hi\\s*ultron|hey\\s*ultron|hey\\s*ultra|hey\\s*siri|hi\\s*siri|হেই\\s*আল্ট্রন|হে\\s*আল্ট্রন|হে\\s*আলট্রন|হে\\s*সিরি|হাই\\s*সিরি"),
                 ""
-            ).trim()
+            ).trim().trim(',', '.', '!', '?', '।')
 
-            // Do not execute a command from partial speech recognition results.
-            // If the wake phrase and command arrive together, wait for the final result.
-            if (command.isNotBlank()) {
-                if (finalResult) sendCommand(command)
-                return
-            }
-
-            if (!wakeHandled && finalResult) {
+            if (finalResult && !wakeHandled) {
                 wakeHandled = true
+                liveConversationActive = true
                 activateLiveConversation(command.takeIf { it.isNotBlank() })
+            } else if (finalResult && liveConversationActive && command.isNotBlank()) {
+                sendCommand(command)
             }
             return
         }
 
-        // A command spoken after the wake phrase is executed only when recognition
-        // returns its final result, avoiding premature or duplicated actions.
-        if (awaitingCommand && wakeHandled && finalResult) {
-            awaitingCommand = false
-            sendCommand(text)
+        // After the wake phrase, keep the native recognizer alive and forward
+        // each final utterance as a live-conversation turn until the user stops it.
+        if (liveConversationActive && finalResult) {
+            val stopPhrase = normalized.replace(" ", "")
+            if (stopPhrase in setOf("stopconversation", "stoplistening", "কথাবন্ধ", "কথাবলাবন্ধ", "লাইভবন্ধ", "কনভারসেশনবন্ধ")) {
+                liveConversationActive = false
+                wakeHandled = false
+                sendLiveConversationStopped()
+            } else {
+                sendCommand(text)
+            }
         }
     }
 
@@ -201,19 +207,30 @@ class WakeWordService : Service(), RecognitionListener {
             putExtra(EXTRA_WAKE_ACTIVATED, true)
             if (!command.isNullOrBlank()) putExtra(EXTRA_COMMAND, command)
         }
-        updateNotification("Wake Word শনাক্ত হয়েছে। Live Conversation চালু হচ্ছে।")
+        updateNotification("Wake Word শনাক্ত হয়েছে। Live Conversation চালু। আপনার কথা শুনছি।")
         startActivity(launch)
         awaitingCommand = false
         commandTimeoutHandler.removeCallbacksAndMessages(null)
         activeLocale = "en-US"
-        wakeHandled = false
-        listening = false
-        handler.removeCallbacksAndMessages(null)
-        stopSelf()
     }
 
     private fun sendCommand(command: String) {
-        activateLiveConversation(command)
+        if (command.isBlank()) return
+        val launch = Intent(this, MainActivity::class.java).apply {
+            addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_SINGLE_TOP)
+            putExtra(EXTRA_COMMAND, command)
+        }
+        startActivity(launch)
+        updateNotification("Live Conversation চালু।")
+    }
+
+    private fun sendLiveConversationStopped() {
+        val launch = Intent(this, MainActivity::class.java).apply {
+            addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_SINGLE_TOP)
+            putExtra(EXTRA_WAKE_ACTIVATED, false)
+        }
+        startActivity(launch)
+        updateNotification("Wake Word standby চালু। “হাই সিরি” বলুন।")
     }
 
     private fun scheduleRestart() {
@@ -226,7 +243,7 @@ class WakeWordService : Service(), RecognitionListener {
 
     override fun onError(error: Int) {
         // Drop stale command state after recognizer failures.
-        wakeHandled = false
+        if (!liveConversationActive) wakeHandled = false
         awaitingCommand = false
         activeLocale = "en-US"
         commandTimeoutHandler.removeCallbacksAndMessages(null)
@@ -324,6 +341,7 @@ class WakeWordService : Service(), RecognitionListener {
 
     override fun onDestroy() {
         listening = false
+        liveConversationActive = false
         try { unregisterReceiver(batteryReceiver) } catch (_: Exception) {}
         handler.removeCallbacksAndMessages(null)
         commandTimeoutHandler.removeCallbacksAndMessages(null)
