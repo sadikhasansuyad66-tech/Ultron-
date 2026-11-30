@@ -4,6 +4,7 @@ import android.Manifest
 import android.app.Activity
 import android.content.Intent
 import android.content.pm.PackageManager
+import android.os.Build
 import android.os.Bundle
 import android.speech.RecognitionListener
 import android.speech.RecognizerIntent
@@ -38,6 +39,9 @@ class MainActivity : Activity(), TextToSpeech.OnInitListener {
         if (checkSelfPermission(Manifest.permission.RECORD_AUDIO) != PackageManager.PERMISSION_GRANTED) {
             requestPermissions(arrayOf(Manifest.permission.RECORD_AUDIO), 71)
         }
+        if (Build.VERSION.SDK_INT >= 33 && checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED) {
+            requestPermissions(arrayOf(Manifest.permission.POST_NOTIFICATIONS), 72)
+        }
     }
 
     override fun onInit(status: Int) {
@@ -55,10 +59,38 @@ class MainActivity : Activity(), TextToSpeech.OnInitListener {
 
     private fun sendToPage(method: String, value: String) {
         val safe = org.json.JSONObject.quote(value)
-        runOnUiThread { web.evaluateJavascript("window.$method && window.$method($safe)", null) }
+        runOnUiThread { if (::web.isInitialized) web.evaluateJavascript("window.$method && window.$method($safe)", null) }
     }
 
     private inner class MayaBridge {
+        @JavascriptInterface fun startWakeWord() {
+            runOnUiThread {
+                if (checkSelfPermission(Manifest.permission.RECORD_AUDIO) != PackageManager.PERMISSION_GRANTED) {
+                    requestPermissions(arrayOf(Manifest.permission.RECORD_AUDIO), 71)
+                    sendToPage("mayaWakeWordState", "মাইক্রোফোন অনুমতি দিন, তারপর আবার চালু করুন।")
+                    return@runOnUiThread
+                }
+                if (!SpeechRecognizer.isRecognitionAvailable(this@MainActivity)) {
+                    sendToPage("mayaWakeWordState", "এই ফোনে Speech Recognition পাওয়া যায়নি।")
+                    return@runOnUiThread
+                }
+                try {
+                    val intent = Intent(this@MainActivity, WakeWordService::class.java)
+                    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) startForegroundService(intent) else startService(intent)
+                    sendToPage("mayaWakeWordState", "Hey Maya standby চালু করার অনুরোধ পাঠানো হয়েছে।")
+                } catch (e: Exception) {
+                    sendToPage("mayaWakeWordState", "Wake Word চালু হয়নি: " + (e.message ?: "অজানা সমস্যা"))
+                }
+            }
+        }
+
+        @JavascriptInterface fun stopWakeWord() {
+            runOnUiThread {
+                stopService(Intent(this@MainActivity, WakeWordService::class.java))
+                sendToPage("mayaWakeWordState", "Wake Word বন্ধ করা হয়েছে।")
+            }
+        }
+
         @JavascriptInterface fun startListening(language: String) {
             runOnUiThread {
                 if (checkSelfPermission(Manifest.permission.RECORD_AUDIO) != PackageManager.PERMISSION_GRANTED) {
@@ -67,7 +99,6 @@ class MainActivity : Activity(), TextToSpeech.OnInitListener {
                 if (!SpeechRecognizer.isRecognitionAvailable(this@MainActivity)) {
                     sendToPage("mayaVoiceError", "এই ফোনে Speech Recognition service পাওয়া যায়নি। Google app বা speech service আপডেট করুন।"); return@runOnUiThread
                 }
-                // Stop TTS before opening the microphone; user can interrupt Maya.
                 tts?.stop()
                 sendToPage("mayaVoiceState", "idle")
                 speech?.cancel()
@@ -95,13 +126,9 @@ class MainActivity : Activity(), TextToSpeech.OnInitListener {
                     }
                     override fun onEvent(eventType: Int, params: Bundle?) {}
                 })
+                val localeTag = when (language) { "en" -> "en-US"; "hi" -> "hi-IN"; else -> "bn-BD" }
                 val intent = Intent(RecognizerIntent.ACTION_RECOGNIZE_SPEECH).apply {
                     putExtra(RecognizerIntent.EXTRA_LANGUAGE_MODEL, RecognizerIntent.LANGUAGE_MODEL_FREE_FORM)
-                    val localeTag = when (language) {
-                        "en" -> "en-US"
-                        "hi" -> "hi-IN"
-                        else -> "bn-BD"
-                    }
                     putExtra(RecognizerIntent.EXTRA_LANGUAGE, localeTag)
                     putExtra(RecognizerIntent.EXTRA_LANGUAGE_PREFERENCE, localeTag)
                     putExtra(RecognizerIntent.EXTRA_PARTIAL_RESULTS, true)
@@ -114,15 +141,10 @@ class MainActivity : Activity(), TextToSpeech.OnInitListener {
         @JavascriptInterface fun speak(text: String, language: String) {
             runOnUiThread {
                 if (ttsReady) {
-                    // Never let the recognizer listen to Maya's synthesized voice.
                     speech?.cancel()
                     speech?.destroy()
                     speech = null
-                    tts?.language = when (language) {
-                        "en" -> Locale.US
-                        "hi" -> Locale("hi", "IN")
-                        else -> Locale("bn", "BD")
-                    }
+                    tts?.language = when (language) { "en" -> Locale.US; "hi" -> Locale("hi", "IN"); else -> Locale("bn", "BD") }
                     tts?.speak(text, TextToSpeech.QUEUE_FLUSH, null, "maya_reply")
                 } else Toast.makeText(this@MainActivity, "Text-to-Speech প্রস্তুত নয়", Toast.LENGTH_SHORT).show()
             }
