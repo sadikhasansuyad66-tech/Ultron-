@@ -247,6 +247,11 @@ class WakeWordService : Service(), RecognitionListener {
         awaitingCommand = false
         activeLocale = "en-US"
         commandTimeoutHandler.removeCallbacksAndMessages(null)
+        if (error == SpeechRecognizer.ERROR_NO_MATCH || error == SpeechRecognizer.ERROR_SPEECH_TIMEOUT) {
+            // Alternate Bangla and English recognition after silence/no-match so both
+            // Bengali and English commands can be used after the wake phrase.
+            activeLocale = if (activeLocale == "en-US") "bn-BD" else "en-US"
+        }
         val reason = when (error) {
             SpeechRecognizer.ERROR_AUDIO -> "মাইক্রোফোন অডিও সমস্যা"
             SpeechRecognizer.ERROR_CLIENT -> "Speech client বন্ধ হয়েছে"
