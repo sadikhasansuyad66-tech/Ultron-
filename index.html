@@ -4,7 +4,7 @@
     <meta name="google-site-verification" content="-m2chC9rvuikPihlKjI3BOjMlC1aHv5Yjq8DqwHfueA" />
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>ULTRON AI</title>
+<title>Maya AI · Powered by ULTRON</title>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 
 <style>
@@ -248,7 +248,32 @@ body{min-height:100dvh}
 
 
 </style>
-</head>
+
+<style id="mayaGirlBlueTheme">
+:root{color-scheme:dark;--maya-blue:#20dfff;--maya-violet:#704dff}
+body{background:radial-gradient(ellipse at 50% -10%,#123b7a 0%,#050b1d 48%,#02040c 100%)}
+#mayaSplash{position:fixed;inset:0;z-index:999999;display:flex;flex-direction:column;align-items:center;justify-content:center;overflow:hidden;background:radial-gradient(ellipse at 50% 34%,#102e68 0%,#050817 53%,#02040b 100%);color:#f5fbff;text-align:center;transition:opacity .65s ease,visibility .65s ease}
+#mayaSplash.hide{opacity:0;visibility:hidden;pointer-events:none}
+#mayaSplash .halo{position:absolute;width:min(88vw,390px);aspect-ratio:1;border:1px solid #1caaff88;border-radius:50%;box-shadow:0 0 0 12px #137eff12,0 0 0 28px #137eff0b,0 0 42px #168fff55;animation:mayaPulse 3s ease-in-out infinite}
+#mayaSplash .portrait{position:relative;width:min(74vw,300px);height:min(88vw,340px);max-height:43vh;filter:drop-shadow(0 0 22px #168bff80);animation:mayaFloat 3s ease-in-out infinite}
+#mayaSplash .portrait svg{width:100%;height:100%}
+#mayaSplash .brandmark{font-size:clamp(42px,12vw,62px);font-weight:950;letter-spacing:-7px;line-height:1;margin-top:0;background:linear-gradient(110deg,#ff35d4,#8b5cff 45%,#18d9ff);-webkit-background-clip:text;background-clip:text;color:transparent}
+#mayaSplash h1{font-size:clamp(34px,10vw,48px);font-weight:850;letter-spacing:1px;margin:0;color:#f7fbff;text-shadow:0 0 18px #2b9dff66}
+#mayaSplash .subtitle{font-size:15px;color:#5eeaff;margin-top:7px}
+#mayaSplash .wave{height:32px;width:min(74vw,280px);display:flex;align-items:center;justify-content:center;gap:4px;margin:20px 0 12px}
+#mayaSplash .wave i{display:block;width:4px;height:var(--h);border-radius:9px;background:linear-gradient(#13eaff,#8a4dff);box-shadow:0 0 9px #1bcfff;animation:mayaWave .8s ease-in-out infinite alternate;animation-delay:var(--d)}
+#mayaSplash .tag{font-size:12px;letter-spacing:2px;color:#b3dfff}
+#mayaSplash .progress{width:68vw;max-width:230px;height:5px;border-radius:9px;background:#21184b;border:1px solid #694aff;margin-top:23px;overflow:hidden}
+#mayaSplash .progress span{display:block;width:0;height:100%;background:linear-gradient(90deg,#16dfff,#8c43ff);box-shadow:0 0 12px #19cfff;animation:mayaLoad 2.2s ease forwards}
+@keyframes mayaPulse{50%{transform:scale(1.1);opacity:.65}}@keyframes mayaFloat{50%{transform:translateY(-7px)}}@keyframes mayaWave{to{transform:scaleY(.35);opacity:.7}}@keyframes mayaLoad{to{width:100%}}
+#chatPanel .welcome-card{position:relative;overflow:hidden;display:flex;align-items:center;gap:16px;padding:18px;border:1px solid #168eff;border-radius:22px;background:linear-gradient(115deg,#07152d,#0b1740 55%,#120d35);box-shadow:0 0 24px #087dff35}
+#chatPanel .welcome-robot{width:82px;height:98px;flex:0 0 82px;border-radius:20px;display:grid;place-items:center;background:radial-gradient(circle at 50% 35%,#225aa7,#08152d 72%);border:1px solid #26cfff;box-shadow:0 0 18px #078cff66;overflow:hidden;font-size:0}
+#chatPanel .welcome-robot:before{content:"";width:74px;height:94px;background:radial-gradient(ellipse at 50% 35%,#ffcfca 0 17%,transparent 18%),radial-gradient(ellipse at 50% 25%,#18265d 0 30%,transparent 31%),linear-gradient(155deg,transparent 47%,#1262a7 48% 70%,#07152d 71%);border-radius:45% 45% 18% 18%}
+#chatPanel .welcome-title{font-size:20px;font-weight:850;color:#f6fbff}#chatPanel .welcome-line{font-size:15px;color:#77eaff}#chatPanel .welcome-question{font-size:13px;color:#c7ddf7}
+#chatPanel .arc-core-hud{border:1px solid #168dff;box-shadow:0 0 25px #067dff30;background:linear-gradient(155deg,#07152b,#050b1d 65%,#100d31)}
+#chatPanel .tab.active{color:#39e6ff;text-shadow:0 0 12px #19bfff}
+@media(prefers-reduced-motion:reduce){#mayaSplash *{animation-duration:.01ms!important}}
+</style></head>
 <body><main class="wrap">
 
 <section id="auth" class="panel">
@@ -271,7 +296,7 @@ body{min-height:100dvh}
 <div class="voice-tools"><b>🔔 Notifications</b><button id="enableNotifications" class="secondary" type="button">Enable browser notifications</button><small id="notificationStatus" class="muted">Notification permission status is not checked.</small></div>
 <div class="voice-tools"><b>🔐 Privacy & security</b><label><input id="confirmBeforeVoice" type="checkbox" style="width:auto;margin-right:8px">Ask before starting voice recognition</label><p class="muted">API keys remain on the server. Never share your password or private keys. Memory controls are available in Settings → Memory.</p></div>
 <div id="controlCenterStatus" class="task-status" aria-live="polite"></div></section></div>
-<section class="welcome-card" id="welcomeCard"><div class="welcome-robot">🤖</div><div><div class="welcome-title">Hello! 👋</div><div class="welcome-line">I’m <b>ULTRON AI.</b></div><div class="welcome-question">How can I help you today?</div></div></section>
+<section class="welcome-card" id="welcomeCard"><div class="welcome-robot" role="img" aria-label="Maya AI futuristic female assistant avatar"></div><div><div class="welcome-title">Hello, Sadik! ✨</div><div class="welcome-line">I’m <b>Maya AI.</b></div><div class="welcome-question">Your personal AI companion · বাংলা ও English</div></div></section>
 <section id="arcCoreHud" class="arc-core-hud" aria-label="ULTRON live voice core">
  <div class="arc-core-top"><div><b>ULTRON // ARC CORE</b><small>ELEVENLABS NEURAL INTERFACE</small></div><span class="arc-battery">▣ 100%</span></div>
  <div class="arc-core-status"><span id="arcRam">RAM 38%</span><span id="arcLink">LINK WIFI</span><span id="arcState">CORE IDLE</span><span class="arc-brief">BRIEF ME</span></div>
