@@ -36,11 +36,16 @@ class MainActivity : Activity(), TextToSpeech.OnInitListener {
         web.addJavascriptInterface(MayaBridge(), "MayaNative")
         setContentView(web)
         web.loadUrl("file:///android_asset/index.html")
-        if (checkSelfPermission(Manifest.permission.RECORD_AUDIO) != PackageManager.PERMISSION_GRANTED) {
-            requestPermissions(arrayOf(Manifest.permission.RECORD_AUDIO), 71)
-        }
-        if (Build.VERSION.SDK_INT >= 33 && checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED) {
-            requestPermissions(arrayOf(Manifest.permission.POST_NOTIFICATIONS), 72)
+        web.post { if (intent?.getBooleanExtra("maya_wake_word_triggered", false) == true) web.evaluateJavascript("window.mayaWakeWordTriggered && window.mayaWakeWordTriggered()", null) }
+        if (checkSelfPermission(Manifest.permission.RECORD_AUDIO) != PackageManager.PERMISSION_GRANTED) requestPermissions(arrayOf(Manifest.permission.RECORD_AUDIO), 71)
+        if (Build.VERSION.SDK_INT >= 33 && checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED) requestPermissions(arrayOf(Manifest.permission.POST_NOTIFICATIONS), 72)
+    }
+
+    override fun onNewIntent(intent: Intent?) {
+        super.onNewIntent(intent)
+        setIntent(intent)
+        if (::web.isInitialized && intent?.getBooleanExtra("maya_wake_word_triggered", false) == true) {
+            web.post { web.evaluateJavascript("window.mayaWakeWordTriggered && window.mayaWakeWordTriggered()", null) }
         }
     }
 
@@ -75,22 +80,18 @@ class MainActivity : Activity(), TextToSpeech.OnInitListener {
                     return@runOnUiThread
                 }
                 try {
-                    val intent = Intent(this@MainActivity, WakeWordService::class.java)
-                    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) startForegroundService(intent) else startService(intent)
-                    sendToPage("mayaWakeWordState", "Hey Maya standby চালু করার অনুরোধ পাঠানো হয়েছে।")
-                } catch (e: Exception) {
-                    sendToPage("mayaWakeWordState", "Wake Word চালু হয়নি: " + (e.message ?: "অজানা সমস্যা"))
-                }
+                    val service = Intent(this@MainActivity, WakeWordService::class.java)
+                    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) startForegroundService(service) else startService(service)
+                    sendToPage("mayaWakeWordState", "Hey Maya standby চালু হয়েছে।")
+                } catch (e: Exception) { sendToPage("mayaWakeWordState", "Wake Word চালু হয়নি: " + (e.message ?: "অজানা সমস্যা")) }
             }
         }
-
         @JavascriptInterface fun stopWakeWord() {
             runOnUiThread {
                 stopService(Intent(this@MainActivity, WakeWordService::class.java))
                 sendToPage("mayaWakeWordState", "Wake Word বন্ধ করা হয়েছে।")
             }
         }
-
         @JavascriptInterface fun startListening(language: String) {
             runOnUiThread {
                 if (checkSelfPermission(Manifest.permission.RECORD_AUDIO) != PackageManager.PERMISSION_GRANTED) {
@@ -103,7 +104,6 @@ class MainActivity : Activity(), TextToSpeech.OnInitListener {
                 sendToPage("mayaVoiceState", "idle")
                 speech?.cancel()
                 speech?.destroy()
-                speech = null
                 speech = SpeechRecognizer.createSpeechRecognizer(this@MainActivity)
                 speech?.setRecognitionListener(object : RecognitionListener {
                     override fun onReadyForSpeech(params: Bundle?) { sendToPage("mayaVoiceState", "listening") }
@@ -111,10 +111,7 @@ class MainActivity : Activity(), TextToSpeech.OnInitListener {
                     override fun onRmsChanged(rmsdB: Float) {}
                     override fun onBufferReceived(buffer: ByteArray?) {}
                     override fun onEndOfSpeech() { sendToPage("mayaVoiceState", "processing") }
-                    override fun onError(error: Int) {
-                        sendToPage("mayaVoiceState", "idle")
-                        sendToPage("mayaVoiceError", "ভয়েস শোনা যায়নি। আবার চেষ্টা করো। (কোড $error)")
-                    }
+                    override fun onError(error: Int) { sendToPage("mayaVoiceState", "idle"); sendToPage("mayaVoiceError", "ভয়েস শোনা যায়নি। আবার চেষ্টা করো। (কোড $error)") }
                     override fun onResults(results: Bundle?) {
                         val text = results?.getStringArrayList(SpeechRecognizer.RESULTS_RECOGNITION)?.firstOrNull().orEmpty()
                         sendToPage("mayaVoiceState", "idle")
