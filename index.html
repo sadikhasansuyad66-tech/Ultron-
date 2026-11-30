@@ -1103,7 +1103,7 @@ if(SpeechRecognition){
   else if(interimText)status("শুনছি: "+interimText);
  };
  recognition.onerror=event=>{
-  const messages={"not-allowed":"মাইক্রোফোনের অনুমতি দিন। Chrome Site settings থেকে Microphone Allow করুন.","service-not-allowed":"এই সাইটে মাইক্রোফোন/স্পিচ সার্ভিস অনুমোদিত নয়।","no-speech":"কোনো কথা শোনা যায়নি। কথা বলুন অথবা আবার মাইক্রোফোন চাপুন।","audio-capture":"ফোনের মাইক্রোফোন পাওয়া যাচ্ছে না।","network":"ভয়েস শনাক্ত করতে ইন্টারনেট সংযোগ পরীক্ষা করুন.","aborted":"ভয়েস ইনপুট থেমেছে।"};
+  const messages={"not-allowed":"মাইক্রোফোনের অনুমতি দিন। Chrome Site settings থেকে Microphone Allow করুন.","service-not-allowed":"এই সাইটে মাইক্রোফোন/স্পিচ সার্ভিস অনুমোদিত নয়।","no-speech":"কথা শনাক্ত হয়নি। মাইক্রোফোন চালু আছে—আবার বলুন।","audio-capture":"ফোনের মাইক্রোফোন পাওয়া যাচ্ছে না।","network":"ভয়েস শনাক্ত করতে ইন্টারনেট সংযোগ পরীক্ষা করুন.","aborted":"ভয়েস ইনপুট থেমেছে।"};
   if(event.error==="not-allowed"||event.error==="service-not-allowed"||event.error==="audio-capture"){liveConversation=false;wakeStandby=false;updateMicState(false);}
   status(messages[event.error]||("ভয়েস ইনপুট সমস্যা: "+event.error));
  };
