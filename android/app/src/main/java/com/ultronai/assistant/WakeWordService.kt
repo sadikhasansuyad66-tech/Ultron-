@@ -30,6 +30,7 @@ import java.util.Locale
 class WakeWordService : Service(), RecognitionListener {
     private var recognizer: SpeechRecognizer? = null
     private var beepMuteRestore: Runnable? = null
+    private val beepHandler = Handler(Looper.getMainLooper())
     private val handler = Handler(Looper.getMainLooper())
     private val commandTimeoutHandler = Handler(Looper.getMainLooper())
     private var wakeLock: PowerManager.WakeLock? = null
@@ -147,7 +148,7 @@ class WakeWordService : Service(), RecognitionListener {
     // Original stream levels are restored automatically; microphone capture is unaffected.
     private fun suppressRecognitionStartBeep() {
         val audio = getSystemService(Context.AUDIO_SERVICE) as AudioManager
-        beepMuteRestore?.let { handler.removeCallbacks(it) }
+        beepMuteRestore?.let { beepHandler.removeCallbacks(it) }
         val systemVolume = audio.getStreamVolume(AudioManager.STREAM_SYSTEM)
         val musicVolume = audio.getStreamVolume(AudioManager.STREAM_MUSIC)
         try {
@@ -166,12 +167,15 @@ class WakeWordService : Service(), RecognitionListener {
             beepMuteRestore = null
         }
         beepMuteRestore = restore
-        handler.postDelayed(restore, 700)
+        beepHandler.postDelayed(restore, 700)
     }
 
     override fun onPartialResults(results: Bundle?) { inspect(results, false) }
     override fun onResults(results: Bundle?) {
         inspect(results, true)
+        // Alternate recognition locales after each completed utterance so Bangla
+        // and English both get a listening turn during a continuous session.
+        activeLocale = if (activeLocale == "en-US") "bn-BD" else "en-US"
         scheduleRestart()
     }
 
@@ -384,8 +388,9 @@ class WakeWordService : Service(), RecognitionListener {
         liveConversationActive = false
         try { unregisterReceiver(batteryReceiver) } catch (_: Exception) {}
         handler.removeCallbacksAndMessages(null)
-        beepMuteRestore?.let { handler.removeCallbacks(it) }
+        beepMuteRestore?.let { beepHandler.removeCallbacks(it) }
         beepMuteRestore = null
+        beepHandler.removeCallbacksAndMessages(null)
         commandTimeoutHandler.removeCallbacksAndMessages(null)
         recognizer?.destroy()
         recognizer = null
