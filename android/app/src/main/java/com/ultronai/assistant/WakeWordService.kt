@@ -71,6 +71,7 @@ class WakeWordService : Service(), RecognitionListener {
     companion object {
         const val EXTRA_COMMAND = "ultron_command"
         const val EXTRA_WAKE_ACTIVATED = "ultron_wake_activated"
+        const val ACTION_STOP_LIVE = "com.ultronai.assistant.STOP_LIVE_CONVERSATION"
         private const val CHANNEL = "ultron_wake_silent_v2"
         private const val BATTERY_CHANNEL = "ultron_battery_alerts_v1"
         private const val NOTIFICATION_ID = 7101
@@ -93,6 +94,12 @@ class WakeWordService : Service(), RecognitionListener {
     }
 
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
+        if (intent?.action == ACTION_STOP_LIVE) {
+            liveConversationActive = false
+            wakeHandled = false
+            updateNotification("Wake Word standby চালু। “হাই সিরি” বা “হে সিরি” বলুন।")
+            return START_STICKY
+        }
         if (!SpeechRecognizer.isRecognitionAvailable(this)) {
             updateNotification("এই ফোনে Speech Recognition পাওয়া যায়নি")
             stopSelf()
