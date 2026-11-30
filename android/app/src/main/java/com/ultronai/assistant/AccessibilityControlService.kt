@@ -8,7 +8,7 @@ import android.view.accessibility.AccessibilityEvent
 
 /**
  * User-enabled, transparent device navigation service.
- * It exposes only explicit Android global actions; it does not inspect or record screen content.
+ * It performs only explicit user-requested actions and reads visible text on demand; it does not record screen content.
  */
 class AccessibilityControlService : AccessibilityService() {
     override fun onServiceConnected() {
