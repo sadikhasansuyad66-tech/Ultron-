@@ -20,6 +20,7 @@ import android.os.Bundle
 import android.speech.tts.TextToSpeech
 import android.webkit.JavascriptInterface
 import android.webkit.WebChromeClient
+import android.webkit.PermissionRequest
 import android.webkit.WebView
 import android.webkit.WebViewClient
 import androidx.activity.ComponentActivity
@@ -53,6 +54,8 @@ class MainActivity : ComponentActivity() {
     ) { result ->
         if (result.isNotEmpty() && result.values.all { it }) {
             ContextCompat.startForegroundService(this, Intent(this, WakeWordService::class.java))
+        } else {
+            notifyWeb("মাইক্রোফোন ব্যবহার করতে ULTRON AI-এর Microphone permission Allow করতে হবে।")
         }
     }
 
@@ -68,7 +71,34 @@ class MainActivity : ComponentActivity() {
                 deliverPendingCommand()
             }
         }
-        web.webChromeClient = WebChromeClient()
+        web.webChromeClient = object : WebChromeClient() {
+            override fun onPermissionRequest(request: PermissionRequest) {
+                runOnUiThread {
+                    val trustedOrigin = request.origin.host == "sadikhasansuyad66-tech.github.io"
+                    val asksForAudio = request.resources.contains(PermissionRequest.RESOURCE_AUDIO_CAPTURE)
+                    val hasMicPermission = ContextCompat.checkSelfPermission(
+                        this@MainActivity, Manifest.permission.RECORD_AUDIO
+                    ) == PackageManager.PERMISSION_GRANTED
+
+                    if (trustedOrigin && asksForAudio && hasMicPermission) {
+                        request.grant(arrayOf(PermissionRequest.RESOURCE_AUDIO_CAPTURE))
+                    } else {
+                        request.deny()
+                        if (!hasMicPermission) {
+                            notifyWeb("ULTRON AI-এর Microphone permission বন্ধ আছে। Android Settings থেকে Allow করুন।")
+                        } else if (!trustedOrigin) {
+                            notifyWeb("নিরাপত্তার কারণে অপরিচিত ওয়েবসাইটের Microphone অনুমতি দেওয়া হয়নি।")
+                        } else {
+                            notifyWeb("এই Microphone অনুরোধটি সমর্থিত নয়।")
+                        }
+                    }
+                }
+            }
+
+            override fun onPermissionRequestCanceled(request: PermissionRequest) {
+                request.deny()
+            }
+        }
         web.addJavascriptInterface(NativeBridge(), "UltronNative")
         setContentView(web)
         nativeTts = TextToSpeech(this) { result ->
