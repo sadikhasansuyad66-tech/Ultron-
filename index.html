@@ -1076,7 +1076,7 @@ function startLiveMic(){
 function stopLiveMic(message="লাইভ কথোপকথন বন্ধ হয়েছে। Wake Word standby সক্রিয়—“হে সিরি” বা “হাই সিরি” বলুন।"){
  liveConversation=false;wakeStandby=true;voicePausedForReply=false;clearTimeout(recognitionRestartTimer);
  updateMicState(false);
- if(window.UltronNative&&window.UltronNative.startWakeWord)window.UltronNative.startWakeWord();
+ if(window.UltronNative&&window.UltronNative.stopLiveConversation)window.UltronNative.stopLiveConversation();
  else if(recognition&&!document.hidden){try{recognition.start()}catch(e){}}
  status(message);
 }
