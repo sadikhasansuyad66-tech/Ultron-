@@ -1106,7 +1106,7 @@ if(SpeechRecognition){
  };
  recognition.onend=()=>{
   recognitionActive=false;
-  if((liveConversation||wakeStandby)&&!voicePausedForReply&&!document.hidden){
+  if(!window.UltronNative&&(liveConversation||wakeStandby)&&!voicePausedForReply&&!document.hidden){
    clearTimeout(recognitionRestartTimer);
    recognitionRestartTimer=setTimeout(()=>{if((liveConversation||wakeStandby)&&!voicePausedForReply&&!document.hidden){try{recognition.start()}catch(e){}}},350);
   }else if(!liveConversation){updateMicState(false);}
@@ -1117,7 +1117,7 @@ const toggleUltronMic=()=>{if(liveConversation){stopLiveMic();return;}if(wakeSta
 $("arcCoreMic").addEventListener("click",toggleUltronMic);
 $("voiceInput").onclick=toggleUltronMic;
 document.addEventListener("visibilitychange",()=>{
- if(!recognition)return;
+ if(window.UltronNative||!recognition)return;
  if(document.hidden&&(liveConversation||wakeStandby)){try{recognition.stop()}catch(e){}}
  else if(!document.hidden&&(liveConversation||wakeStandby)&&!voicePausedForReply){try{recognition.start()}catch(e){}}
 });
