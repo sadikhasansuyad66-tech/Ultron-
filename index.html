@@ -1063,8 +1063,9 @@ function updateMicState(active){
  }
 }
 function startLiveMic(){
- if(!recognition){status("এই ব্রাউজারে Speech Recognition সমর্থিত নয়। Chrome ব্যবহার করুন, অথবা Message লিখে Send করুন।");return;}
+ if(!recognition){status(window.UltronNative?"Android-এর Wake Word service চালু আছে। “হাই সিরি” বা “হে সিরি” বলুন।":"এই ব্রাউজারে Speech Recognition সমর্থিত নয়। Chrome ব্যবহার করুন, অথবা Message লিখে Send করুন।");return;}
  if(liveConversation&&recognitionActive)return;
+ if(window.UltronNative&&window.UltronNative.stopWakeWord)window.UltronNative.stopWakeWord();
  liveConversation=true;wakeStandby=true;voicePausedForReply=false;
  recognition.continuous=true;recognition.interimResults=true;
  updateMicState(true);
@@ -1074,12 +1075,14 @@ function startLiveMic(){
 function stopLiveMic(message="লাইভ কথোপকথন বন্ধ হয়েছে। Wake Word standby সক্রিয়—“হে সিরি” বা “হাই সিরি” বলুন।"){
  liveConversation=false;wakeStandby=true;voicePausedForReply=false;clearTimeout(recognitionRestartTimer);
  updateMicState(false);
- if(recognition&&!document.hidden){try{recognition.start()}catch(e){}}
+ if(window.UltronNative&&window.UltronNative.startWakeWord)window.UltronNative.startWakeWord();
+ else if(recognition&&!document.hidden){try{recognition.start()}catch(e){}}
  status(message);
 }
 function disableWakeStandby(){
  liveConversation=false;wakeStandby=false;voicePausedForReply=false;clearTimeout(recognitionRestartTimer);
  if(recognition){try{recognition.stop()}catch(e){}}
+ if(window.UltronNative&&window.UltronNative.stopWakeWord)window.UltronNative.stopWakeWord();
  updateMicState(false);status("মাইক্রোফোন ও Wake Word সম্পূর্ণ বন্ধ।");
 }
 if(SpeechRecognition){
