@@ -69,6 +69,7 @@ class WakeWordService : Service(), RecognitionListener {
 
     companion object {
         const val EXTRA_COMMAND = "ultron_command"
+        const val EXTRA_WAKE_ACTIVATED = "ultron_wake_activated"
         private const val CHANNEL = "ultron_wake_silent_v2"
         private const val BATTERY_CHANNEL = "ultron_battery_alerts_v1"
         private const val NOTIFICATION_ID = 7101
@@ -159,21 +160,9 @@ class WakeWordService : Service(), RecognitionListener {
                 return
             }
 
-            if (!wakeHandled) {
+            if (!wakeHandled && finalResult) {
                 wakeHandled = true
-                awaitingCommand = true
-                activeLocale = "bn-BD"
-                commandTimeoutHandler.removeCallbacksAndMessages(null)
-                commandTimeoutHandler.postDelayed({
-                    if (awaitingCommand) {
-                        awaitingCommand = false
-                        wakeHandled = false
-                        activeLocale = "en-US"
-                        updateNotification("কমান্ড পাওয়া যায়নি। আবার “Hey Siri” বা “Hi Siri” বলুন।")
-                        startRecognition()
-                    }
-                }, 10000)
-                updateNotification("জি, বলুন কী করতে হবে")
+                activateLiveConversation(command.takeIf { it.isNotBlank() })
             }
             return
         }
@@ -206,16 +195,25 @@ class WakeWordService : Service(), RecognitionListener {
             normalized.contains("হাই সিরি")
     }
 
-    private fun sendCommand(command: String) {
+    private fun activateLiveConversation(command: String?) {
         val launch = Intent(this, MainActivity::class.java).apply {
             addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_SINGLE_TOP)
-            putExtra(EXTRA_COMMAND, command)
+            putExtra(EXTRA_WAKE_ACTIVATED, true)
+            if (!command.isNullOrBlank()) putExtra(EXTRA_COMMAND, command)
         }
+        updateNotification("Wake Word শনাক্ত হয়েছে। Live Conversation চালু হচ্ছে।")
         startActivity(launch)
         awaitingCommand = false
         commandTimeoutHandler.removeCallbacksAndMessages(null)
         activeLocale = "en-US"
         wakeHandled = false
+        listening = false
+        handler.removeCallbacksAndMessages(null)
+        stopSelf()
+    }
+
+    private fun sendCommand(command: String) {
+        activateLiveConversation(command)
     }
 
     private fun scheduleRestart() {
