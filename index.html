@@ -1033,6 +1033,27 @@ function runVoiceCommand(rawText,wakeAlreadyDetected=false){
   else status("অ্যাপ খোলার Voice Control-এর জন্য ULTRON Android APK ব্যবহার করুন।");
   return;
  }
+ // Semantic Android UI actions; run only after an explicit user command.
+ const clickLabelMatch=command.match(/^(?:tap|click|press|ট্যাপ|ক্লিক)\s+(?:the\s+)?(?:button\s+)?(.+)$/i);
+ if(clickLabelMatch){
+  const label=clickLabelMatch[1].trim();
+  if(window.UltronNative?.clickVisibleText){
+   if(!window.UltronNative.isAccessibilityEnabled?.()){status("আগে ULTRON Accessibility permission চালু করুন।");return;}
+   const ok=window.UltronNative.clickVisibleText(label);
+   status(ok?"“"+label+"” বাটনে চাপ দেওয়া হয়েছে।":"“"+label+"” লেখা/বাটন পাওয়া যায়নি বা চাপ দেওয়া যায়নি।");
+  }else status("এই কাজের জন্য ULTRON Android APK ও Accessibility permission প্রয়োজন।");
+  return;
+ }
+ const typeTextMatch=command.match(/^(?:type|write|enter text|টাইপ করো|লিখে দাও|লিখো)\s+(.+)$/i);
+ if(typeTextMatch){
+  const value=typeTextMatch[1].trim();
+  if(window.UltronNative?.typeIntoFocusedField){
+   if(!window.UltronNative.isAccessibilityEnabled?.()){status("আগে ULTRON Accessibility permission চালু করুন।");return;}
+   const ok=window.UltronNative.typeIntoFocusedField(value);
+   status(ok?"নির্বাচিত লেখার ঘরে লেখা হয়েছে।":"কোনো নিরাপদ, ফোকাস করা লেখার ঘর পাওয়া যায়নি। আগে লেখার ঘরে ট্যাপ করুন।");
+  }else status("এই কাজের জন্য ULTRON Android APK ও Accessibility permission প্রয়োজন।");
+  return;
+ }
  // Alarm requests open Android's own alarm confirmation screen.
  const alarmMatch=command.match(/(?:set\s+)?alarm\s+(?:at\s+)?(\d{1,2})(?::(\d{1,2}))?\s*(am|pm)?/i)
   || command.match(/(\d{1,2})(?::(\d{1,2}))?\s*(am|pm)?\s*(?:এ|বাজে)?\s*(?:অ্যালার্ম|alarm)/i);
