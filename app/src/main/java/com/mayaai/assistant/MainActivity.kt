@@ -32,11 +32,18 @@ class MainActivity : Activity(), TextToSpeech.OnInitListener {
         web.settings.domStorageEnabled = true
         web.settings.allowFileAccess = true
         web.webChromeClient = WebChromeClient()
-        web.webViewClient = WebViewClient()
+        web.webViewClient = object : WebViewClient() {
+            override fun onPageFinished(view: WebView?, url: String?) {
+                super.onPageFinished(view, url)
+                if (intent?.getBooleanExtra("maya_wake_word_triggered", false) == true) {
+                    web.evaluateJavascript("window.mayaWakeWordTriggered && window.mayaWakeWordTriggered()", null)
+                    intent.removeExtra("maya_wake_word_triggered")
+                }
+            }
+        }
         web.addJavascriptInterface(MayaBridge(), "MayaNative")
         setContentView(web)
         web.loadUrl("file:///android_asset/index.html")
-        web.post { if (intent?.getBooleanExtra("maya_wake_word_triggered", false) == true) web.evaluateJavascript("window.mayaWakeWordTriggered && window.mayaWakeWordTriggered()", null) }
         if (checkSelfPermission(Manifest.permission.RECORD_AUDIO) != PackageManager.PERMISSION_GRANTED) requestPermissions(arrayOf(Manifest.permission.RECORD_AUDIO), 71)
         if (Build.VERSION.SDK_INT >= 33 && checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED) requestPermissions(arrayOf(Manifest.permission.POST_NOTIFICATIONS), 72)
     }
