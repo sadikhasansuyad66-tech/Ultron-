@@ -260,6 +260,26 @@ class MainActivity : ComponentActivity() {
         @JavascriptInterface fun isNativeApp(): Boolean = true
         @JavascriptInterface fun speakText(text: String): Boolean = speakNative(text)
         @JavascriptInterface fun stopSpeaking() { runOnUiThread { nativeTts?.stop() } }
+        @JavascriptInterface fun requestBatteryOptimizationExemption(): Boolean {
+            if (Build.VERSION.SDK_INT < Build.VERSION_CODES.M) return true
+            val power = getSystemService(Context.POWER_SERVICE) as PowerManager
+            if (power.isIgnoringBatteryOptimizations(packageName)) {
+                notifyWeb("ULTRON-এর battery optimization exemption আগে থেকেই চালু আছে।")
+                return true
+            }
+            runOnUiThread {
+                try {
+                    val intent = Intent(Settings.ACTION_REQUEST_IGNORE_BATTERY_OPTIMIZATIONS).apply {
+                        data = Uri.parse("package:" + packageName)
+                    }
+                    startActivity(intent)
+                } catch (_: Exception) {
+                    try { startActivity(Intent(Settings.ACTION_IGNORE_BATTERY_OPTIMIZATION_SETTINGS)) }
+                    catch (_: Exception) { notifyWeb("Battery optimization settings খোলা যায়নি।") }
+                }
+            }
+            return true
+        }
         @JavascriptInterface fun getDeviceStatus(): String = readDeviceStatus()
         @JavascriptInterface fun launchApp(appName: String): Boolean {
             val key = appName.lowercase().trim()
