@@ -1147,7 +1147,12 @@ $("enableNotifications").onclick=async()=>{if(!("Notification" in window)){$("no
 $("stopSpeaking").onclick=()=>{if("speechSynthesis" in window){speechSynthesis.cancel();status("ভয়েস পড়া বন্ধ করা হয়েছে।");}else{status("এই ব্রাউজারে ভয়েস বন্ধ করার সুবিধা নেই।")}};
 function speakReply(text, voiceRetry=0) {
  if($("spokenReplies")&&!$("spokenReplies").checked)return;
- const cleanText=String(text||"").replace(/\\s+/g," ").trim();
+ const cleanText=String(text||"")
+  .replace(/\[([^\]]+)\]\([^)]*\)/g,"$1")
+  .replace(/https?:\/\/\S+/gi," ")
+  .replace(/[\`*_~>#|{}\[\]<>\\/"'“”‘’():;?!@#$%^&+=\-–—•…。，、！？：；（）【】《》「」『』]/g," ")
+  .replace(/[^\p{L}\p{N}\p{M},.।\s]/gu," ")
+  .replace(/\s+/g," ").trim();
  if(!cleanText){status("শোনানোর মতো কোনো শব্দ নেই।");return;}
  if ((!("speechSynthesis" in window) || !window.SpeechSynthesisUtterance) && window.UltronNative?.speakText) {
   try {
