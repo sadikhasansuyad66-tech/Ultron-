@@ -876,7 +876,8 @@ $("prompt").addEventListener("keydown",e=>{if(e.key==="Enter"&&!e.shiftKey){e.pr
 function loadUltronCharacter(){let c={};try{c=JSON.parse(localStorage.getItem("ultron_character")||"{}")}catch(e){}if($("characterName"))$("characterName").value=c.name||"ULTRON";if($("characterRole"))$("characterRole").value=c.role||"তোমার ব্যক্তিগত AI সহকারী";if($("characterTraits"))$("characterTraits").value=c.traits||"বাংলায় সহজভাবে কথা বলবে, বন্ধুত্বপূর্ণ ও নির্ভুল উত্তর দেবে।"}
 $("saveCharacter")?.addEventListener("click",()=>{const c={name:$("characterName").value.trim().slice(0,32)||"ULTRON",role:$("characterRole").value.trim().slice(0,100)||"personal AI assistant",traits:$("characterTraits").value.trim().slice(0,700)};try{localStorage.setItem("ultron_character",JSON.stringify(c));$("characterStatus").textContent="Character সংরক্ষণ হয়েছে। নতুন চ্যাটে কার্যকর হবে।"}catch(e){$("characterStatus").textContent="সংরক্ষণ করা যায়নি: "+e.message}});
 $("resetCharacter")?.addEventListener("click",()=>{try{localStorage.removeItem("ultron_character")}catch(e){}loadUltronCharacter();$("characterStatus").textContent="Default character ফিরিয়ে আনা হয়েছে।"});loadUltronCharacter();
-window.addEventListener("ultron-native-wake",event=>{const command=event.detail?.command||"";startLiveMic();if(command)runVoiceCommand(command,true);});
+window.addEventListener("ultron-native-wake",event=>{const command=event.detail?.command||"";wakeStandby=true;liveConversation=true;voicePausedForReply=false;updateMicState(true);status("জি, আমি শুনছি। Live Conversation চালু হয়েছে। কথা বলুন।");if(command)runVoiceCommand(command,true);});
+window.addEventListener("ultron-native-stop-live",()=>{liveConversation=false;wakeStandby=true;voicePausedForReply=false;updateMicState(false);status("Live Conversation বন্ধ। Wake Word standby চালু—“হাই সিরি” বলুন।");});
 window.addEventListener("ultron-native-status",event=>{if(event.detail?.message)status(event.detail.message);});
 
 
@@ -1063,7 +1064,7 @@ function updateMicState(active){
  }
 }
 function startLiveMic(){
- if(!recognition){status(window.UltronNative?"Android-এর Wake Word service চালু আছে। “হাই সিরি” বা “হে সিরি” বলুন।":"এই ব্রাউজারে Speech Recognition সমর্থিত নয়। Chrome ব্যবহার করুন, অথবা Message লিখে Send করুন।");return;}
+ if(!recognition){status(window.UltronNative?"Android-এর Native voice service Wake Word-এর পর কথোপকথন চালু করবে।":"এই ব্রাউজারে Speech Recognition সমর্থিত নয়। Chrome ব্যবহার করুন, অথবা Message লিখে Send করুন।");return;}
  if(liveConversation&&recognitionActive)return;
  if(window.UltronNative&&window.UltronNative.stopWakeWord)window.UltronNative.stopWakeWord();
  liveConversation=true;wakeStandby=true;voicePausedForReply=false;
