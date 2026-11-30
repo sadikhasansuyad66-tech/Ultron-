@@ -19,6 +19,7 @@ import android.net.Uri
 import android.os.Build
 import android.os.Bundle
 import android.speech.tts.TextToSpeech
+import android.speech.tts.UtteranceProgressListener
 import android.webkit.JavascriptInterface
 import android.webkit.WebChromeClient
 import android.webkit.PermissionRequest
@@ -144,6 +145,19 @@ class MainActivity : ComponentActivity() {
             nativeTtsReady = result == TextToSpeech.SUCCESS
             if (nativeTtsReady) {
                 nativeTts?.language = Locale("bn", "BD")
+                nativeTts?.setOnUtteranceProgressListener(object : UtteranceProgressListener() {
+                    override fun onStart(utteranceId: String?) {}
+                    override fun onDone(utteranceId: String?) {
+                        if (utteranceId == "ultron-native-tts") notifyNativeTtsDone()
+                    }
+                    @Deprecated("Deprecated in Java")
+                    override fun onError(utteranceId: String?) {
+                        if (utteranceId == "ultron-native-tts") notifyNativeTtsDone()
+                    }
+                    override fun onError(utteranceId: String?, errorCode: Int) {
+                        if (utteranceId == "ultron-native-tts") notifyNativeTtsDone()
+                    }
+                })
             }
         }
         web.loadUrl("https://sadikhasansuyad66-tech.github.io/Ultron-/")
@@ -211,6 +225,18 @@ class MainActivity : ComponentActivity() {
         nativeTts = null
         nativeTtsReady = false
         super.onDestroy()
+    }
+
+    private fun notifyNativeTtsDone() {
+        if (!::web.isInitialized || !pageLoaded) return
+        runOnUiThread {
+            if (::web.isInitialized && pageLoaded) {
+                web.evaluateJavascript(
+                    "window.dispatchEvent(new Event('ultron-native-tts-done'));",
+                    null
+                )
+            }
+        }
     }
 
     private fun speakNative(text: String): Boolean {
