@@ -1,0 +1,111 @@
+package com.mayaai.assistant
+
+import android.Manifest
+import android.app.Activity
+import android.content.Intent
+import android.content.pm.PackageManager
+import android.os.Bundle
+import android.speech.RecognitionListener
+import android.speech.RecognizerIntent
+import android.speech.SpeechRecognizer
+import android.speech.tts.TextToSpeech
+import android.webkit.JavascriptInterface
+import android.webkit.WebChromeClient
+import android.webkit.WebView
+import android.webkit.WebViewClient
+import android.widget.Toast
+import java.util.Locale
+
+class MainActivity : Activity(), TextToSpeech.OnInitListener {
+    private lateinit var web: WebView
+    private var speech: SpeechRecognizer? = null
+    private var tts: TextToSpeech? = null
+    private var ttsReady = false
+
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
+        tts = TextToSpeech(this, this)
+        web = WebView(this)
+        web.settings.javaScriptEnabled = true
+        web.settings.domStorageEnabled = true
+        web.settings.allowFileAccess = true
+        web.webChromeClient = WebChromeClient()
+        web.webViewClient = WebViewClient()
+        web.addJavascriptInterface(MayaBridge(), "MayaNative")
+        setContentView(web)
+        web.loadUrl("file:///android_asset/index.html")
+        if (checkSelfPermission(Manifest.permission.RECORD_AUDIO) != PackageManager.PERMISSION_GRANTED) {
+            requestPermissions(arrayOf(Manifest.permission.RECORD_AUDIO), 71)
+        }
+    }
+
+    override fun onInit(status: Int) {
+        ttsReady = status == TextToSpeech.SUCCESS
+        if (ttsReady) tts?.language = Locale("bn", "BD")
+    }
+
+    private fun sendToPage(method: String, value: String) {
+        val safe = org.json.JSONObject.quote(value)
+        runOnUiThread { web.evaluateJavascript("window.$method && window.$method($safe)", null) }
+    }
+
+    private inner class MayaBridge {
+        @JavascriptInterface fun startListening(language: String) {
+            runOnUiThread {
+                if (checkSelfPermission(Manifest.permission.RECORD_AUDIO) != PackageManager.PERMISSION_GRANTED) {
+                    requestPermissions(arrayOf(Manifest.permission.RECORD_AUDIO), 71); return@runOnUiThread
+                }
+                if (!SpeechRecognizer.isRecognitionAvailable(this@MainActivity)) {
+                    sendToPage("mayaVoiceError", "এই ফোনে Speech Recognition service পাওয়া যায়নি। Google app বা speech service আপডেট করুন।"); return@runOnUiThread
+                }
+                speech?.destroy()
+                speech = SpeechRecognizer.createSpeechRecognizer(this@MainActivity)
+                speech?.setRecognitionListener(object : RecognitionListener {
+                    override fun onReadyForSpeech(params: Bundle?) { sendToPage("mayaVoiceState", "listening") }
+                    override fun onBeginningOfSpeech() {}
+                    override fun onRmsChanged(rmsdB: Float) {}
+                    override fun onBufferReceived(buffer: ByteArray?) {}
+                    override fun onEndOfSpeech() { sendToPage("mayaVoiceState", "processing") }
+                    override fun onError(error: Int) {
+                        sendToPage("mayaVoiceState", "idle")
+                        sendToPage("mayaVoiceError", "ভয়েস শোনা যায়নি। আবার চেষ্টা করো। (কোড $error)")
+                    }
+                    override fun onResults(results: Bundle?) {
+                        val text = results?.getStringArrayList(SpeechRecognizer.RESULTS_RECOGNITION)?.firstOrNull().orEmpty()
+                        sendToPage("mayaVoiceState", "idle")
+                        if (text.isNotBlank()) sendToPage("mayaVoiceResult", text)
+                    }
+                    override fun onPartialResults(partialResults: Bundle?) {}
+                    override fun onEvent(eventType: Int, params: Bundle?) {}
+                })
+                val intent = Intent(RecognizerIntent.ACTION_RECOGNIZE_SPEECH).apply {
+                    putExtra(RecognizerIntent.EXTRA_LANGUAGE_MODEL, RecognizerIntent.LANGUAGE_MODEL_FREE_FORM)
+                    putExtra(RecognizerIntent.EXTRA_LANGUAGE, if (language == "en") "en-US" else "bn-BD")
+                    putExtra(RecognizerIntent.EXTRA_LANGUAGE_PREFERENCE, if (language == "en") "en-US" else "bn-BD")
+                    putExtra(RecognizerIntent.EXTRA_PARTIAL_RESULTS, false)
+                    putExtra(RecognizerIntent.EXTRA_MAX_RESULTS, 1)
+                }
+                speech?.startListening(intent)
+            }
+        }
+        @JavascriptInterface fun stopListening() { runOnUiThread { speech?.stopListening() } }
+        @JavascriptInterface fun speak(text: String, language: String) {
+            runOnUiThread {
+                if (ttsReady) {
+                    tts?.language = if (language == "en") Locale.US else Locale("bn", "BD")
+                    tts?.speak(text, TextToSpeech.QUEUE_FLUSH, null, "maya_reply")
+                } else Toast.makeText(this@MainActivity, "Text-to-Speech প্রস্তুত নয়", Toast.LENGTH_SHORT).show()
+            }
+        }
+        @JavascriptInterface fun stopSpeaking() { runOnUiThread { tts?.stop() } }
+        @JavascriptInterface fun deviceInfo(): String = "Android"
+    }
+
+    override fun onDestroy() {
+        speech?.destroy()
+        tts?.stop()
+        tts?.shutdown()
+        web.destroy()
+        super.onDestroy()
+    }
+}
