@@ -1089,11 +1089,19 @@ function disableWakeStandby(){
  if(window.UltronNative&&window.UltronNative.stopWakeWord)window.UltronNative.stopWakeWord();
  updateMicState(false);status("মাইক্রোফোন ও Wake Word সম্পূর্ণ বন্ধ।");
 }
+window.addEventListener("ultron-native-tts-done",()=>{
+ if(voicePausedForReply&&(liveConversation||wakeStandby)&&!document.hidden){
+  voicePausedForReply=false;
+  setTimeout(()=>{if((liveConversation||wakeStandby)&&!voicePausedForReply&&!document.hidden)try{recognition?.start()}catch(e){}},350);
+ }else voicePausedForReply=false;
+});
 if(SpeechRecognition){
  recognition=new SpeechRecognition();
  recognition.lang="bn-BD";recognition.continuous=true;recognition.interimResults=true;
  recognition.onstart=()=>{recognitionActive=true;updateMicState(liveConversation);status(liveConversation?"Live Conversation চালু — সরাসরি কথা বলুন。":"Wake Word standby চালু—“হে সিরি” বা “হাই সিরি” বলুন।")};
  recognition.onresult=event=>{
+  // Never process audio captured while ULTRON is speaking or after listening has been disabled.
+  if(voicePausedForReply||(!liveConversation&&!wakeStandby))return;
   let finalText="",interimText="";
   for(let i=event.resultIndex;i<event.results.length;i++){
    const part=event.results[i][0].transcript;
@@ -1278,10 +1286,13 @@ function speakReply(text, voiceRetry=0) {
   .replace(/[^\p{L}\p{N}\p{M},.\s]/gu," ")
   .replace(/\s+/g," ").trim();
  if(!cleanText){status("শোনানোর মতো কোনো শব্দ নেই।");return;}
+ const shouldResumeMic=!!(liveConversation||wakeStandby);
+ if(shouldResumeMic&&recognition){voicePausedForReply=true;try{recognition.stop()}catch(e){}}
  if ((!("speechSynthesis" in window) || !window.SpeechSynthesisUtterance) && window.UltronNative?.speakText) {
   try {
    if(window.UltronNative.speakText(cleanText)){status("ULTRON ফোনের Android Text-to-Speech দিয়ে কথা বলছে...");return;}
   } catch(e) {}
+  if(shouldResumeMic){voicePausedForReply=false;setTimeout(()=>{if((liveConversation||wakeStandby)&&!document.hidden)try{recognition.start()}catch(e){}},300);}
  }
  if (!("speechSynthesis" in window) || !window.SpeechSynthesisUtterance) {
   status("এই ব্রাউজারে TTS পাওয়া যায়নি। ULTRON APK ব্যবহার করুন অথবা ফোনের Text-to-speech engine চালু করুন।"); return;
