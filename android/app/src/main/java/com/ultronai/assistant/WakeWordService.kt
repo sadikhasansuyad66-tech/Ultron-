@@ -26,6 +26,7 @@ import java.util.Locale
 class WakeWordService : Service(), RecognitionListener {
     private var recognizer: SpeechRecognizer? = null
     private val handler = Handler(Looper.getMainLooper())
+    private val commandTimeoutHandler = Handler(Looper.getMainLooper())
     private var wakeLock: PowerManager.WakeLock? = null
     private var listening = false
     private var awaitingCommand = false
@@ -162,6 +163,16 @@ class WakeWordService : Service(), RecognitionListener {
                 wakeHandled = true
                 awaitingCommand = true
                 activeLocale = "bn-BD"
+                commandTimeoutHandler.removeCallbacksAndMessages(null)
+                commandTimeoutHandler.postDelayed({
+                    if (awaitingCommand) {
+                        awaitingCommand = false
+                        wakeHandled = false
+                        activeLocale = "en-US"
+                        updateNotification("কমান্ড পাওয়া যায়নি। আবার “Hey Ultron” বলুন।")
+                        startRecognition()
+                    }
+                }, 10000)
                 updateNotification("জি, বলুন কী করতে হবে")
             }
             return
@@ -182,6 +193,7 @@ class WakeWordService : Service(), RecognitionListener {
         }
         startActivity(launch)
         awaitingCommand = false
+        commandTimeoutHandler.removeCallbacksAndMessages(null)
         activeLocale = "en-US"
         wakeHandled = false
     }
@@ -190,7 +202,6 @@ class WakeWordService : Service(), RecognitionListener {
         if (!listening) return
         handler.removeCallbacksAndMessages(null)
         handler.postDelayed({
-            if (awaitingCommand) wakeHandled = false
             startRecognition()
         }, 900)
     }
@@ -282,6 +293,7 @@ class WakeWordService : Service(), RecognitionListener {
         listening = false
         try { unregisterReceiver(batteryReceiver) } catch (_: Exception) {}
         handler.removeCallbacksAndMessages(null)
+        commandTimeoutHandler.removeCallbacksAndMessages(null)
         recognizer?.destroy()
         recognizer = null
         if (wakeLock?.isHeld == true) wakeLock?.release()
