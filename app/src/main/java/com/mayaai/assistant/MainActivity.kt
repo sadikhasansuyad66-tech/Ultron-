@@ -58,6 +58,8 @@ class MainActivity : Activity(), TextToSpeech.OnInitListener {
                 if (!SpeechRecognizer.isRecognitionAvailable(this@MainActivity)) {
                     sendToPage("mayaVoiceError", "এই ফোনে Speech Recognition service পাওয়া যায়নি। Google app বা speech service আপডেট করুন।"); return@runOnUiThread
                 }
+                // Stop Maya's current speech before opening the microphone (barge-in).
+                tts?.stop()
                 speech?.destroy()
                 speech = SpeechRecognizer.createSpeechRecognizer(this@MainActivity)
                 speech?.setRecognitionListener(object : RecognitionListener {
@@ -75,14 +77,22 @@ class MainActivity : Activity(), TextToSpeech.OnInitListener {
                         sendToPage("mayaVoiceState", "idle")
                         if (text.isNotBlank()) sendToPage("mayaVoiceResult", text)
                     }
-                    override fun onPartialResults(partialResults: Bundle?) {}
+                    override fun onPartialResults(partialResults: Bundle?) {
+                        val partial = partialResults?.getStringArrayList(SpeechRecognizer.RESULTS_RECOGNITION)?.firstOrNull().orEmpty()
+                        if (partial.isNotBlank()) sendToPage("mayaVoicePartial", partial)
+                    }
                     override fun onEvent(eventType: Int, params: Bundle?) {}
                 })
                 val intent = Intent(RecognizerIntent.ACTION_RECOGNIZE_SPEECH).apply {
                     putExtra(RecognizerIntent.EXTRA_LANGUAGE_MODEL, RecognizerIntent.LANGUAGE_MODEL_FREE_FORM)
-                    putExtra(RecognizerIntent.EXTRA_LANGUAGE, if (language == "en") "en-US" else "bn-BD")
-                    putExtra(RecognizerIntent.EXTRA_LANGUAGE_PREFERENCE, if (language == "en") "en-US" else "bn-BD")
-                    putExtra(RecognizerIntent.EXTRA_PARTIAL_RESULTS, false)
+                    val localeTag = when (language) {
+                        "en" -> "en-US"
+                        "hi" -> "hi-IN"
+                        else -> "bn-BD"
+                    }
+                    putExtra(RecognizerIntent.EXTRA_LANGUAGE, localeTag)
+                    putExtra(RecognizerIntent.EXTRA_LANGUAGE_PREFERENCE, localeTag)
+                    putExtra(RecognizerIntent.EXTRA_PARTIAL_RESULTS, true)
                     putExtra(RecognizerIntent.EXTRA_MAX_RESULTS, 1)
                 }
                 speech?.startListening(intent)
@@ -92,7 +102,11 @@ class MainActivity : Activity(), TextToSpeech.OnInitListener {
         @JavascriptInterface fun speak(text: String, language: String) {
             runOnUiThread {
                 if (ttsReady) {
-                    tts?.language = if (language == "en") Locale.US else Locale("bn", "BD")
+                    tts?.language = when (language) {
+                        "en" -> Locale.US
+                        "hi" -> Locale("hi", "IN")
+                        else -> Locale("bn", "BD")
+                    }
                     tts?.speak(text, TextToSpeech.QUEUE_FLUSH, null, "maya_reply")
                 } else Toast.makeText(this@MainActivity, "Text-to-Speech প্রস্তুত নয়", Toast.LENGTH_SHORT).show()
             }
