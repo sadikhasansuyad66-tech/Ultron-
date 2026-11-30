@@ -124,13 +124,13 @@ class WakeWordService : Service(), RecognitionListener {
         }, 500)
     }
 
-    override fun onPartialResults(results: Bundle?) { inspect(results) }
+    override fun onPartialResults(results: Bundle?) { inspect(results, false) }
     override fun onResults(results: Bundle?) {
-        inspect(results)
+        inspect(results, true)
         scheduleRestart()
     }
 
-    private fun inspect(bundle: Bundle?) {
+    private fun inspect(bundle: Bundle?, finalResult: Boolean) {
         val texts = bundle?.getStringArrayList(SpeechRecognizer.RESULTS_RECOGNITION) ?: return
         val text = texts.firstOrNull()?.trim().orEmpty()
         if (text.isBlank()) return
@@ -145,24 +145,31 @@ class WakeWordService : Service(), RecognitionListener {
             normalized.contains("হে আল্ট্রন") ||
             normalized.contains("হে আলট্রন")
 
-        if (wake && !wakeHandled) {
-            wakeHandled = true
+        if (wake) {
             val command = text.replace(
                 Regex("(?i)hi\\s*ultron|hey\\s*ultron|hey\\s*ultra|হেই\\s*আল্ট্রন|হে\\s*আল্ট্রন|হে\\s*আলট্রন"),
                 ""
             ).trim()
+
+            // Do not execute a command from partial speech recognition results.
+            // If the wake phrase and command arrive together, wait for the final result.
             if (command.isNotBlank()) {
-                sendCommand(command)
-            } else {
+                if (finalResult) sendCommand(command)
+                return
+            }
+
+            if (!wakeHandled) {
+                wakeHandled = true
                 awaitingCommand = true
                 activeLocale = "bn-BD"
                 updateNotification("জি, বলুন কী করতে হবে")
-                scheduleRestart()
             }
             return
         }
 
-        if (awaitingCommand && !wake) {
+        // A command spoken after the wake phrase is executed only when recognition
+        // returns its final result, avoiding premature or duplicated actions.
+        if (awaitingCommand && !wakeHandled.not() && finalResult) {
             awaitingCommand = false
             sendCommand(text)
         }
