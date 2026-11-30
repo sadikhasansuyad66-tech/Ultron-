@@ -267,7 +267,7 @@ body{min-height:100dvh}
 <div class="voice-tools"><b>🧑‍🚀 AI Character Studio</b><p class="muted">ULTRON-এর নাম, পরিচয় ও কথা বলার ধরন নিজের মতো সাজান।</p><label class="muted" for="characterName">Assistant name</label><input id="characterName" maxlength="32" placeholder="ULTRON"><label class="muted" for="characterRole">Character / role</label><input id="characterRole" maxlength="100" placeholder="তোমার ব্যক্তিগত AI সহকারী"><label class="muted" for="characterTraits">Personality instructions</label><textarea id="characterTraits" rows="3" maxlength="700" placeholder="যেমন: বাংলায় কথা বলবে, সহজভাবে বুঝাবে, বন্ধুত্বপূর্ণ হবে..."></textarea><div class="row"><button id="saveCharacter" type="button">Save Character</button><button id="resetCharacter" class="secondary" type="button">Reset</button></div><small id="characterStatus" class="muted">এই সেটিংস এই ব্রাউজারে সংরক্ষিত থাকবে।</small></div>
 <div class="voice-tools"><b>🔊 Voice selection</b><select id="ttsVoice"><option value="">Automatic voice</option></select><button id="testTtsVoice" class="secondary" type="button">▶ Test voice</button><label><input id="spokenReplies" type="checkbox" checked style="width:auto;margin-right:8px">Read AI replies aloud</label></div>
 <div class="voice-tools"><b>🔔 Notifications</b><button id="enableNotifications" class="secondary" type="button">Enable browser notifications</button><small id="notificationStatus" class="muted">Notification permission status is not checked.</small></div>
-<div class="voice-tools"><b>🔐 Privacy & security</b><label><input id="confirmBeforeVoice" type="checkbox" style="width:auto;margin-right:8px">Ask before starting voice recognition</label><p class="muted">API keys remain on the server. Never share your password or private keys. Memory controls are available in Settings → Memory.</p></div>
+<div class="voice-tools"><b>🔐 Privacy & security</b><label><input id="confirmBeforeVoice" type="checkbox" style="width:auto;margin-right:8px">Ask before starting voice recognition</label><p class="muted">API keys remain on the server. Never share your password or private keys. Memory controls are available in Settings → Memory.</p></div><div class="voice-tools" id="ownerVoiceLockPanel"><b>🔒 Owner Voice Lock · Voice Enrollment</b><p class="muted">নিজের কণ্ঠের ৩টি নমুনা রেকর্ড করুন। নমুনাগুলো শুধু এই ফোনে সংরক্ষিত হবে, কোথাও আপলোড হবে না। Speaker Verification model যুক্ত না হওয়া পর্যন্ত এটি নমুনা সংগ্রহ করবে—এখনও অন্যের কণ্ঠে কমান্ড বন্ধ করার নিরাপত্তা চালু করবে না।</p><div class="row"><button id="voiceEnrollStart" type="button">🎙️ Record sample</button><button id="voiceEnrollStop" class="secondary" type="button" disabled>Stop & save</button></div><button id="voiceEnrollClear" class="secondary" type="button">Delete saved voice samples</button><small id="voiceLockStatus" class="muted">Voice samples: 0/3 · Verification model not installed</small></div>
 <div id="controlCenterStatus" class="task-status" aria-live="polite"></div></section></div>
 <section class="welcome-card" id="welcomeCard"><div class="welcome-robot">🤖</div><div><div class="welcome-title">Hello! 👋</div><div class="welcome-line">I’m <b>ULTRON AI.</b></div><div class="welcome-question">How can I help you today?</div></div></section>
 <section id="arcCoreHud" class="arc-core-hud" aria-label="ULTRON live voice core">
@@ -1121,6 +1121,54 @@ document.addEventListener("visibilitychange",()=>{
  if(document.hidden&&(liveConversation||wakeStandby)){try{recognition.stop()}catch(e){}}
  else if(!document.hidden&&(liveConversation||wakeStandby)&&!voicePausedForReply){try{recognition.start()}catch(e){}}
 });
+// Local-only owner voice enrollment recorder. Raw audio never leaves this device.
+let voiceEnrollRecorder=null,voiceEnrollStream=null,voiceEnrollChunks=[],voiceEnrollDb=null,voiceEnrollCount=0;
+function openVoiceEnrollDb(){
+ return new Promise((resolve,reject)=>{
+  if(!("indexedDB" in window))return reject(new Error("এই ব্রাউজারে local voice storage নেই।"));
+  const req=indexedDB.open("ultron_owner_voice_lock",1);
+  req.onupgradeneeded=()=>{if(!req.result.objectStoreNames.contains("samples"))req.result.createObjectStore("samples",{keyPath:"id"})};
+  req.onsuccess=()=>{voiceEnrollDb=req.result;resolve(voiceEnrollDb)};
+  req.onerror=()=>reject(req.error||new Error("Voice storage খোলা যায়নি।"));
+ });
+}
+async function refreshVoiceEnrollCount(){
+ try{const db=await openVoiceEnrollDb();voiceEnrollCount=await new Promise((resolve,reject)=>{const r=db.transaction("samples","readonly").objectStore("samples").count();r.onsuccess=()=>resolve(r.result);r.onerror=()=>reject(r.error)});$("voiceLockStatus").textContent="Voice samples: "+voiceEnrollCount+"/3 · Verification model not installed";}
+ catch(e){$("voiceLockStatus").textContent=e.message;}
+}
+$("voiceEnrollStart")?.addEventListener("click",async()=>{
+ if(voiceEnrollRecorder&&voiceEnrollRecorder.state==="recording")return;
+ try{
+  await refreshVoiceEnrollCount();
+  if(voiceEnrollCount>=3){$("voiceLockStatus").textContent="৩টি নমুনা আছে। নতুন করে রেকর্ড করতে আগে Delete করুন।";return;}
+  if(!navigator.mediaDevices?.getUserMedia||!window.MediaRecorder)throw new Error("এই ফোনের ব্রাউজারে audio recording সমর্থিত নয়।");
+  voiceEnrollStream=await navigator.mediaDevices.getUserMedia({audio:true});
+  voiceEnrollChunks=[];
+  voiceEnrollRecorder=new MediaRecorder(voiceEnrollStream);
+  voiceEnrollRecorder.ondataavailable=e=>{if(e.data&&e.data.size)voiceEnrollChunks.push(e.data)};
+  voiceEnrollRecorder.onstop=async()=>{
+   try{
+    const blob=new Blob(voiceEnrollChunks,{type:voiceEnrollRecorder.mimeType||"audio/webm"});
+    const db=await openVoiceEnrollDb();
+    await new Promise((resolve,reject)=>{const tx=db.transaction("samples","readwrite");tx.objectStore("samples").put({id:Date.now(),createdAt:new Date().toISOString(),type:blob.type,audio:blob});tx.oncomplete=resolve;tx.onerror=()=>reject(tx.error)});
+    $("voiceLockStatus").textContent="নমুনা সংরক্ষিত হয়েছে।";
+    await refreshVoiceEnrollCount();
+   }catch(e){$("voiceLockStatus").textContent="নমুনা সংরক্ষণ হয়নি: "+e.message;}
+   if(voiceEnrollStream)voiceEnrollStream.getTracks().forEach(t=>t.stop());
+   voiceEnrollStream=null;voiceEnrollRecorder=null;
+   $("voiceEnrollStart").disabled=false;$("voiceEnrollStop").disabled=true;
+  };
+  voiceEnrollRecorder.start();
+  $("voiceEnrollStart").disabled=true;$("voiceEnrollStop").disabled=false;
+  $("voiceLockStatus").textContent="রেকর্ড হচ্ছে। স্বাভাবিক স্বরে “আমি ULTRON-এর মালিক” বলুন, তারপর Stop চাপুন।";
+ }catch(e){$("voiceLockStatus").textContent="রেকর্ড শুরু হয়নি: "+e.message;if(voiceEnrollStream)voiceEnrollStream.getTracks().forEach(t=>t.stop());voiceEnrollStream=null;}
+});
+$("voiceEnrollStop")?.addEventListener("click",()=>{if(voiceEnrollRecorder&&voiceEnrollRecorder.state==="recording")voiceEnrollRecorder.stop()});
+$("voiceEnrollClear")?.addEventListener("click",async()=>{
+ try{if(voiceEnrollRecorder&&voiceEnrollRecorder.state==="recording")voiceEnrollRecorder.stop();const db=await openVoiceEnrollDb();await new Promise((resolve,reject)=>{const tx=db.transaction("samples","readwrite");tx.objectStore("samples").clear();tx.oncomplete=resolve;tx.onerror=()=>reject(tx.error)});await refreshVoiceEnrollCount();}
+ catch(e){$("voiceLockStatus").textContent="নমুনা মুছতে সমস্যা: "+e.message;}
+});
+refreshVoiceEnrollCount();
 function loadControlCenterSettings(){
  const get=(k,d)=>{try{return localStorage.getItem("ultron_"+k)??d}catch(e){return d}};
  $("uiTheme").value=get("theme","dark");document.body.classList.toggle("light-theme",$("uiTheme").value==="light");
