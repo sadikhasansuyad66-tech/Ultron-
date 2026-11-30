@@ -101,11 +101,11 @@ async function reply(t){if(!mayaSession?.access_token){addMessage('প্রথ�
 function send(){const v=$('prompt').value.trim();if(!v)return;$('prompt').value='';addMessage(v,true);reply(v);}
 $('send').onclick=send;$('prompt').addEventListener('keydown',e=>{if(e.key==='Enter')send()});
 $('send2').onclick=()=>{const v=$('prompt2').value.trim();if(!v)return;$('prompt2').value='';showPage('home');addMessage(v,true);reply(v);};
-function startVoice(){if(!window.MayaNative){$('voiceError').textContent='Native voice service is available in the Android app.';return;}MayaNative.stopSpeaking();listening=true;$('mic').classList.add('active');$('voiceHint').textContent='Listening…';$('partialText').textContent='';$('voiceError').textContent='';MayaNative.startListening($('lang').value);}
+let mayaSpeaking=false;function startVoice(){if(!window.MayaNative){$('voiceError').textContent='Native voice service is available in the Android app.';return;}MayaNative.stopSpeaking();listening=true;$('mic').classList.add('active');$('voiceHint').textContent='Listening…';$('partialText').textContent='';$('voiceError').textContent='';MayaNative.startListening($('lang').value);}
 $('mic').onclick=startVoice;$('mic2').onclick=startVoice;
-window.mayaVoiceState=s=>{listening=s==='listening'||s==='processing';$('mic').classList.toggle('active',listening);$('voiceHint').textContent=s==='listening'?'Listening…':s==='processing'?'Processing…':'Tap to Talk';};
-window.mayaVoicePartial=t=>{$('partialText').textContent='শুনছি: '+t;};
-window.mayaVoiceResult=t=>{$('partialText').textContent='';addMessage(t,true);reply(t);};
+window.mayaVoiceState=s=>{mayaSpeaking=s==='speaking';listening=s==='listening'||s==='processing';$('mic').classList.toggle('active',listening);$('voiceHint').textContent=s==='listening'?'Listening…':s==='processing'?'Processing…':s==='speaking'?'Maya is speaking…':'Tap to Talk';};
+window.mayaVoicePartial=t=>{if(!mayaSpeaking)$('partialText').textContent='শুনছি: '+t;};
+window.mayaVoiceResult=t=>{if(mayaSpeaking)return;$('partialText').textContent='';addMessage(t,true);reply(t);};
 window.mayaVoiceError=t=>{$('voiceError').textContent=t;$('partialText').textContent='';$('mic').classList.remove('active');$('voiceHint').textContent='Tap to Talk';};
 $('enroll').onclick=()=>{const p=prompt('Create a 4-digit app PIN (not voice biometric verification):');if(p&&/^\d{4}$/.test(p)){localStorage.setItem('maya_pin',p);$('pinStatus').textContent='PIN saved on this device.';}else $('pinStatus').textContent='Please enter exactly 4 digits.';};
 $('clearMemory').onclick=()=>{if(confirm('Clear saved chat history on this device and start a new chat?')){$('messages').innerHTML='';mayaMessages=[];mayaConversationId=null;localStorage.removeItem('maya_chat_state');$('pinStatus').textContent='নতুন chat শুরু হয়েছে।';}};
