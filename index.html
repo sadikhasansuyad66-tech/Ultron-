@@ -876,7 +876,7 @@ $("prompt").addEventListener("keydown",e=>{if(e.key==="Enter"&&!e.shiftKey){e.pr
 function loadUltronCharacter(){let c={};try{c=JSON.parse(localStorage.getItem("ultron_character")||"{}")}catch(e){}if($("characterName"))$("characterName").value=c.name||"ULTRON";if($("characterRole"))$("characterRole").value=c.role||"তোমার ব্যক্তিগত AI সহকারী";if($("characterTraits"))$("characterTraits").value=c.traits||"বাংলায় সহজভাবে কথা বলবে, বন্ধুত্বপূর্ণ ও নির্ভুল উত্তর দেবে।"}
 $("saveCharacter")?.addEventListener("click",()=>{const c={name:$("characterName").value.trim().slice(0,32)||"ULTRON",role:$("characterRole").value.trim().slice(0,100)||"personal AI assistant",traits:$("characterTraits").value.trim().slice(0,700)};try{localStorage.setItem("ultron_character",JSON.stringify(c));$("characterStatus").textContent="Character সংরক্ষণ হয়েছে। নতুন চ্যাটে কার্যকর হবে।"}catch(e){$("characterStatus").textContent="সংরক্ষণ করা যায়নি: "+e.message}});
 $("resetCharacter")?.addEventListener("click",()=>{try{localStorage.removeItem("ultron_character")}catch(e){}loadUltronCharacter();$("characterStatus").textContent="Default character ফিরিয়ে আনা হয়েছে।"});loadUltronCharacter();
-window.addEventListener("ultron-native-wake",event=>{const command=event.detail?.command||"";if(command)runVoiceCommand(command,true);});
+window.addEventListener("ultron-native-wake",event=>{const command=event.detail?.command||"";startLiveMic();if(command)runVoiceCommand(command,true);});
 window.addEventListener("ultron-native-status",event=>{if(event.detail?.message)status(event.detail.message);});
 
 
@@ -1112,7 +1112,7 @@ if(SpeechRecognition){
  };
 }
 $("voiceLanguage").onchange=()=>{if(recognition){recognition.lang=$("voiceLanguage").value;status("Microphone language: "+$("voiceLanguage").selectedOptions[0].textContent)}};
-const toggleUltronMic=()=>{if(liveConversation)stopLiveMic();else if(wakeStandby)disableWakeStandby();else startLiveMic()};
+const toggleUltronMic=()=>{if(liveConversation){stopLiveMic();return;}if(wakeStandby){disableWakeStandby();return;}wakeStandby=true;liveConversation=false;voicePausedForReply=false;updateMicState(false);if(window.UltronNative&&window.UltronNative.startWakeWord){window.UltronNative.startWakeWord();status("Wake Word standby চালু। আগে “হাই সিরি” বা “হে সিরি” বলুন।");}else if(recognition&&!document.hidden){try{recognition.start();status("Wake Word standby চালু। আগে “হাই সিরি” বা “হে সিরি” বলুন।");}catch(e){wakeStandby=false;status("Wake Word চালু হয়নি। Microphone permission পরীক্ষা করুন।");}}else{wakeStandby=false;status("মাইক্রোফোন পাওয়া যায়নি।")}};
 $("arcCoreMic").addEventListener("click",toggleUltronMic);
 $("voiceInput").onclick=toggleUltronMic;
 document.addEventListener("visibilitychange",()=>{
