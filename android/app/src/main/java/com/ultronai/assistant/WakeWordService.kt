@@ -121,7 +121,7 @@ class WakeWordService : Service(), RecognitionListener {
         }
         if (listening) return START_STICKY
         listening = true
-        activeLocale = "en-US"
+        // Preserve the language selected in Settings when the service starts.
         awaitingCommand = false
         liveConversationActive = false
         wakeHandled = false
@@ -261,7 +261,6 @@ class WakeWordService : Service(), RecognitionListener {
         startActivity(launch)
         awaitingCommand = false
         commandTimeoutHandler.removeCallbacksAndMessages(null)
-        activeLocale = "en-US"
     }
 
     private fun sendCommand(command: String) {
