@@ -59,7 +59,7 @@ class AccessibilityControlService : AccessibilityService() {
             return "স্ক্রিনের লেখা পড়ার সময় সমস্যা হয়েছে।"
         }
         return if (seen.isEmpty()) "স্ক্রিনে পড়ার মতো কোনো লেখা পাওয়া যায়নি।"
-        else seen.joinToString("\\n").take(5000)
+        else seen.joinToString("\n").take(5000)
     }
 
     /** Performs a short, explicit user-requested tap at a normalized screen position. */
