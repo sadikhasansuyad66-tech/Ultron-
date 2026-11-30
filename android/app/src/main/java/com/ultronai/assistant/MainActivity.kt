@@ -32,6 +32,7 @@ import java.util.Locale
 class MainActivity : ComponentActivity() {
     private lateinit var web: WebView
     private var pendingCommand: String? = null
+    private var pendingWakeActivation: Boolean? = null
     private var pageLoaded = false
     private var nativeTts: TextToSpeech? = null
     @Volatile private var nativeTtsReady = false
@@ -63,6 +64,7 @@ class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         pendingCommand = intent.getStringExtra(WakeWordService.EXTRA_COMMAND)
+        pendingWakeActivation = if (intent.hasExtra(WakeWordService.EXTRA_WAKE_ACTIVATED)) intent.getBooleanExtra(WakeWordService.EXTRA_WAKE_ACTIVATED, false) else null
         web = WebView(this)
         web.settings.javaScriptEnabled = true
         web.settings.domStorageEnabled = true
@@ -154,18 +156,28 @@ class MainActivity : ComponentActivity() {
     }
 
     private fun handleIntent(intent: Intent?) {
-        pendingCommand = intent?.getStringExtra(WakeWordService.EXTRA_COMMAND) ?: pendingCommand
+        if (intent?.hasExtra(WakeWordService.EXTRA_WAKE_ACTIVATED) == true) {
+            pendingWakeActivation = intent.getBooleanExtra(WakeWordService.EXTRA_WAKE_ACTIVATED, false)
+        }
+        if (intent?.hasExtra(WakeWordService.EXTRA_COMMAND) == true) {
+            pendingCommand = intent.getStringExtra(WakeWordService.EXTRA_COMMAND)
+        }
         deliverPendingCommand()
     }
 
     private fun deliverPendingCommand() {
-        val command = pendingCommand ?: return
         if (!::web.isInitialized || !pageLoaded) return
-        val safe = org.json.JSONObject.quote(command)
+        val wake = pendingWakeActivation
+        val command = pendingCommand
+        if (wake == null && command == null) return
+        val safe = org.json.JSONObject.quote(command ?: "")
+        val wakeValue = wake ?: true
+        val eventName = if (wake == false) "ultron-native-stop-live" else "ultron-native-wake"
         web.evaluateJavascript(
-            "window.dispatchEvent(new CustomEvent('ultron-native-wake',{detail:{command:$safe}}));",
+            "window.dispatchEvent(new CustomEvent('$eventName',{detail:{command:$safe}}));",
             null
         )
+        pendingWakeActivation = null
         pendingCommand = null
     }
 
