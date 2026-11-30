@@ -169,7 +169,7 @@ class WakeWordService : Service(), RecognitionListener {
 
         // A command spoken after the wake phrase is executed only when recognition
         // returns its final result, avoiding premature or duplicated actions.
-        if (awaitingCommand && !wakeHandled.not() && finalResult) {
+        if (awaitingCommand && wakeHandled && finalResult) {
             awaitingCommand = false
             sendCommand(text)
         }
