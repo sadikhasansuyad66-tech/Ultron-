@@ -375,6 +375,10 @@ class MainActivity : ComponentActivity() {
             return true
         }
         @JavascriptInterface fun getDeviceStatus(): String = readDeviceStatus()
+        @JavascriptInterface fun readVisibleScreenText(): String {
+            return AccessibilityControlService.instance?.readVisibleScreenText()
+                ?: "স্ক্রিন পড়তে ULTRON-এর Accessibility permission চালু করুন।"
+        }
         @JavascriptInterface fun launchApp(appName: String): Boolean {
             val key = appName.lowercase().trim()
             runOnUiThread {
