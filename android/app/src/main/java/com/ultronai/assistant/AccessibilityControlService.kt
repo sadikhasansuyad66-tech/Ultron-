@@ -22,6 +22,46 @@ class AccessibilityControlService : AccessibilityService() {
 
     override fun onInterrupt() = Unit
 
+    /**
+     * Reads visible on-screen text only when explicitly requested by the user.
+     * Password fields are skipped and the result is bounded to avoid collecting
+     * an unlimited amount of screen content.
+     */
+    fun readVisibleScreenText(): String {
+        val root = rootInActiveWindow ?: return "বর্তমান স্ক্রিনের তথ্য পাওয়া যায়নি। ULTRON-এর Accessibility permission চালু আছে কি না দেখুন।"
+        val queue = java.util.ArrayDeque<android.view.accessibility.AccessibilityNodeInfo>()
+        val seen = LinkedHashSet<String>()
+        queue.add(root)
+        var visited = 0
+        var totalChars = 0
+        try {
+            while (queue.isNotEmpty() && visited < 140 && totalChars < 5000) {
+                val node = queue.removeFirst()
+                visited++
+                if (node.isVisibleToUser && !node.isPassword) {
+                    val text = node.text?.toString()?.trim().orEmpty()
+                    val description = node.contentDescription?.toString()?.trim().orEmpty()
+                    for (value in listOf(text, description)) {
+                        if (value.isNotBlank() && value !in seen) {
+                            val safe = value.take(500)
+                            seen.add(safe)
+                            totalChars += safe.length
+                            if (totalChars >= 5000) break
+                        }
+                    }
+                }
+                for (index in 0 until node.childCount) {
+                    val child = node.getChild(index)
+                    if (child != null && queue.size < 180) queue.add(child)
+                }
+            }
+        } catch (_: Exception) {
+            return "স্ক্রিনের লেখা পড়ার সময় সমস্যা হয়েছে।"
+        }
+        return if (seen.isEmpty()) "স্ক্রিনে পড়ার মতো কোনো লেখা পাওয়া যায়নি।"
+        else seen.joinToString("\\n").take(5000)
+    }
+
     /** Performs a short, explicit user-requested tap at a normalized screen position. */
     fun tapScreen(xRatio: Float, yRatio: Float): Boolean {
         if (android.os.Build.VERSION.SDK_INT < android.os.Build.VERSION_CODES.N) return false
